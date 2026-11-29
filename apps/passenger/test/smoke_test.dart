@@ -13,6 +13,12 @@ void main() {
     expect(isPassengerAccountActive('   '), isFalse);
   });
 
+  test('password recovery rejects short or mismatched passwords', () {
+    expect(isPasswordResetInputValid('12345678', '12345678'), isTrue);
+    expect(isPasswordResetInputValid('1234567', '1234567'), isFalse);
+    expect(isPasswordResetInputValid('12345678', '87654321'), isFalse);
+  });
+
   test('booking requires an active passenger profile', () {
     expect(isPassengerProfileEligibleForBooking('passenger', 'active'), isTrue);
     expect(isPassengerProfileEligibleForBooking(' PASSENGER ', ' ACTIVE '), isTrue);
