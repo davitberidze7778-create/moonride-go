@@ -47,6 +47,16 @@ bool isPassengerProfileEligibleForBooking(Object? role, Object? status) =>
 bool isPasswordResetInputValid(String password, String confirmation) =>
     password.length >= 8 && password == confirmation;
 
+// Public pilot defaults to simulation-only. Real dispatch must be explicitly
+// enabled in a separately approved production build.
+const bool pilotSimulationOnly = bool.fromEnvironment(
+  'MOONRIDE_PILOT_SIMULATION_ONLY',
+  defaultValue: true,
+);
+
+bool canDispatchRealRide({required bool pilotSimulationOnly}) =>
+    !pilotSimulationOnly;
+
 bool shouldRecenterMap({
   required bool hadPosition,
   required int previousRequest,
@@ -740,6 +750,7 @@ class _PassengerHomeState extends State<PassengerHome> {
   bool _bogPaymentEnabled = false;
   int _availableDriversCount = 0;
   bool _bookingInProgress = false;
+  final List<_SimulatedOrder> _simulatedOrders = [];
   String _profileEmail = '';
   String _accountStatus = 'active';
   bool _savingProfile = false;
@@ -1607,6 +1618,46 @@ class _PassengerHomeState extends State<PassengerHome> {
 
 
   Future<void> _showPaymentOptions(_QuoteFare fare) async {
+    if (!canDispatchRealRide(pilotSimulationOnly: pilotSimulationOnly)) {
+      await showModalBottomSheet<void>(
+        context: context,
+        backgroundColor: _panel,
+        builder: (sheetContext) => SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(18, 18, 18, 24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const Text('საცდელი შეკვეთა', style: TextStyle(fontSize: 19, fontWeight: FontWeight.w900)),
+                const SizedBox(height: 8),
+                Text(
+                  '${fare.categoryCode.replaceAll('_GO', '').replaceAll('_', ' ')} · ${fare.totalFare.toStringAsFixed(2)} ${fare.currency}',
+                  style: const TextStyle(color: _yellow, fontWeight: FontWeight.w800),
+                ),
+                const SizedBox(height: 12),
+                const Text(
+                  'ეს არის საცდელი შეკვეთა. რეალური მძღოლი არ გამოიძახება და თანხა არ ჩამოიჭრება.',
+                  style: TextStyle(color: Colors.white70, height: 1.4),
+                ),
+                const SizedBox(height: 16),
+                FilledButton(
+                  onPressed: _bookingInProgress ? null : () {
+                    Navigator.of(sheetContext).pop();
+                    _createRide(fare, 'simulation');
+                  },
+                  style: FilledButton.styleFrom(backgroundColor: _yellow, foregroundColor: _navy),
+                  child: const Text('საცდელი შეკვეთის შექმნა'),
+                ),
+                TextButton(onPressed: () => Navigator.of(sheetContext).pop(), child: const Text('დახურვა')),
+              ],
+            ),
+          ),
+        ),
+      );
+      return;
+    }
+
     final canDispatch = _bookingEnabled && _availableDriversCount > 0;
     final cashEnabled = canDispatch && _cashPaymentEnabled;
     await showModalBottomSheet<void>(
@@ -1754,6 +1805,25 @@ class _PassengerHomeState extends State<PassengerHome> {
     try {
       final accessAllowed = await _refreshPassengerAccessBeforeBooking();
       if (!accessAllowed || !mounted) return;
+
+      if (!canDispatchRealRide(pilotSimulationOnly: pilotSimulationOnly)) {
+        final now = DateTime.now();
+        final simulatedOrder = _SimulatedOrder(
+          id: 'TEST-${now.millisecondsSinceEpoch}',
+          pickup: _pickupPlace?.address ?? 'ჩემი მდებარეობა',
+          destination: _destination?.address ?? 'დანიშნულების ადგილი',
+          category: fare.categoryCode.replaceAll('_GO', '').replaceAll('_', ' '),
+          fare: fare.totalFare,
+          currency: fare.currency,
+          createdAt: now,
+        );
+        setState(() {
+          _simulatedOrders.insert(0, simulatedOrder);
+          _quoteMessage = 'საცდელი შეკვეთა დაფიქსირდა. რეალური მძღოლი არ გამოძახებულა და თანხა არ ჩამოჭრილა.';
+          _tab = 1;
+        });
+        return;
+      }
 
       if (!_bookingEnabled || !_cashPaymentEnabled || _availableDriversCount < 1) {
         setState(() => _quoteMessage =
@@ -2309,28 +2379,49 @@ class _PassengerHomeState extends State<PassengerHome> {
     return FutureBuilder<List<Map<String, dynamic>>>(
       future: future,
       builder: (context, snapshot) {
-        if (snapshot.connectionState == ConnectionState.waiting) {
+        final rows = snapshot.data ?? [];
+        if (snapshot.connectionState == ConnectionState.waiting &&
+            rows.isEmpty && _simulatedOrders.isEmpty) {
           return const Center(child: CircularProgressIndicator(color: _yellow));
         }
-        if (snapshot.hasError) {
-          return const Center(
-            child: Padding(
-              padding: EdgeInsets.all(22),
-              child: Text('შეკვეთების ისტორია ვერ ჩაიტვირთა.'),
+
+        final children = <Widget>[];
+        if (_simulatedOrders.isNotEmpty) {
+          children.add(
+            const Padding(
+              padding: EdgeInsets.fromLTRB(16, 16, 16, 4),
+              child: Text('საცდელი შეკვეთები', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16)),
             ),
           );
+          children.addAll(_simulatedOrders.map((order) => Card(
+            margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+            child: ListTile(
+              leading: const Icon(Icons.science_outlined, color: _yellow),
+              title: Text('${order.category} · ${order.fare.toStringAsFixed(2)} ${order.currency}'),
+              subtitle: Text(
+                '${order.pickup} → ${order.destination}\nსაცდელი ჩანაწერი · მძღოლი არ გამოძახებულა · თანხა არ ჩამოჭრილა',
+                maxLines: 4,
+                overflow: TextOverflow.ellipsis,
+              ),
+              trailing: const Text('TEST', style: TextStyle(color: _yellow, fontWeight: FontWeight.w900)),
+            ),
+          )));
         }
-        final rows = snapshot.data ?? [];
-        if (rows.isEmpty) {
-          return const Center(
-            child: _InfoCard(message: 'შეკვეთები ჯერ არ გაქვს.'),
-          );
-        }
-        return ListView(
-          padding: const EdgeInsets.all(16),
-          children: rows.map((row) {
+
+        if (snapshot.hasError) {
+          children.add(const Padding(
+            padding: EdgeInsets.all(16),
+            child: Text('რეალური შეკვეთების ისტორია დროებით მიუწვდომელია. საცდელი ჩანაწერები შენარჩუნებულია.'),
+          ));
+        } else if (rows.isNotEmpty) {
+          children.add(const Padding(
+            padding: EdgeInsets.fromLTRB(16, 16, 16, 4),
+            child: Text('რეალური შეკვეთების ისტორია', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16)),
+          ));
+          children.addAll(rows.map((row) {
             final id = row['id'].toString();
             return Card(
+              margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
               child: ListTile(
                 title: Text('შეკვეთა #${id.substring(0, 8).toUpperCase()}'),
                 subtitle: Text(
@@ -2346,8 +2437,13 @@ class _PassengerHomeState extends State<PassengerHome> {
                 ),
               ),
             );
-          }).toList(),
-        );
+          }));
+        }
+
+        if (children.isEmpty) {
+          return const Center(child: _InfoCard(message: 'შეკვეთები ჯერ არ გაქვს.'));
+        }
+        return ListView(padding: const EdgeInsets.only(bottom: 20), children: children);
       },
     );
   }
@@ -2451,6 +2547,26 @@ class _PassengerHomeState extends State<PassengerHome> {
       ],
     );
   }
+}
+
+class _SimulatedOrder {
+  const _SimulatedOrder({
+    required this.id,
+    required this.pickup,
+    required this.destination,
+    required this.category,
+    required this.fare,
+    required this.currency,
+    required this.createdAt,
+  });
+
+  final String id;
+  final String pickup;
+  final String destination;
+  final String category;
+  final double fare;
+  final String currency;
+  final DateTime createdAt;
 }
 
 class _PlaceResult {
