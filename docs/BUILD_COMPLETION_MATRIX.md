@@ -103,12 +103,12 @@ This is the source-of-truth checklist for the rebuild. A feature is **not comple
 | Capability | Current status | Completion requirement |
 |---|---|---|
 | Dedicated admin role | MISSING | Add scoped `admin` role only after RLS/RPC audit and approved migration |
-| Admin web/mobile workspace | MISSING | Separate operations console with assigned city/region scope |
+| Admin web/mobile workspace | PARTIAL | A separate read-only scoped Operations Admin Flutter app exists; add operational write actions and complete device/scope tests |
 | Admin invitations and activation | PARTIAL | Master Admin can promote an existing separate active account and assign/revoke scope; invitation/MFA flow remains missing |
-| Permission matrix | PARTIAL | Membership permissions are stored and validated; enforce each permission in every scoped RPC/RLS policy |
+| Permission matrix | PARTIAL | Membership permissions are stored and validated; the new read RPCs enforce them; add write RPCs and review remaining direct-table RLS policies |
 | Passenger management | PARTIAL | Search, profile, suspend/restore, scoped access |
 | Driver and vehicle review | PARTIAL | Document preview, approve/reject, reason, audit |
-| Live operations dashboard | PARTIAL | Live rides, waiting requests, online drivers, stale GPS |
+| Live operations dashboard | PARTIAL | Read-only city dashboard and online-driver GPS RPCs exist; real driver data and device tests remain |
 | Live map | PARTIAL | Real-time driver and ride layers, city/zone boundaries |
 | Dispatch intervention | PARTIAL | Reassign/cancel/escalate with reason and audit |
 | Tariff editing | PARTIAL | Versioned plans, overlap prevention, preview and rollback |
