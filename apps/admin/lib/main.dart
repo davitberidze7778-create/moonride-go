@@ -6,6 +6,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:moonride_core/moonride_core.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'staff_go_admin_page.dart';
+import 'admin_scope_management_page.dart';
 
 const _adminTomTomApiKey = String.fromEnvironment('TOMTOM_API_KEY');
 
@@ -18,7 +19,7 @@ class MoonrideAdminApp extends StatelessWidget {
   const MoonrideAdminApp({super.key});
   @override
   Widget build(BuildContext context) => MoonrideApp(
-    appName: 'moonrideAdmin',
+    appName: 'MOONRIDE MASTER',
     expectedRole: 'master_admin',
     homeBuilder: (context, user, profile) => AdminHome(user: user, profile: profile),
   );
@@ -652,9 +653,14 @@ class _AdminHomeState extends State<AdminHome> {
         title: Row(children: [
           const MoonrideBrandMark(size: 36),
           const SizedBox(width: 8),
-          const Text('moonrideAdmin', style: TextStyle(fontWeight: FontWeight.w800)),
+          const Text('MOONRIDE MASTER', style: TextStyle(fontWeight: FontWeight.w800)),
         ]),
         actions: [
+          IconButton(
+            tooltip: 'ადმინისტრატორების მართვა',
+            onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AdminScopeManagementPage())),
+            icon: const Icon(Icons.admin_panel_settings_outlined),
+          ),
           IconButton(onPressed: _loading ? null : _load, icon: const Icon(Icons.refresh)),
           IconButton(onPressed: _signOut, icon: const Icon(Icons.logout)),
         ],
