@@ -43,8 +43,10 @@ void main() {
 
   testWidgets('sign-in screen exposes phone OTP mode', (tester) async {
     await tester.pumpWidget(const MaterialApp(home: AuthScreen()));
-    await tester.tap(find.text('ტელეფონის ნომრით შესვლა'));
-    await tester.pump();
+    final phoneToggle = find.text('ტელეფონის ნომრით შესვლა');
+    await tester.ensureVisible(phoneToggle);
+    await tester.tap(phoneToggle);
+    await tester.pumpAndSettle();
     expect(find.text('ტელეფონის ნომერი (+995...)'), findsOneWidget);
     expect(find.text('SMS კოდის გაგზავნა'), findsOneWidget);
   });
