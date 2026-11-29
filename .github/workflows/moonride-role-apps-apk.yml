@@ -41,9 +41,9 @@ jobs:
             artifact: MoonrideDrive-J8-APK
           - app: admin
             project: admin
-            label: moonrideAdmin
+            label: MOONRIDE MASTER
             package_id: ge.moonride.admin
-            artifact: moonrideAdmin-J8-APK
+            artifact: MoonrideMasterAdmin-APK
           - app: operations_admin
             project: operations_admin
             label: MOONRIDE ADMIN
