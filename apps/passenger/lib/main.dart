@@ -91,7 +91,7 @@ class MoonridePassengerApp extends StatelessWidget {
         scaffoldBackgroundColor: _navy,
         colorScheme: ColorScheme.fromSeed(
           seedColor: _yellow,
-          brightness: Brightness.dark,
+          brightness: Brightness.light,
           surface: _panel,
         ),
         appBarTheme: const AppBarTheme(
@@ -2178,7 +2178,7 @@ class _PassengerHomeState extends State<PassengerHome> {
                               _scheduledAt == null
                                   ? 'ახლავე — ქალაქის ადგილობრივი დრო'
                                   : '${_scheduledAt!.day.toString().padLeft(2, '0')}.${_scheduledAt!.month.toString().padLeft(2, '0')}.${_scheduledAt!.year} · ${_scheduledAt!.hour.toString().padLeft(2, '0')}:${_scheduledAt!.minute.toString().padLeft(2, '0')}',
-                              style: const TextStyle(fontSize: 12, color: Colors.white),
+                              style: const TextStyle(fontSize: 12, color: Color(0xFF123B75)),
                             ),
                           ),
                           TextButton(
