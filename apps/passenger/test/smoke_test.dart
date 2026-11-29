@@ -19,6 +19,12 @@ void main() {
     expect(isPasswordResetInputValid('12345678', '87654321'), isFalse);
   });
 
+  test('public pilot keeps real ride dispatch disabled by default', () {
+    expect(pilotSimulationOnly, isTrue);
+    expect(canDispatchRealRide(pilotSimulationOnly: true), isFalse);
+    expect(canDispatchRealRide(pilotSimulationOnly: false), isTrue);
+  });
+
   test('booking requires an active passenger profile', () {
     expect(isPassengerProfileEligibleForBooking('passenger', 'active'), isTrue);
     expect(isPassengerProfileEligibleForBooking(' PASSENGER ', ' ACTIVE '), isTrue);
