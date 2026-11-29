@@ -453,7 +453,7 @@ class _AuthScreenState extends State<AuthScreen> {
 
   String get _normalizedPhone {
     final raw = _phone.text.trim();
-    final digits = raw.replaceAll(RegExp(r'\\D'), '');
+    final digits = raw.replaceAll(RegExp('[^0-9]'), '');
     if (raw.startsWith('+') && digits.length >= 8 && digits.length <= 15) {
       return '+$digits';
     }
@@ -484,7 +484,79 @@ class _AuthScreenState extends State<AuthScreen> {
         setState(() => _message = 'შეიყვანე სახელი და გვარი.');
         return;
       }
-      if (_otpSent && !RegExp(r'^\\d{6}
+      if (_otpSent && !RegExp('^[0-9]{6}$').hasMatch(_otp.text.trim())) {
+        setState(() => _message = 'შეიყვანე SMS-ით მიღებული 6-ნიშნა კოდი.');
+        return;
+      }
+    } else if (!_formKey.currentState!.validate()) {
+      return;
+    }
+
+    setState(() {
+      _busy = true;
+      _message = null;
+    });
+
+    try {
+      final auth = Supabase.instance.client.auth;
+      if (_phoneMode) {
+        final phone = _normalizedPhone;
+        if (!_otpSent) {
+          await auth.signInWithOtp(phone: phone, shouldCreateUser: _register);
+          if (mounted) {
+            setState(() {
+              _otpSent = true;
+              _message = 'SMS კოდი გაიგზავნა $phone ნომერზე. შეიყვანე მიღებული კოდი.';
+            });
+          }
+        } else {
+          await auth.verifyOTP(
+            phone: phone,
+            token: _otp.text.trim(),
+            type: OtpType.sms,
+          );
+          if (_register) {
+            final user = auth.currentUser;
+            if (user != null) {
+              await Supabase.instance.client.from('profiles').update({
+                'full_name': _name.text.trim(),
+                'phone': phone,
+              }).eq('id', user.id);
+            }
+          }
+        }
+      } else if (_register) {
+        final response = await auth.signUp(
+          email: _email.text.trim(),
+          password: _password.text,
+          data: {'full_name': _name.text.trim()},
+        );
+        if (response.session == null && mounted) {
+          setState(() {
+            _message = 'რეგისტრაცია მიღებულია. შეამოწმე ელფოსტა ანგარიშის დასადასტურებლად.';
+          });
+        }
+      } else {
+        await auth.signInWithPassword(email: _email.text.trim(), password: _password.text);
+      }
+    } on AuthException catch (error) {
+      if (mounted) setState(() => _message = error.message);
+    } catch (error) {
+      if (mounted) setState(() => _message = 'კავშირი ვერ შედგა. სცადე ხელახლა: $error');
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  void _togglePhoneMode() {
+    if (_busy) return;
+    setState(() {
+      _phoneMode = !_phoneMode;
+      _otpSent = false;
+      _otp.clear();
+      _message = null;
+    });
+  }
 
   Future<void> _sendPasswordReset() async {
     final email = _email.text.trim();
