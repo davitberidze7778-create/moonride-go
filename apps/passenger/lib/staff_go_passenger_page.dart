@@ -3,9 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-const _staffNavy = Color(0xFF071B34);
-const _staffPanel = Color(0xFF102E52);
-const _staffBlue = Color(0xFF247FE5);
+const _staffNavy = Color(0xFFF1F6FD);
+const _staffPanel = Color(0xFFFFFFFF);
+const _staffBlue = Color(0xFF1769D2);
 
 class StaffGoPassengerPage extends StatefulWidget {
   const StaffGoPassengerPage({
@@ -278,9 +278,9 @@ class _StaffGoPassengerPageState extends State<StaffGoPassengerPage> {
           const Icon(Icons.groups_2,size:34,color:_staffBlue),const SizedBox(width:10),
           const Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
             Text('კორპორატიული მგზავრობა',style:TextStyle(fontSize:17,fontWeight:FontWeight.w900)),
-            Text('დამოუკიდებელი სერვისი • 1–5 მისამართი',style:TextStyle(color:Colors.white60,fontSize:11)),
+            Text('დამოუკიდებელი სერვისი • 1–5 მისამართი',style:TextStyle(color:const Color(0xFF607A98),fontSize:11)),
           ])),
-          Icon(_enabled?Icons.check_circle:Icons.lock_outline,color:_enabled?Colors.lightGreenAccent:Colors.white54),
+          Icon(_enabled?Icons.check_circle:Icons.lock_outline,color:_enabled?const Color(0xFF169B70):const Color(0xFF607A98)),
         ]))),
         if(!_enabled)const _InfoCard(text:'STAFF GO ამჟამად გამორთულია. MASTER ADMIN ჯერ ამზადებს ტარიფებს და სერვისს.'),
         if(_error!=null)_InfoCard(text:'მონაცემების ჩატვირთვა: $_error'),
@@ -342,7 +342,7 @@ class _StaffGoPassengerPageState extends State<StaffGoPassengerPage> {
             Card(child:Padding(padding:const EdgeInsets.all(14),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
               Text('მანძილი: ${_quote!['totalDistanceKm']} კმ • დრო: ${_quote!['totalDurationMinutes']} წთ'),
               Text('ჯამური ფასი: ${_quote!['totalFare']} ${_quote!['currencyCode']}',style:const TextStyle(color:_staffBlue,fontWeight:FontWeight.w900,fontSize:20)),
-              Text('მოქმედებს: ${_quote!['expiresAt']}',style:const TextStyle(color:Colors.white60,fontSize:10)),
+              Text('მოქმედებს: ${_quote!['expiresAt']}',style:const TextStyle(color:const Color(0xFF607A98),fontSize:10)),
               const Divider(height:18),
               ...(((_quote!['items'] as List<dynamic>?)??[]).whereType<Map>().map((item)=>ListTile(
                 dense:true,contentPadding:EdgeInsets.zero,leading:const Icon(Icons.route,color:_staffBlue),
@@ -364,19 +364,19 @@ class _StaffGoPassengerPageState extends State<StaffGoPassengerPage> {
     child:Padding(padding:const EdgeInsets.all(11),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
       Row(children:[
         Expanded(child:Text(index==0?'მთავარი მისამართი':'დამატებითი მისამართი #$index',style:const TextStyle(fontWeight:FontWeight.w800))),
-        if(index>0)IconButton(onPressed:_quote==null?()=>_removeDestination(index):null,icon:const Icon(Icons.delete_outline,color:Colors.white54)),
+        if(index>0)IconButton(onPressed:_quote==null?()=>_removeDestination(index):null,icon:const Icon(Icons.delete_outline,color:const Color(0xFF607A98))),
       ]),
       Row(children:[
         Expanded(child:TextField(controller:item.controller,enabled:_quote==null,decoration:InputDecoration(labelText:'მისამართი ${index+1}',hintText:'მაგ. ბათუმი, ...'),onChanged:(_){setState((){item.place=null;_requestId=null;_quote=null;});})),
         IconButton(onPressed:_quote==null&&!item.searching?()=>_searchDestination(item):null,icon:item.searching?const SizedBox(width:18,height:18,child:CircularProgressIndicator(strokeWidth:2)):const Icon(Icons.search,color:_staffBlue)),
       ]),
-      if(item.error!=null)Text(item.error!,style:const TextStyle(color:Colors.redAccent,fontSize:11)),
+      if(item.error!=null)Text(item.error!,style:const TextStyle(color:const Color(0xFFD83A52),fontSize:11)),
       ...item.results.map((place)=>ListTile(
         dense:true,leading:const Icon(Icons.location_on_outlined,color:_staffBlue),
         title:Text(place.title),subtitle:Text(place.address),
         onTap:_quote==null?()=>_chooseDestination(item,place):null,
       )),
-      if(item.place!=null)Text('არჩეულია: ${item.place!.address}',style:const TextStyle(color:Colors.lightGreenAccent,fontSize:11)),
+      if(item.place!=null)Text('არჩეულია: ${item.place!.address}',style:const TextStyle(color:const Color(0xFF169B70),fontSize:11)),
     ])),
   );
 
@@ -410,8 +410,8 @@ class _InfoCard extends StatelessWidget {
   Widget build(BuildContext context)=>Card(child:Padding(
     padding:const EdgeInsets.all(14),
     child:Row(children:[
-      const Icon(Icons.info_outline,color:Colors.white54),const SizedBox(width:8),
-      Expanded(child:Text(text,style:const TextStyle(color:Colors.white70))),
+      const Icon(Icons.info_outline,color:const Color(0xFF607A98)),const SizedBox(width:8),
+      Expanded(child:Text(text,style:const TextStyle(color:const Color(0xFF34516F)))),
     ]),
   ));
 }
