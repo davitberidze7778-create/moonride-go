@@ -2610,7 +2610,7 @@ class _PassengerHomeState extends State<PassengerHome> {
                                   children: [
                                     Text('მძღოლი: ' + (_driverRideId == id ? (_driverName ?? 'მგზავრობის მძღოლი') : 'მდებარეობა იტვირთება'), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 12)),
                                     Text('ავტომობილი: ' + (_driverRideId == id ? (_driverPlate ?? 'ნომერი მიუწვდომელია') : '—'), style: const TextStyle(color: const Color(0xFF607A98), fontSize: 11)),
-                                    Text(_driverRideId == id && _driverPosition != null ? 'GPS განახლდა: ' + _date(_driverLocationUpdatedAt?.toIso8601String()) : 'მძღოლის GPS დროებით მიუწვდომელია', style: const TextStyle(color: const Color(0xFF607A98), fontSize: 10)),
+                                    Text(_driverRideId == id && _driverPosition != null ? 'GPS განახლდა: ' + (_driverLocationUpdatedAt?.toLocal().toString() ?? '—').split('.').first : 'მძღოლის GPS დროებით მიუწვდომელია', style: const TextStyle(color: const Color(0xFF607A98), fontSize: 10)),
                                   ],
                                 ),
                               ),
