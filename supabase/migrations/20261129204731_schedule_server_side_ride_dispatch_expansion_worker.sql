@@ -1,0 +1,1 @@
+SELECT cron.schedule('moonride-ride-dispatch-expansion', '* * * * *', 'select private.go_dispatch_ride_expansion_cron();');
