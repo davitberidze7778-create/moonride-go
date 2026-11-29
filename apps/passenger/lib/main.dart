@@ -871,9 +871,18 @@ class _PassengerHomeState extends State<PassengerHome> {
   final _profileNameController = TextEditingController();
   final _profilePhoneController = TextEditingController();
   late final Stream<List<Map<String, dynamic>>> _ridesStream;
+  Timer? _driverLocationTimer;
+  bool _loadingDriverLocation = false;
+  String? _driverRideId;
+  LatLng? _driverPosition;
+  String? _driverName;
+  String? _driverPlate;
+  DateTime? _driverLocationUpdatedAt;
+  String? _driverLocationError;
 
   @override
   void dispose() {
+    _driverLocationTimer?.cancel();
     _pickupController.dispose();
     _destinationController.dispose();
     _stopController.dispose();
@@ -893,9 +902,71 @@ class _PassengerHomeState extends State<PassengerHome> {
         .order('created_at', ascending: false)
         .limit(25);
     _loadProfile();
+    _driverLocationTimer = Timer.periodic(
+      const Duration(seconds: 10),
+      (_) => _refreshDriverLocation(),
+    );
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _getLocation();
+      if (mounted) {
+        _getLocation();
+        _refreshDriverLocation();
+      }
     });
+  }
+
+  Future<void> _refreshDriverLocation() async {
+    if (_loadingDriverLocation) return;
+    _loadingDriverLocation = true;
+    try {
+      final client = Supabase.instance.client;
+      final ride = await client
+          .from('go_rides')
+          .select('id,status,driver_user_id')
+          .eq('passenger_id', widget.userId)
+          .inFilter('status', const ['accepted', 'driver_arriving', 'arrived', 'in_progress'])
+          .not('driver_user_id', 'is', null)
+          .order('requested_at', ascending: false)
+          .limit(1)
+          .maybeSingle();
+      if (ride == null) {
+        if (mounted && _driverRideId != null) {
+          setState(() {
+            _driverRideId = null;
+            _driverPosition = null;
+            _driverName = null;
+            _driverPlate = null;
+            _driverLocationUpdatedAt = null;
+            _driverLocationError = null;
+          });
+        }
+        return;
+      }
+      final rideId = ride['id'].toString();
+      final raw = await client.rpc(
+        'go_get_ride_driver_live_location',
+        params: {'p_ride_id': rideId},
+      );
+      final data = raw is Map ? Map<String, dynamic>.from(raw) : <String, dynamic>{};
+      final latitude = (data['latitude'] as num?)?.toDouble();
+      final longitude = (data['longitude'] as num?)?.toDouble();
+      final fresh = data['is_fresh'] == true;
+      final updatedAt = DateTime.tryParse((data['updated_at'] ?? '').toString());
+      if (!mounted) return;
+      setState(() {
+        _driverRideId = rideId;
+        _driverPosition = fresh && latitude != null && longitude != null
+            ? LatLng(latitude, longitude)
+            : null;
+        _driverName = data['driver_name']?.toString();
+        _driverPlate = data['vehicle_plate']?.toString();
+        _driverLocationUpdatedAt = updatedAt;
+        _driverLocationError = null;
+      });
+    } catch (error) {
+      if (mounted) setState(() => _driverLocationError = error.toString());
+    } finally {
+      _loadingDriverLocation = false;
+    }
   }
 
   Future<void> _loadProfile() async {
@@ -1986,6 +2057,7 @@ class _PassengerHomeState extends State<PassengerHome> {
             currentPosition: _position,
             pickup: _pickupPlace,
             destination: _destination,
+            driverPosition: _driverPosition,
             routeLines: _routeLines,
             onTap: _chooseMapPoint,
             selectionMode: _mapSelectionMode,
@@ -2556,12 +2628,55 @@ class _PassengerHomeState extends State<PassengerHome> {
                           ),
                         ],
                       ),
-                      if (active) ...[
-                        const SizedBox(height: 8),
-                        const Text(
-                          'მიმდინარე შეკვეთა',
-                          style: TextStyle(color: const Color(0xFF607A98), fontSize: 11, height: 1.35),
+                      if (active && row['driver_user_id'] != null) ...[
+                        const SizedBox(height: 10),
+                        Container(
+                          padding: const EdgeInsets.all(10),
+                          decoration: BoxDecoration(
+                            color: _panelLight,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Row(
+                            children: [
+                              const Icon(Icons.local_taxi, color: _yellow, size: 24),
+                              const SizedBox(width: 9),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text('მძღოლი: ' + (_driverRideId == id ? (_driverName ?? 'მგზავრობის მძღოლი') : 'მდებარეობა იტვირთება'),
+                                      style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 12)),
+                                    Text('ავტომობილი: ' + (_driverRideId == id ? (_driverPlate ?? 'ნომერი მიუწვდომელია') : '—'),
+                                      style: const TextStyle(color: const Color(0xFF607A98), fontSize: 11)),
+                                    Text(_driverRideId == id && _driverPosition != null
+                                      ? 'GPS განახლდა: ' + _date(_driverLocationUpdatedAt?.toIso8601String())
+                                      : 'მძღოლის GPS დროებით მიუწვდომელია',
+                                      style: const TextStyle(color: const Color(0xFF607A98), fontSize: 10)),
+                                  ],
+                                ),
+                              ),
+                              Icon(Icons.circle, size: 10, color: _driverRideId == id && _driverPosition != null ? const Color(0xFF169B70) : const Color(0xFF7890AA)),
+                            ],
+                          ),
                         ),
+                        if (_driverRideId == id && _driverPosition != null && _position != null) ...[
+                          const SizedBox(height: 8),
+                          SizedBox(
+                            height: 190,
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(12),
+                              child: TomTomMap(
+                                currentPosition: _position,
+                                pickup: null,
+                                destination: null,
+                                driverPosition: _driverPosition,
+                                routeLines: const [],
+                                onTap: (_) {},
+                                selectionMode: 'none',
+                              ),
+                            ),
+                          ),
+                        ],
                       ],
                       if (status == 'requested' || status == 'dispatching') ...[
                         const SizedBox(height: 8),
@@ -2974,6 +3089,7 @@ class TomTomMap extends StatefulWidget {
     required this.currentPosition,
     required this.pickup,
     required this.destination,
+    this.driverPosition,
     required this.routeLines,
     required this.onTap,
     required this.selectionMode,
@@ -2982,6 +3098,7 @@ class TomTomMap extends StatefulWidget {
   final Position? currentPosition;
   final _PlaceResult? pickup;
   final _PlaceResult? destination;
+  final LatLng? driverPosition;
   final List<List<LatLng>> routeLines;
   final ValueChanged<LatLng> onTap;
   final String selectionMode;
@@ -3052,6 +3169,16 @@ class _TomTomMapState extends State<TomTomMap> {
           width: 40,
           height: 48,
           child: const Icon(Icons.trip_origin, color: Color(0xFF45D483), size: 34),
+        ),
+      if (widget.driverPosition != null)
+        Marker(
+          point: widget.driverPosition!,
+          width: 46,
+          height: 50,
+          child: Container(
+            decoration: const BoxDecoration(color: Color(0xFF1769D2), shape: BoxShape.circle),
+            child: const Icon(Icons.local_taxi, color: Colors.white, size: 27),
+          ),
         ),
       if (widget.destination != null)
         Marker(
