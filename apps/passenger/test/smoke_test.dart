@@ -4,6 +4,13 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:moonride_passenger/main.dart';
 
 void main() {
+  setUpAll(() async {
+    await Supabase.initialize(
+      url: 'https://moonride-test.supabase.co',
+      anonKey: 'test-anon-key-for-widget-tests',
+    );
+  });
+
   testWidgets('Passenger app uses the Classic Blue light color scheme', (tester) async {
     await tester.pumpWidget(const MoonridePassengerApp());
     final app = tester.widget<MaterialApp>(find.byType(MaterialApp).first);
