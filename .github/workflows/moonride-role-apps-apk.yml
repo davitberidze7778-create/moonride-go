@@ -11,6 +11,7 @@ on:
     paths:
       - "apps/driver/**"
       - "apps/admin/**"
+      - "apps/operations_admin/**"
       - "apps/shared/brand/**"
       - "packages/moonride_core/**"
       - "scripts/android/**"
@@ -43,6 +44,11 @@ jobs:
             label: moonrideAdmin
             package_id: ge.moonride.admin
             artifact: moonrideAdmin-J8-APK
+          - app: operations_admin
+            project: operations_admin
+            label: MOONRIDE ADMIN
+            package_id: ge.moonride.operationsadmin
+            artifact: MoonrideOperationsAdmin-APK
 
     steps:
       - name: Checkout
