@@ -904,8 +904,7 @@ class _PassengerHomeState extends State<PassengerHome> {
       final client = Supabase.instance.client;
       final ride = await client.from('go_rides').select('id,status,driver_user_id')
           .eq('passenger_id', widget.userId)
-          .inFilter('status', const ['accepted', 'driver_arriving', 'arrived', 'in_progress'])
-          .not('driver_user_id', 'is', null)
+          .inFilter('status', const ['dispatching', 'accepted', 'driver_arriving', 'arrived', 'in_progress'])
           .order('requested_at', ascending: false).limit(1).maybeSingle();
       if (ride == null) {
         if (mounted && _driverRideId != null) setState(() {
@@ -915,6 +914,15 @@ class _PassengerHomeState extends State<PassengerHome> {
         return;
       }
       final rideId = ride['id'].toString();
+      if (ride['status'] == 'dispatching' && ride['driver_user_id'] == null) {
+        await client.rpc('go_dispatch_ride_expand_search', params: {'p_ride_id': rideId});
+        if (mounted && _driverRideId != null) setState(() {
+          _driverRideId = null; _driverPosition = null; _driverName = null;
+          _driverPlate = null; _driverLocationUpdatedAt = null;
+        });
+        return;
+      }
+      if (ride['driver_user_id'] == null) return;
       final raw = await client.rpc('go_get_ride_driver_live_location', params: {'p_ride_id': rideId});
       final data = raw is Map ? Map<String, dynamic>.from(raw) : <String, dynamic>{};
       final latitude = (data['latitude'] as num?)?.toDouble();
@@ -930,7 +938,7 @@ class _PassengerHomeState extends State<PassengerHome> {
         _driverLocationUpdatedAt = updatedAt;
       });
     } catch (_) {
-      // Keep the last confirmed location; the UI marks it unavailable if it becomes stale.
+      // The server-side cron worker continues dispatch retries if the passenger app is backgrounded.
     } finally {
       _loadingDriverLocation = false;
     }
