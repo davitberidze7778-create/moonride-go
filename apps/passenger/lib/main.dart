@@ -44,6 +44,9 @@ bool isPassengerProfileEligibleForBooking(Object? role, Object? status) =>
     role.toString().trim().toLowerCase() == 'passenger' &&
     isPassengerAccountActive(status);
 
+bool isPasswordResetInputValid(String password, String confirmation) =>
+    password.length >= 8 && password == confirmation;
+
 bool shouldRecenterMap({
   required bool hadPosition,
   required int previousRequest,
@@ -240,6 +243,9 @@ class AuthGate extends StatelessWidget {
     return StreamBuilder<AuthState>(
       stream: client.auth.onAuthStateChange,
       builder: (context, snapshot) {
+        if (snapshot.data?.event == AuthChangeEvent.passwordRecovery) {
+          return const PasswordRecoveryScreen();
+        }
         final session = snapshot.data?.session ?? client.auth.currentSession;
         if (session == null) return const AuthScreen();
         return PassengerHome(userId: session.user.id);
@@ -303,6 +309,37 @@ class _AuthScreenState extends State<AuthScreen> {
       if (mounted) setState(() => _message = error.message);
     } catch (error) {
       if (mounted) setState(() => _message = 'კავშირი ვერ შედგა. სცადე ხელახლა.');
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _sendPasswordRecovery() async {
+    final email = _email.text.trim();
+    if (email.isEmpty || !email.contains('@')) {
+      setState(() => _message = 'პაროლის აღსადგენად ჯერ შეიყვანე რეგისტრირებული ელფოსტა.');
+      return;
+    }
+
+    setState(() {
+      _busy = true;
+      _message = null;
+    });
+    try {
+      await Supabase.instance.client.auth.resetPasswordForEmail(
+        email,
+        redirectTo: 'ge.moonride.passenger://login-callback',
+      );
+      if (mounted) {
+        setState(() => _message =
+            'თუ ეს ელფოსტა ანგარიშზეა მიბმული, პაროლის აღდგენის ბმული გაიგზავნა.');
+      }
+    } on AuthException catch (error) {
+      if (mounted) setState(() => _message = error.message);
+    } catch (_) {
+      if (mounted) {
+        setState(() => _message = 'პაროლის აღდგენის მოთხოვნა ვერ გაიგზავნა. სცადე მოგვიანებით.');
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -438,6 +475,15 @@ class _AuthScreenState extends State<AuthScreen> {
                                       ? 'პაროლი უნდა შეიცავდეს მინიმუმ 8 სიმბოლოს'
                                       : null,
                             ),
+                            if (!_register) ...[
+                              Align(
+                                alignment: Alignment.centerRight,
+                                child: TextButton(
+                                  onPressed: _busy ? null : _sendPasswordRecovery,
+                                  child: const Text('პაროლი დაგავიწყდა?'),
+                                ),
+                              ),
+                            ],
                             if (_message != null) ...[
                               const SizedBox(height: 12),
                               Text(
@@ -498,6 +544,135 @@ class _AuthScreenState extends State<AuthScreen> {
                     style: TextStyle(color: Colors.white38, fontSize: 11),
                   ),
                 ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class PasswordRecoveryScreen extends StatefulWidget {
+  const PasswordRecoveryScreen({super.key});
+
+  @override
+  State<PasswordRecoveryScreen> createState() => _PasswordRecoveryScreenState();
+}
+
+class _PasswordRecoveryScreenState extends State<PasswordRecoveryScreen> {
+  final _password = TextEditingController();
+  final _confirmation = TextEditingController();
+  bool _busy = false;
+  String? _message;
+
+  @override
+  void dispose() {
+    _password.dispose();
+    _confirmation.dispose();
+    super.dispose();
+  }
+
+  Future<void> _updatePassword() async {
+    final password = _password.text;
+    if (!isPasswordResetInputValid(password, _confirmation.text)) {
+      setState(() => _message =
+          'პაროლი უნდა შეიცავდეს მინიმუმ 8 სიმბოლოს და ორივე ველი უნდა ემთხვეოდეს.');
+      return;
+    }
+
+    setState(() {
+      _busy = true;
+      _message = null;
+    });
+    try {
+      await Supabase.instance.client.auth.updateUser(
+        UserAttributes(password: password),
+      );
+      if (mounted) {
+        setState(() => _message = 'პაროლი განახლდა. ანგარიშში შესვლა გრძელდება...');
+      }
+    } on AuthException catch (error) {
+      if (mounted) setState(() => _message = error.message);
+    } catch (_) {
+      if (mounted) {
+        setState(() => _message = 'პაროლის განახლება ვერ მოხერხდა. თავიდან გახსენი აღდგენის ბმული.');
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: _navy,
+      body: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(24),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 440),
+              child: Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(20),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const Center(child: BrandMark(size: 72)),
+                      const SizedBox(height: 16),
+                      const Text(
+                        'ახალი პაროლი',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900),
+                      ),
+                      const SizedBox(height: 18),
+                      TextField(
+                        controller: _password,
+                        obscureText: true,
+                        decoration: const InputDecoration(
+                          labelText: 'ახალი პაროლი',
+                          prefixIcon: Icon(Icons.lock_outline),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      TextField(
+                        controller: _confirmation,
+                        obscureText: true,
+                        decoration: const InputDecoration(
+                          labelText: 'გაიმეორე ახალი პაროლი',
+                          prefixIcon: Icon(Icons.lock_reset),
+                        ),
+                      ),
+                      if (_message != null) ...[
+                        const SizedBox(height: 12),
+                        Text(_message!, style: const TextStyle(color: _yellow)),
+                      ],
+                      const SizedBox(height: 18),
+                      FilledButton(
+                        onPressed: _busy ? null : _updatePassword,
+                        style: FilledButton.styleFrom(
+                          backgroundColor: _yellow,
+                          foregroundColor: _navy,
+                          padding: const EdgeInsets.symmetric(vertical: 15),
+                        ),
+                        child: _busy
+                            ? const SizedBox(
+                                height: 20,
+                                width: 20,
+                                child: CircularProgressIndicator(strokeWidth: 2),
+                              )
+                            : const Text('პაროლის განახლება'),
+                      ),
+                      TextButton(
+                        onPressed: _busy
+                            ? null
+                            : () => Supabase.instance.client.auth.signOut(),
+                        child: const Text('შესვლაზე დაბრუნება'),
+                      ),
+                    ],
+                  ),
+                ),
               ),
             ),
           ),
