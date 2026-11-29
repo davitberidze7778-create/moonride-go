@@ -53,14 +53,15 @@ class MoonrideGoogleAuth {
 }
 
 class MoonrideColors {
-  static const navy = Color(0xFF071B34);
-  static const navyDeep = Color(0xFF041226);
-  static const panel = Color(0xFF102E52);
-  static const panelLight = Color(0xFF173F6C);
-  static const blue = Color(0xFF247FE5);
-  static const blueBright = Color(0xFF43A9FF);
-  static const ice = Color(0xFFEAF3FF);
-  static const muted = Color(0xFFA9C5E4);
+  // MOONRIDE Classic Blue: light surfaces, clear blue actions, deep-blue text.
+  static const navy = Color(0xFF123B75);
+  static const navyDeep = Color(0xFFF1F6FD);
+  static const panel = Color(0xFFFFFFFF);
+  static const panelLight = Color(0xFFEAF2FC);
+  static const blue = Color(0xFF1769D2);
+  static const blueBright = Color(0xFF4B9BFF);
+  static const ice = Color(0xFF123B75);
+  static const muted = Color(0xFF607A98);
   static const success = Color(0xFF42C99A);
   static const warning = Color(0xFFFFC45C);
   static const danger = Color(0xFFFF7285);
@@ -69,7 +70,7 @@ class MoonrideColors {
 ThemeData get moonrideTheme {
   return ThemeData(
     useMaterial3: true,
-    brightness: Brightness.dark,
+    brightness: Brightness.light,
     scaffoldBackgroundColor: MoonrideColors.navy,
     colorScheme: ColorScheme.fromSeed(
       seedColor: MoonrideColors.blue,
@@ -77,7 +78,7 @@ ThemeData get moonrideTheme {
       surface: MoonrideColors.panel,
     ),
     appBarTheme: const AppBarTheme(
-      backgroundColor: MoonrideColors.navy,
+      backgroundColor: Colors.white,
       foregroundColor: MoonrideColors.ice,
       elevation: 0,
       centerTitle: false,
@@ -88,7 +89,7 @@ ThemeData get moonrideTheme {
       margin: const EdgeInsets.symmetric(vertical: 6),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(18),
-        side: BorderSide(color: Colors.white.withValues(alpha: 0.08)),
+        side: BorderSide(color: MoonrideColors.navy.withValues(alpha: 0.10)),
       ),
     ),
     inputDecorationTheme: InputDecorationTheme(
@@ -152,7 +153,7 @@ class MoonrideBrandMark extends StatelessWidget {
             top: 0,
             child: Icon(
               Icons.location_pin,
-              color: const Color(0xFFFFC928),
+              color: MoonrideColors.blueBright,
               size: size * 0.43,
             ),
           ),
@@ -272,7 +273,7 @@ class _MoonrideSplashGateState extends State<_MoonrideSplashGate>
                     borderRadius: BorderRadius.circular(8),
                     child: const LinearProgressIndicator(
                       minHeight: 4,
-                      backgroundColor: Color(0xFF173F6C),
+                      backgroundColor: MoonrideColors.panelLight,
                       valueColor: AlwaysStoppedAnimation<Color>(
                         MoonrideColors.blueBright,
                       ),
