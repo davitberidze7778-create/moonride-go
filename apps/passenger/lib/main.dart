@@ -2399,7 +2399,7 @@ class _PassengerHomeState extends State<PassengerHome> {
               leading: const Icon(Icons.science_outlined, color: _yellow),
               title: Text('${order.category} · ${order.fare.toStringAsFixed(2)} ${order.currency}'),
               subtitle: Text(
-                '${order.pickup} → ${order.destination}\nსაცდელი ჩანაწერი · მძღოლი არ გამოძახებულა · თანხა არ ჩამოჭრილა',
+                '${order.pickup} → ${order.destination}\nTEST-${order.id.substring(order.id.length - 5)} · ${order.createdAt.toLocal().toString().substring(0, 16)}\\nსაცდელი ჩანაწერი · მძღოლი არ გამოძახებულა · თანხა არ ჩამოჭრილა',
                 maxLines: 4,
                 overflow: TextOverflow.ellipsis,
               ),
