@@ -80,7 +80,7 @@ This is the source-of-truth checklist for the rebuild. A feature is **not comple
 | Online/offline toggle | PARTIAL | App reads own location through go_get_my_driver_presence RPC; server acceptance validates approved driver, matching vehicle, city and fresh online GPS; full GPS lifecycle test remains |
 | Background GPS | PARTIAL | Foreground service, background permission, battery and reconnect |
 | Fresh-location heartbeat | PARTIAL | Server freshness threshold, stale location auto-offline |
-| Incoming ride offers | EXISTS — VERIFY | Realtime delivery, expiry, accept/reject, race protection |
+| Incoming ride offers | PARTIAL | Matching approved vehicle is attached to the offer; acceptance validates active driver, city, fresh online GPS and vehicle category; real-time offer and race tests remain |
 | Fare and trip details before acceptance | PARTIAL | Correct quote snapshot and privacy-safe disclosure |
 | Auto-accept and request preferences | MISSING / VERIFY | Explicit opt-in, filters, timeout and safety controls |
 | Navigation to pickup/destination | PARTIAL | TomTom route handoff / in-app navigation and rerouting |
