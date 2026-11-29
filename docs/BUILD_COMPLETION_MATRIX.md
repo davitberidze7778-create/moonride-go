@@ -103,7 +103,7 @@ This is the source-of-truth checklist for the rebuild. A feature is **not comple
 | Capability | Current status | Completion requirement |
 |---|---|---|
 | Dedicated admin role | MISSING | Add scoped `admin` role only after RLS/RPC audit and approved migration |
-| Admin web/mobile workspace | PARTIAL | A separate read-only scoped Operations Admin Flutter app exists; add operational write actions and complete device/scope tests |
+| Admin web/mobile workspace | PARTIAL | A separate read-only scoped Operations Admin Flutter app exists and passed source analysis/tests; APK build and real scoped-account tests remain |
 | Admin invitations and activation | PARTIAL | Master Admin can promote an existing separate active account and assign/revoke scope; invitation/MFA flow remains missing |
 | Permission matrix | PARTIAL | Membership permissions are stored and validated; the new read RPCs enforce them; add write RPCs and review remaining direct-table RLS policies |
 | Passenger management | PARTIAL | Search, profile, suspend/restore, scoped access |
