@@ -104,7 +104,7 @@ This is the source-of-truth checklist for the rebuild. A feature is **not comple
 |---|---|---|
 | Dedicated admin role | MISSING | Add scoped `admin` role only after RLS/RPC audit and approved migration |
 | Admin web/mobile workspace | PARTIAL | A separate read-only scoped Operations Admin Flutter app exists and passed source analysis/tests; APK build and real scoped-account tests remain |
-| Admin invitations and activation | PARTIAL | Master Admin can promote an existing separate active account and assign/revoke scope; invitation/MFA flow remains missing |
+| Admin invitations and activation | PARTIAL | Master Admin UI can promote an existing separate active account and assign/revoke scope; automated invite and MFA flow remains missing |
 | Permission matrix | PARTIAL | Membership permissions are stored and validated; the new read RPCs enforce them; add write RPCs and review remaining direct-table RLS policies |
 | Passenger management | PARTIAL | Search, profile, suspend/restore, scoped access |
 | Driver and vehicle review | PARTIAL | Document preview, approve/reject, reason, audit |
@@ -120,7 +120,7 @@ This is the source-of-truth checklist for the rebuild. A feature is **not comple
 | Reports and exports | PARTIAL | Scoped and privacy-safe analytics |
 | City/zone controls | PARTIAL | Assigned scope only |
 | Feature switches | PARTIAL | Only allowed feature keys; reason and audit |
-| Admin audit history | PARTIAL | Membership assignment/update/revocation audit exists; all operational admin actions still need audit events |
+| Admin audit history | PARTIAL | Membership assignment/update/revocation audit exists and is shown in the Master Admin membership list; all operational admin actions still need audit events |
 
 ## D. Master Admin — global control plane
 
