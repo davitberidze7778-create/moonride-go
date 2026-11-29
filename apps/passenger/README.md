@@ -5,6 +5,8 @@ Flutter passenger app using Supabase GO services and TomTom Orbis Map Display / 
 ## Implemented in the passenger branch
 
 - Supabase email/password registration and sign-in, plus passenger-role validation.
+- Phone-number sign-in and registration through SMS OTP; phone signup writes the passenger name and verified number to the own profile after OTP verification.
+- Google sign-in and email password recovery.
 - GPS permission request on first app screen and current-position capture.
 - TomTom Orbis raster map tiles; no 2GIS SDK dependency or 2GIS key.
 - Tap the map to set pickup or destination; TomTom reverse geocoding resolves the selected point to an address.
@@ -16,6 +18,10 @@ Flutter passenger app using Supabase GO services and TomTom Orbis Map Display / 
 - Profile fields for full name, phone, and email, with name/phone saved to the signed-in passenger profile.
 - Orders tab reads actual `go_rides`, rather than displaying fare quotes as completed bookings.
 - Route direction reversal and 112 emergency-call shortcut.
+
+## Phone authentication setup
+
+Phone OTP requires Phone provider enabled in Supabase Auth and a configured SMS provider (for example Twilio, Vonage, or MessageBird). The Flutter flow is implemented, but it cannot be considered operational until a real SMS provider is configured and a real Georgian phone number completes send + verify on-device. Do not test by sending repeated OTPs to arbitrary numbers; Supabase rate limits and SMS charges may apply.
 
 ## TomTom key setup
 
