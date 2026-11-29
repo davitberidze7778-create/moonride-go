@@ -10,5 +10,8 @@ void main() {
     ));
     expect(find.text('M'), findsOneWidget);
     expect(find.byIcon(Icons.location_pin), findsOneWidget);
+    expect(moonrideTheme.brightness, Brightness.light);
+    expect(moonrideTheme.scaffoldBackgroundColor, MoonrideColors.navyDeep);
+    expect(MoonrideColors.blue, const Color(0xFF1769D2));
   });
 }
