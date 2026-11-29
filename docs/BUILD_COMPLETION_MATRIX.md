@@ -104,8 +104,8 @@ This is the source-of-truth checklist for the rebuild. A feature is **not comple
 |---|---|---|
 | Dedicated admin role | MISSING | Add scoped `admin` role only after RLS/RPC audit and approved migration |
 | Admin web/mobile workspace | MISSING | Separate operations console with assigned city/region scope |
-| Admin invitations and activation | MISSING | Master-admin invitation, expiry, MFA and audit trail |
-| Permission matrix | MISSING | Role + action + region scope enforced in backend, not just UI |
+| Admin invitations and activation | PARTIAL | Master Admin can promote an existing separate active account and assign/revoke scope; invitation/MFA flow remains missing |
+| Permission matrix | PARTIAL | Membership permissions are stored and validated; enforce each permission in every scoped RPC/RLS policy |
 | Passenger management | PARTIAL | Search, profile, suspend/restore, scoped access |
 | Driver and vehicle review | PARTIAL | Document preview, approve/reject, reason, audit |
 | Live operations dashboard | PARTIAL | Live rides, waiting requests, online drivers, stale GPS |
@@ -120,7 +120,7 @@ This is the source-of-truth checklist for the rebuild. A feature is **not comple
 | Reports and exports | PARTIAL | Scoped and privacy-safe analytics |
 | City/zone controls | PARTIAL | Assigned scope only |
 | Feature switches | PARTIAL | Only allowed feature keys; reason and audit |
-| Admin audit history | MISSING / VERIFY | Immutable record of every privileged action |
+| Admin audit history | PARTIAL | Membership assignment/update/revocation audit exists; all operational admin actions still need audit events |
 
 ## D. Master Admin — global control plane
 
