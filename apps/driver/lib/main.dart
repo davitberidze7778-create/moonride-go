@@ -74,7 +74,7 @@ class _DriverHomeState extends State<DriverHome> {
         _db.from('vehicles').select('*').eq('owner_user_id', widget.user.id).order('created_at', ascending: false),
         _db.from('go_driver_offers').select('*').eq('driver_user_id', widget.user.id).eq('status', 'sent').order('offered_at', ascending: false).limit(40),
         _db.from('go_rides').select('*').eq('driver_user_id', widget.user.id).inFilter('status', _activeStatuses).order('requested_at', ascending: false).limit(10),
-        _db.from('driver_live_locations').select('latitude,longitude,is_online,updated_at').eq('driver_user_id', widget.user.id).maybeSingle(),
+        _db.rpc('go_get_my_driver_presence'),
         _db.from('driver_documents').select('id,document_type,status,rejection_reason,expires_at,submitted_at').eq('driver_user_id', widget.user.id).eq('is_current', true).order('submitted_at', ascending: false),
         _db.from('cities').select('id,name').eq('is_active', true).eq('service_enabled', true).order('name'),
         _db.from('vehicle_categories').select('code,name').eq('is_active', true).order('name'),
