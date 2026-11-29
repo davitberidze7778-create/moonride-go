@@ -4,6 +4,13 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:moonride_passenger/main.dart';
 
 void main() {
+  testWidgets('Passenger app uses the Classic Blue light color scheme', (tester) async {
+    await tester.pumpWidget(const MoonridePassengerApp());
+    final app = tester.widget<MaterialApp>(find.byType(MaterialApp).first);
+    expect(app.theme?.brightness, Brightness.light);
+    expect(app.theme?.scaffoldBackgroundColor, const Color(0xFFF1F6FD));
+  });
+
   testWidgets('MOONRIDE GO brand mark renders', (tester) async {
     await tester.pumpWidget(const MaterialApp(home: BrandMark()));
     expect(find.text('M'), findsOneWidget);
