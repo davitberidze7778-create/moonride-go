@@ -6,6 +6,7 @@ Flutter passenger app using Supabase GO services and TomTom Orbis Map Display / 
 
 - Supabase email/password registration and sign-in, plus passenger-role validation.
 - Phone-number sign-in and registration through SMS OTP; phone signup writes the passenger name and verified number to the own profile after OTP verification.
+- Active-ride driver tracking uses a passenger-owned RPC that returns only the assigned driver's fresh GPS location; the app polls every 10 seconds and shows the driver marker on the TomTom map and active-order card.
 - Google sign-in and email password recovery.
 - GPS permission request on first app screen and current-position capture.
 - TomTom Orbis raster map tiles; no 2GIS SDK dependency or 2GIS key.
