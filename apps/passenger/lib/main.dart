@@ -32,7 +32,8 @@ class AppConfig {
   static bool get hasTomtomKey => tomtomApiKey.isNotEmpty;
   static bool get supabaseConfigured =>
       supabaseUrl.startsWith('https://') &&
-      supabasePublishableKey.startsWith('sb_publishable_');
+      (supabasePublishableKey.startsWith('sb_publishable_') ||
+       supabasePublishableKey.startsWith('eyJ'));
 }
 
 
