@@ -32,6 +32,14 @@ void main() {
     expect(find.byKey(const Key('auth-ready')), findsOneWidget);
   });
 
+  testWidgets('sign-in screen exposes phone OTP mode', (tester) async {
+    await tester.pumpWidget(const MaterialApp(home: AuthScreen()));
+    await tester.tap(find.text('ტელეფონის ნომრით შესვლა'));
+    await tester.pump();
+    expect(find.text('ტელეფონის ნომერი (+995...)'), findsOneWidget);
+    expect(find.text('SMS კოდის გაგზავნა'), findsOneWidget);
+  });
+
   testWidgets('sign-in screen exposes password recovery', (tester) async {
     await tester.pumpWidget(const MaterialApp(home: AuthScreen()));
     expect(find.text('პაროლის აღდგენა'), findsOneWidget);
