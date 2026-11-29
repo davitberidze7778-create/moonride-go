@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:moonride_core/moonride_core.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:http/http.dart' as http;
@@ -12,11 +13,11 @@ import 'package:google_sign_in/google_sign_in.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'staff_go_passenger_page.dart';
 
-const _navy = Color(0xFFF1F6FD);
-const _panel = Color(0xFFFFFFFF);
-const _panelLight = Color(0xFFEAF2FC);
-const _yellow = Color(0xFF1769D2);
-const _silver = Color(0xFF123B75);
+const _navy = MoonrideColors.navyDeep;
+const _panel = MoonrideColors.panel;
+const _panelLight = MoonrideColors.panelLight;
+const _yellow = MoonrideColors.blue;
+const _silver = MoonrideColors.ice;
 
 String _tomtomErrorText(http.Response response) {
   try {
@@ -85,40 +86,7 @@ class MoonridePassengerApp extends StatelessWidget {
     return MaterialApp(
       title: 'MOONRIDE GO',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        useMaterial3: true,
-        brightness: Brightness.light,
-        scaffoldBackgroundColor: _navy,
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: _yellow,
-          brightness: Brightness.light,
-          surface: _panel,
-        ),
-        appBarTheme: const AppBarTheme(
-          backgroundColor: _navy,
-          foregroundColor: _silver,
-          elevation: 0,
-          centerTitle: false,
-        ),
-        cardTheme: CardThemeData(
-          color: _panel,
-          elevation: 0,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(18),
-            side: BorderSide(color: const Color(0xFF123B75).withValues(alpha: 0.10)),
-          ),
-        ),
-        inputDecorationTheme: InputDecorationTheme(
-          filled: true,
-          fillColor: _panelLight,
-          hintStyle: const TextStyle(color: Color(0xFF7890AA)),
-          labelStyle: const TextStyle(color: Color(0xFF34516F)),
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(14),
-            borderSide: BorderSide.none,
-          ),
-        ),
-      ),
+      theme: moonrideTheme,
       home: const LaunchGate(),
     );
   }
