@@ -95,7 +95,7 @@ jobs:
           fi
           flutter build apk --release \
             --dart-define=SUPABASE_URL=https://ewdkhekztkzugrmsknay.supabase.co \
-            --dart-define=SUPABASE_PUBLISHABLE_KEY=sb_publishable_bshUTophPUo2GGLjJCpe7w_v_F_lzyol \
+            --dart-define=SUPABASE_PUBLISHABLE_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV3ZGtoZWt6dGt6dWdybXNrbmF5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM2ODAxMjAsImV4cCI6MjEwOTI1NjEyMH0.prRX3qxBbXlnamKOCCdqA8tBPoKcMKfz6AaU0Cbr0Lg \
             --dart-define=TOMTOM_API_KEY="$TOMTOM_API_KEY" \
             --dart-define=GOOGLE_SERVER_CLIENT_ID="$GOOGLE_SERVER_CLIENT_ID"
 
