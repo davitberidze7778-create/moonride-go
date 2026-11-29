@@ -71,10 +71,10 @@ ThemeData get moonrideTheme {
   return ThemeData(
     useMaterial3: true,
     brightness: Brightness.light,
-    scaffoldBackgroundColor: MoonrideColors.navy,
+    scaffoldBackgroundColor: MoonrideColors.navyDeep,
     colorScheme: ColorScheme.fromSeed(
       seedColor: MoonrideColors.blue,
-      brightness: Brightness.dark,
+      brightness: Brightness.light,
       surface: MoonrideColors.panel,
     ),
     appBarTheme: const AppBarTheme(
@@ -104,7 +104,7 @@ ThemeData get moonrideTheme {
     ),
     navigationBarTheme: NavigationBarThemeData(
       backgroundColor: MoonrideColors.navyDeep,
-      indicatorColor: MoonrideColors.blue.withValues(alpha: 0.28),
+      indicatorColor: MoonrideColors.blue.withValues(alpha: 0.12),
       labelTextStyle: const WidgetStatePropertyAll(
         TextStyle(fontSize: 11, fontWeight: FontWeight.w600),
       ),
