@@ -6,6 +6,7 @@ import 'package:geolocator/geolocator.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:moonride_core/moonride_core.dart';
+import 'package:moonride_core/moonride_support_sos.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'staff_go_page.dart';
 
@@ -391,6 +392,17 @@ class _DriverHomeState extends State<DriverHome> {
           const Text('MoonrideDrive', style: TextStyle(fontWeight: FontWeight.w800)),
         ]),
         actions: [
+          IconButton(
+            tooltip: 'SOS და მხარდაჭერა',
+            onPressed: () => Navigator.of(context).push(MaterialPageRoute(
+              builder: (_) => MoonrideSupportCenterPage(
+                userId: widget.user.id,
+                role: 'driver',
+                activeRideId: _activeRide?['id']?.toString(),
+              ),
+            )),
+            icon: const Icon(Icons.health_and_safety_outlined),
+          ),
           IconButton(onPressed: _loading ? null : _load, icon: const Icon(Icons.refresh)),
           IconButton(onPressed: _signOut, icon: const Icon(Icons.logout)),
         ],
