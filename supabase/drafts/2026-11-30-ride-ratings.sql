@@ -62,7 +62,7 @@ begin
   end if;
 
   select role into v_role from public.profiles where id = v_actor;
-  if v_role not in ('passenger','driver') then
+  if v_role is null or v_role not in ('passenger','driver') then
     raise exception 'Only passenger or driver can rate a ride' using errcode = '42501';
   end if;
 
