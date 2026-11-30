@@ -32,8 +32,37 @@ class AppConfig {
   static bool get hasTomtomKey => tomtomApiKey.isNotEmpty;
   static bool get supabaseConfigured =>
       supabaseUrl.startsWith('https://') &&
-      (supabasePublishableKey.startsWith('sb_publishable_') ||
-       supabasePublishableKey.startsWith('eyJ'));
+      isSupportedSupabaseApiKey(supabasePublishableKey);
+}
+
+bool isSupportedSupabaseApiKey(String value) {
+  final key = value.trim();
+  const publishablePrefix = 'sb_publishable_';
+  if (key.startsWith(publishablePrefix)) {
+    return key.length > publishablePrefix.length &&
+        !key.contains(RegExp(r'\\s'));
+  }
+
+  final segments = key.split('.');
+  if (segments.length != 3 || segments.any((segment) => segment.isEmpty)) {
+    return false;
+  }
+
+  try {
+    final header = jsonDecode(
+      utf8.decode(base64Url.decode(base64Url.normalize(segments[0]))),
+    );
+    final claims = jsonDecode(
+      utf8.decode(base64Url.decode(base64Url.normalize(segments[1]))),
+    );
+    return header is Map &&
+        header['alg'] == 'HS256' &&
+        claims is Map &&
+        claims['iss'] == 'supabase' &&
+        claims['role'] == 'anon';
+  } catch (_) {
+    return false;
+  }
 }
 
 
