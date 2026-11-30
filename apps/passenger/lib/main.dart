@@ -2818,7 +2818,7 @@ class _PassengerHomeState extends State<PassengerHome> {
                           ),
                         ],
                       ],
-                      if (status == 'completed') ...[
+                      if (status == 'completed' && row['driver_user_id'] != null) ...[
                         const SizedBox(height: 8),
                         SizedBox(
                           width: double.infinity,
