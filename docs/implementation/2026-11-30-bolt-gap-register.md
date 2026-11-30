@@ -28,7 +28,7 @@
 | Payouts | Driver withdrawal request + Master Admin manual approval/paid status | Manual workflow present; bank transfer automation missing |
 | SOS | Existing passenger UI dialled 112 only; no SOS persistence table or admin alert queue in the audited database | New implementation in progress on this branch |
 | Help/support | No support ticket/message tables in the audited database; passenger menu explicitly reported backend not wired | New implementation in progress on this branch |
-| Ratings/reviews | No ride rating/review table found in public schema | Missing |
+| Ratings/reviews | No ride rating/review table found in public schema | New rating migration + Passenger UI + Master Admin list drafted on work branch; SQL not deployed or tested |
 | Push notifications | No general notification/token table found in public schema; realtime streams are not a substitute for OS push | Missing / not verified |
 | Saved places | Passenger profile UI marks cloud-synced saved addresses unavailable | Missing |
 | User preferences | Language/notification preference persistence marked unavailable in UI | Missing |
@@ -53,6 +53,18 @@ Disabled or unavailable:
 - add-ons: air conditioning, airport meet, child seat, luggage, pets, quiet ride, temperature
 - `ai.assistant`, `ride.staff_go`
 - `loyalty.10ride25` and `promo.vouchers` are legacy/alternate keys; active GO keys are `loyalty.10th_ride` and `promos.vouchers`.
+
+## In-progress build: Ride ratings
+
+Changes on `work/bolt-gap-closure-2026-11-30`:
+1. Draft `go_ride_ratings` table with one rating per participant per ride, 1–5 stars, bounded comment and immutable ride link.
+2. Authenticated RPC derives author identity/role from the session; only the passenger or assigned driver can rate the other participant after ride completion.
+3. Direct client writes are revoked; RLS limits reads to author, rated participant and Master Admin.
+4. Passenger Orders UI now offers a driver-rating dialog for completed rides with an assigned driver.
+5. Master Admin ride operations page includes a latest-ratings review list and remains usable before migration deployment.
+6. Separate SQL permission and negative-test draft.
+
+**Not yet done:** migration not applied; passenger/driver staging tests, abuse/moderation/reporting flow, and APK build/device verification remain outstanding.
 
 ## In-progress build: SOS + Support
 
