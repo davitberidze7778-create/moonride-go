@@ -54,7 +54,6 @@ create table if not exists public.go_support_tickets (
   updated_at timestamptz not null default now(),
   last_message_at timestamptz not null default now(),
   closed_at timestamptz,
-  constraint go_support_tickets_ride_owner_check check (ride_id is null or ride_id is not null)
 );
 
 create index if not exists go_support_tickets_opened_by_idx
@@ -130,7 +129,7 @@ begin
   from public.profiles p
   where p.id = v_uid and p.account_status = 'active';
 
-  if v_role not in ('passenger','driver') then
+  if v_role is null or v_role not in ('passenger','driver') then
     raise exception 'Active passenger or driver account required' using errcode = '42501';
   end if;
 
@@ -253,7 +252,7 @@ begin
   from public.profiles p
   where p.id = v_uid and p.account_status = 'active';
 
-  if v_role not in ('passenger','driver','master_admin') then
+  if v_role is null or v_role not in ('passenger','driver','master_admin') then
     raise exception 'Active account required' using errcode = '42501';
   end if;
 
