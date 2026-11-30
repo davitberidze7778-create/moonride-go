@@ -27,6 +27,12 @@ begin
     raise exception 'FAIL: go_support_messages must have RLS enabled';
   end if;
 
+  if not has_table_privilege('authenticated','public.go_sos_alerts','select')
+     or not has_table_privilege('authenticated','public.go_support_tickets','select')
+     or not has_table_privilege('authenticated','public.go_support_messages','select') then
+    raise exception 'FAIL: authenticated users need SELECT privileges subject to RLS';
+  end if;
+
   if has_table_privilege('anon','public.go_sos_alerts','select')
      or has_table_privilege('anon','public.go_support_tickets','select')
      or has_table_privilege('anon','public.go_support_messages','select') then
@@ -67,7 +73,11 @@ begin
     raise exception 'FAIL: authenticated RPC grants are incomplete';
   end if;
 
-  raise notice 'PASS: RLS, client table privileges, and RPC grants are configured.';
+  if not public.go_is_feature_enabled('safety.sos') then
+    raise exception 'FAIL: current SOS feature flag is off; the SOS UI must not be released as active';
+  end if;
+
+  raise notice 'PASS: RLS, client table privileges, RPC grants, and SOS feature flag are configured.';
 end
 $checks$;
 
