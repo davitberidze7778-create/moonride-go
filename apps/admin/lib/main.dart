@@ -4,6 +4,7 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:moonride_core/moonride_core.dart';
+import 'package:moonride_core/moonride_support_sos.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'staff_go_admin_page.dart';
 import 'admin_scope_management_page.dart';
@@ -656,6 +657,13 @@ class _AdminHomeState extends State<AdminHome> {
           const Text('MOONRIDE MASTER', style: TextStyle(fontWeight: FontWeight.w800)),
         ]),
         actions: [
+          IconButton(
+            tooltip: 'SOS და მხარდაჭერის ცენტრი',
+            onPressed: () => Navigator.of(context).push(MaterialPageRoute(
+              builder: (_) => MoonrideAdminSafetyInbox(userId: widget.user.id),
+            )),
+            icon: const Icon(Icons.health_and_safety_outlined),
+          ),
           IconButton(
             tooltip: 'ადმინისტრატორების მართვა',
             onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AdminScopeManagementPage())),
