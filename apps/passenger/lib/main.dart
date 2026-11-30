@@ -2603,6 +2603,80 @@ class _PassengerHomeState extends State<PassengerHome> {
         'in_progress',
       ].contains(status);
 
+  Future<void> _rateCompletedRide(String rideId) async {
+    int selectedRating = 5;
+    final commentController = TextEditingController();
+    final result = await showDialog<Map<String, dynamic>>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (dialogContext, setDialogState) => AlertDialog(
+          title: const Text('შეაფასე მგზავრობა'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text('როგორი იყო შენი გამოცდილება?'),
+              const SizedBox(height: 12),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: List.generate(5, (index) {
+                  final value = index + 1;
+                  return IconButton(
+                    onPressed: () => setDialogState(() => selectedRating = value),
+                    icon: Icon(
+                      value <= selectedRating ? Icons.star : Icons.star_border,
+                      color: const Color(0xFFFFC928),
+                      size: 30,
+                    ),
+                  );
+                }),
+              ),
+              TextField(
+                controller: commentController,
+                maxLength: 1000,
+                maxLines: 3,
+                decoration: const InputDecoration(
+                  hintText: 'კომენტარი (არასავალდებულო)',
+                  border: OutlineInputBorder(),
+                ),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: const Text('გაუქმება'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(dialogContext, {
+                'rating': selectedRating,
+                'comment': commentController.text.trim(),
+              }),
+              child: const Text('შეფასების გაგზავნა'),
+            ),
+          ],
+        ),
+      ),
+    );
+    commentController.dispose();
+    if (result == null) return;
+    try {
+      await Supabase.instance.client.rpc('go_submit_ride_rating', params: {
+        'p_ride_id': rideId,
+        'p_rating': result['rating'],
+        'p_comment': (result['comment'] as String).isEmpty
+            ? null
+            : result['comment'],
+      });
+      if (mounted) _profileNotice('მადლობა შეფასებისთვის!');
+    } catch (error) {
+      if (mounted) {
+        _profileNotice(error.toString().contains('already been rated')
+            ? 'ეს მგზავრობა უკვე შეაფასე.'
+            : 'შეფასება ვერ შეინახა. სცადე მოგვიანებით.');
+      }
+    }
+  }
+
   Widget _ordersTab() {
     return StreamBuilder<List<Map<String, dynamic>>>(
       stream: _ridesStream,
@@ -2743,6 +2817,17 @@ class _PassengerHomeState extends State<PassengerHome> {
                             ),
                           ),
                         ],
+                      ],
+                      if (status == 'completed') ...[
+                        const SizedBox(height: 8),
+                        SizedBox(
+                          width: double.infinity,
+                          child: OutlinedButton.icon(
+                            onPressed: () => _rateCompletedRide(id),
+                            icon: const Icon(Icons.star_rate_rounded),
+                            label: const Text('მძღოლის შეფასება'),
+                          ),
+                        ),
                       ],
                       if (status == 'requested' || status == 'dispatching') ...[
                         const SizedBox(height: 8),
