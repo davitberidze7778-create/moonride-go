@@ -40,7 +40,7 @@ bool isSupportedSupabaseApiKey(String value) {
   const publishablePrefix = 'sb_publishable_';
   if (key.startsWith(publishablePrefix)) {
     return key.length > publishablePrefix.length &&
-        !key.contains(RegExp(r'\\s'));
+        !key.contains(RegExp(r'\s'));
   }
 
   final segments = key.split('.');
