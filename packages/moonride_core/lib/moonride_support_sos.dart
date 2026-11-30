@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:moonride_core/moonride_core.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -717,7 +718,7 @@ class _MoonrideAdminSafetyInboxState extends State<MoonrideAdminSafetyInbox> {
                       subtitle: Text(
                         '${ticket['opened_by_role']} • 
                         '${ticket['category']} • 
-                        '${' + "ticket['status']" + '} • '
+                        "${ticket['status']} • "
                         '${ticket['priority']},
                         style: const TextStyle(
                             color: MoonrideColors.muted, fontSize: 11),
