@@ -11,6 +11,7 @@ on:
       - work/auth-rebuild-2026-11-26
       - work/bolt-style-rework-2026-11-26
       - build/moonride-complete-classic-blue-2026-11-30
+      - work/bolt-gap-closure-2026-11-30
     paths:
       - "apps/passenger/**"
       - "packages/moonride_core/**"
