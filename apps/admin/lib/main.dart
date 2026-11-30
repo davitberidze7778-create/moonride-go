@@ -44,6 +44,7 @@ class _AdminHomeState extends State<AdminHome> {
   List<Map<String, dynamic>> _drivers = [];
   List<Map<String, dynamic>> _vehicles = [];
   List<Map<String, dynamic>> _rides = [];
+  List<Map<String, dynamic>> _rideRatings = [];
   List<Map<String, dynamic>> _flags = [];
   List<Map<String, dynamic>> _plans = [];
   List<Map<String, dynamic>> _rates = [];
@@ -99,6 +100,14 @@ class _AdminHomeState extends State<AdminHome> {
           .select('*').order('created_at', ascending: false).limit(1000);
       final rides = await _db.from('go_rides')
           .select('*').order('requested_at', ascending: false).limit(200);
+      List<Map<String, dynamic>> rideRatings = [];
+      try {
+        final ratingRows = await _db.from('go_ride_ratings')
+            .select('*').order('created_at', ascending: false).limit(200);
+        rideRatings = _asMaps(ratingRows);
+      } catch (_) {
+        // Keep the admin console usable before the staged ratings migration is applied.
+      }
       final flags = await _db.from('go_app_feature_flags')
           .select('*').order('feature_group').order('label');
       final plans = await _db.from('go_tariff_plans')
@@ -134,6 +143,7 @@ class _AdminHomeState extends State<AdminHome> {
         _drivers = _asMaps(drivers);
         _vehicles = _asMaps(vehicles);
         _rides = _asMaps(rides);
+        _rideRatings = rideRatings;
         _flags = _asMaps(flags);
         _plans = _asMaps(plans);
         _rates = _asMaps(rates);
@@ -917,6 +927,18 @@ class _AdminHomeState extends State<AdminHome> {
       _heading('რეალური შეკვეთები', subtitle: 'go_rides — არა ფასის შეთავაზებები'),
       if (_rides.isEmpty) const _InfoCard(text: 'რეალური შეკვეთები ჯერ არ არის.'),
       ..._rides.map((r) => _rideCard(r, allowCancel: ['requested', 'dispatching', 'accepted', 'driver_arriving', 'arrived', 'in_progress'].contains(r['status']))),
+      _heading('მგზავრობების შეფასებები', subtitle: 'ბოლო 200 შეფასება • მხოლოდ Master Admin'),
+      if (_rideRatings.isEmpty)
+        const _InfoCard(text: 'შეფასებები ჯერ არ არის ან რეიტინგების SQL მიგრაცია staging-ში არ გაშვებულა.'),
+      ..._rideRatings.map((rating) => Card(
+        child: ListTile(
+          leading: const Icon(Icons.star_rounded, color: Color(0xFFFFC928)),
+          title: Text('${rating['rating']}/5 • ${rating['author_role']} → შეფასებული მომხმარებელი'),
+          subtitle: Text('${rating['comment'] ?? 'კომენტარის გარეშე'} • Ride: ${rating['ride_id']}'),
+          trailing: Text((rating['created_at'] ?? '').toString().split('T').first,
+              style: const TextStyle(fontSize: 10, color: MoonrideColors.muted)),
+        ),
+      )),
       _heading('მძღოლების Live Map', subtitle: 'მდებარეობა ახლდება ყოველ 20 წამში. რუკა აჩვენებს ბოლო 90 წამში დაფიქსირებულ ავტორიზებულ მძღოლებს.'),
       _liveDriverMap(),
       const SizedBox(height: 8),
