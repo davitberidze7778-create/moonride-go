@@ -1,56 +1,67 @@
 # MOONRIDE GO
 
-A three-application ride platform for passengers, drivers and master administrators.
+MOONRIDE GO is a Flutter ride-platform project with passenger, driver and administrator experiences. The repository currently contains three primary apps and an additional scoped operations-admin client.
 
-## Android apps
+## Android applications
 
-| App | Purpose | Android application ID | Build artifact |
+| App | Purpose | Android application ID | Build workflow |
 |---|---|---|---|
-| **MoonrideGo** | Passenger ride planning, TomTom route quote, fare categories, profile and ride history | `ge.moonride.passenger` | `moonride-passenger-apk` |
-| **MoonrideDrive** | Driver onboarding, vehicle application, offers, ride lifecycle and live GPS presence | `ge.moonride.driver` | `MoonrideDrive-APK` |
-| **moonrideAdmin** | Master-admin dashboard, passenger/driver/vehicle review, ride operations, feature flags and tariff visibility | `ge.moonride.admin` | `moonrideAdmin-APK` |
+| **MoonrideGo** | Passenger registration/login, TomTom ride planning, quotes, fare selection, booking, Wallet and ride history | `ge.moonride.passenger` | `.github/workflows/passenger-android-apk.yml` |
+| **MoonrideDrive** | Driver account gate, driver/vehicle application, documents, offers, ride lifecycle, GPS presence and payout requests | `ge.moonride.driver` | `.github/workflows/moonride-role-apps-apk.yml` |
+| **MOONRIDE MASTER** | Master-admin management of passengers, drivers, vehicles, rides, tariffs, feature flags, vouchers, Wallet credits and driver payouts | `ge.moonride.admin` | `.github/workflows/moonride-role-apps-apk.yml` |
+| **MOONRIDE Operations Admin** | Scoped city/region/country operations dashboard with read-only operational views | `ge.moonride.operationsadmin` | `.github/workflows/moonride-role-apps-apk.yml` |
 
-All three use the same Classic Blue brand system: navy background, blue panels and actions, white/ice-blue text, and the shared M + location-pin launcher icon.
+The four Android targets should not be confused with the three core product roles. Operations Admin is an additional, scoped staff client; it is not a replacement for MOONRIDE MASTER.
 
 ## Source layout
 
-- `apps/passenger` — existing Flutter passenger app. Its current TomTom route, GPS, stop, quote, six-category fare and profile/order flows are preserved.
-- `apps/driver` — Flutter driver app.
-- `apps/admin` — Flutter master-admin app.
-- `packages/moonride_core` — shared theme, brand mark, Supabase initialization, sign-in and strict role gate.
-- `apps/shared/brand/moonride-app-icon.svg` — single approved launcher-icon source for all three apps.
-- `scripts/android/apply_moonride_branding.py` — applies the shared app icon and visible Android app label during CI builds.
+- `apps/passenger` — MoonrideGo passenger application.
+- `apps/driver` — MoonrideDrive driver application.
+- `apps/admin` — Master Admin application.
+- `apps/operations_admin` — scoped operations dashboard.
+- `packages/moonride_core` — shared Classic Blue theme, brand mark, Supabase initialization, account role gate and shared safety/support components.
+- `apps/shared/brand/moonride-app-icon.svg` — common M + location-pin app icon.
+- `scripts/android/apply_moonride_branding.py` — applies app icons and Android labels during CI builds.
 
-## Connected backend workflows
+The current shared theme is a light Classic Blue palette (light-blue background, white/light panels, bright-blue actions and dark-blue text). This README does not authorize a visual redesign.
 
-The Driver client uses the existing authenticated Supabase RPCs:
-- `go_submit_driver_application`
-- `go_submit_vehicle_application`
-- `go_update_driver_presence`
-- `go_respond_driver_offer`
-- `go_update_ride_status`
+## Existing backend and app functionality
 
-The Admin client uses:
-- `go_admin_set_account_status`
-- `go_admin_review_driver`
-- `go_admin_review_vehicle`
-- `go_update_ride_status`
-- `go_get_online_driver_map`
-- existing `go_app_feature_flags` rows and active tariff tables
+The audited code/database contains:
+- Passenger TomTom location search and route quote flow, GPS, multiple stops, fare categories, booking and order history.
+- Driver application and vehicle submission, secure document upload/review, offer accept/reject, ride-status changes and a GPS stream configured with Android foreground-service notification settings.
+- Master Admin passenger/driver/vehicle review, ride operations, tariff editing, feature flags, voucher administration, Wallet credits and driver-payout queue handling.
+- GO tariff plans, category rates, waiting rules, immutable quote snapshots and city/region/country hierarchy.
+- Passenger and driver Wallet ledger tables, ride-cancellation Wallet refund logic, voucher redemption history and tenth-ride loyalty logic.
+- Driver payout requests; payout completion is currently an administrator-managed process.
+- Feature flags for booking, quotes, cash, Wallet, vouchers, loyalty, pricing and safety.
 
-The role gate verifies `profiles.role` and rejects suspended accounts. Admin access is restricted to `master_admin`; driver access is restricted to `driver`. The mobile clients use only the public Supabase publishable key, never a service-role key.
+These are source/backend findings, not a statement that every workflow has passed a release test. The current live project contains mostly configuration and profile data; ride, offer and Wallet business rows were empty during this audit.
 
-## Honest implementation boundary
+## Known production gaps
 
-A successful APK build or a visible screen is not proof that every production workflow is complete. The current database audit confirms profiles, driver profiles, vehicles, driver documents, driver live locations, driver offers, rides, route quotes, tariff plans/rates/waiting rules and feature flags.
+- TBC and Bank of Georgia card charging are disabled until official provider integration, signed webhooks, idempotency, refunds and reconciliation are implemented and tested.
+- Driver sign-in currently lacks the passenger app's phone OTP and full self-registration path.
+- Driver navigation opens external Google Maps; in-app TomTom turn-by-turn navigation is not yet implemented.
+- Driver background GPS has foreground-notification support in source, but must pass real-device tests for screen lock, Doze, app process restart and network recovery.
+- Ride ratings/reviews, general push-notification delivery, saved places and persisted language/notification preferences are not present in the audited public schema.
+- Scheduled rides, Trip Share, Live Tracking, tips and add-on services have disabled feature flags and must remain unavailable until their end-to-end flows are complete.
+- SOS previously opened 112 without creating an admin-visible record. The new SOS/support implementation is being developed on `work/bolt-gap-closure-2026-11-30`; its SQL is a draft and has not been applied to the live Supabase project.
+- The fourth Operations Admin client is read-only. Permissioned write workflows must be designed explicitly before adding them.
 
-The current public schema audit did **not** find dedicated Wallet ledger, card-payment provider, payout/refund, voucher/redemption, loyalty-reward or support-ticket tables. Therefore those money-moving or persistence features are not represented as live in these apps. Card and Wallet payments must stay disabled until their backend contracts, provider integration and security tests are implemented. Tariff-plan display is available in Admin; tariff editing is intentionally not exposed until the complete audit-safe update flow is verified.
+## Current build/audit branch
 
-Other remaining work before production sign-off includes driver document file upload/review UX, background-safe GPS tracking, in-app TomTom navigation for drivers/admin live map, SOS/support persistence, payment provider integration, wallet/refund/payout ledger, vouchers/loyalty, full tariff editing and real-device acceptance testing.
+The isolated branch `work/bolt-gap-closure-2026-11-30` tracks the safety/support first milestone and its remaining QA. See [the full verified feature-gap register](docs/implementation/2026-11-30-bolt-gap-register.md).
 
-## CI
+A visible screen, a database object or a successful APK build alone is not acceptance evidence. Each milestone requires:
+1. code review and Flutter analysis/tests;
+2. backend RLS, role/ownership and negative tests;
+3. staging integration tests;
+4. release APK artifacts and install/flow verification on physical Android devices.
+
+## CI workflows
 
 - Passenger: `.github/workflows/passenger-android-apk.yml`
-- Driver and Admin: `.github/workflows/moonride-role-apps-apk.yml`
+- Driver, Master Admin and scoped Operations Admin: `.github/workflows/moonride-role-apps-apk.yml`
 
-Each job runs Flutter dependency resolution, analysis, tests, then a separate Android release APK build. Artifacts are uploaded separately. APKs must still be installed and exercised on real Android devices before release approval.
+Both workflows include the current gap-closure branch. Their runs and artifacts must be checked before reporting a build as successful.
