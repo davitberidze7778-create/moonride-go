@@ -56,8 +56,8 @@ class _MoonrideSupportCenterPageState
       builder: (context) => AlertDialog(
         title: const Text('SOS — გადაუდებელი შემთხვევა'),
         content: const Text(
-          'ეს შექმნის SOS განგაშს MOONRIDE-ის ადმინისტრატორთან და შემდეგ '
-          'გაგიხსნის 112-ზე დარეკვას. სიცოცხლის ან ჯანმრთელობის საფრთხისას '
+          'ეს გახსნის 112-ზე ზარის ფანჯარას და შექმნის SOS განგაშს '
+          'MOONRIDE-ის ადმინისტრატორთან. სიცოცხლის ან ჯანმრთელობის საფრთხისას '
           'დაუყოვნებლივ დაუკავშირდი 112-ს.',
         ),
         actions: [
@@ -71,35 +71,31 @@ class _MoonrideSupportCenterPageState
               foregroundColor: Colors.white,
             ),
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('SOS გაგზავნა და 112'),
+            child: const Text('SOS და 112'),
           ),
         ],
       ),
     );
     if (confirm != true) return;
 
+    // Start the emergency dialer before any GPS or network work.
+    Future<bool> dialFuture;
+    try {
+      dialFuture = launchUrl(Uri(scheme: 'tel', path: '112'));
+    } catch (_) {
+      dialFuture = Future<bool>.value(false);
+    }
+
     double? latitude;
     double? longitude;
     String? recordError;
-
     try {
-      var permission = await Geolocator.checkPermission();
-      if (permission == LocationPermission.denied) {
-        permission = await Geolocator.requestPermission();
-      }
-      if (permission != LocationPermission.denied &&
-          permission != LocationPermission.deniedForever) {
-        final position = await Geolocator.getCurrentPosition(
-          locationSettings: const LocationSettings(
-            accuracy: LocationAccuracy.high,
-            timeLimit: Duration(seconds: 8),
-          ),
-        );
-        latitude = position.latitude;
-        longitude = position.longitude;
-      }
+      final position = await Geolocator.getLastKnownPosition()
+          .timeout(const Duration(seconds: 1));
+      latitude = position?.latitude;
+      longitude = position?.longitude;
     } catch (_) {
-      // The SOS can still be sent without coordinates.
+      // A location-less SOS is still valid.
     }
 
     try {
@@ -108,29 +104,28 @@ class _MoonrideSupportCenterPageState
         'p_latitude': latitude,
         'p_longitude': longitude,
         'p_note': null,
-      });
+      }).timeout(const Duration(seconds: 3));
     } catch (error) {
       recordError = error.toString();
     }
 
+    bool dialOpened = false;
     try {
-      final launched = await launchUrl(Uri(scheme: 'tel', path: '112'));
-      if (!launched) {
-        _message('112-ზე ზარის ფანჯარა ვერ გაიხსნა. აკრიფე 112 ხელით.',
-            error: true);
-      } else if (recordError == null) {
-        _message('SOS განგაში დაფიქსირდა. უკავშირდები 112-ს.');
-      } else {
-        _message(
-          '112-ზე დარეკვა შეგიძლია. SOS სერვერზე ვერ ჩაიწერა: ${recordError}',
-          error: true,
-        );
-      }
-    } catch (error) {
+      dialOpened = await dialFuture;
+    } catch (_) {
+      dialOpened = false;
+    }
+
+    if (!dialOpened) {
+      _message('112-ის ზარის ფანჯარა ვერ გაიხსნა. აკრიფე 112 ხელით.',
+          error: true);
+    } else if (recordError != null) {
       _message(
-        "აკრიფე 112 ხელით. SOS-ის ჩაწერის სტატუსი: ${recordError ?? 'შეცდომა: $error'}",
+        '112-ის ზარის ფანჯარა გაიხსნა, მაგრამ SOS ჩანაწერი ვერ შეიქმნა: $recordError',
         error: true,
       );
+    } else {
+      _message('SOS განგაში ჩაიწერა. 112-ის ზარის ფანჯარა გახსნილია.');
     }
   }
 
