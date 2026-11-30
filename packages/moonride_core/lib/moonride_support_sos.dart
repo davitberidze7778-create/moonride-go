@@ -649,18 +649,18 @@ class _MoonrideAdminSafetyInboxState extends State<MoonrideAdminSafetyInbox> {
                               const SizedBox(width: 8),
                               Expanded(
                                 child: Text(
-                                  '${alert['reporter_role']} • 
                                   "${alert['reporter_role']} • ${alert['status']}",
+                                  style: const TextStyle(
                                       fontWeight: FontWeight.w900),
                                 ),
                               ),
                             ],
                           ),
-                          Text('მგზავრობა: ${alert['ride_id'] ?? '—'}"),
-                          Text('GPS: ${lat ?? '—'}, ${lon ?? '—'}),
                           Text("მგზავრობა: ${alert['ride_id'] ?? '—'}"),
-                              style: const TextStyle(
+                          Text("GPS: ${lat ?? '—'}, ${lon ?? '—'}"),
                           Text("დრო: ${alert['created_at'] ?? '—'}",
+                              style: const TextStyle(
+                                  color: MoonrideColors.muted, fontSize: 11)),
                           if (alert['status'] != 'resolved')
                             Wrap(
                               spacing: 8,
@@ -714,9 +714,9 @@ class _MoonrideAdminSafetyInboxState extends State<MoonrideAdminSafetyInbox> {
                           color: MoonrideColors.blue),
                       title: Text(ticket['subject']?.toString() ?? ''),
                       subtitle: Text(
-                        '${ticket['opened_by_role']} • 
-                        '${ticket['category']} • 
                         "${ticket['opened_by_role']} • ${ticket['category']} • ${ticket['status']} • ${ticket['priority']}",
+                        style: const TextStyle(
+                            color: MoonrideColors.muted, fontSize: 11),
                       ),
                       trailing: const Icon(Icons.chevron_right),
                       onTap: () => Navigator.of(context).push(
