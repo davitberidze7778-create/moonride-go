@@ -128,8 +128,7 @@ class _MoonrideSupportCenterPageState
       }
     } catch (error) {
       _message(
-        'აკრიფე 112 ხელით. SOS-ის ჩაწერის სტატუსი: '
-        "${recordError ?? 'შეცდომა: $error'}",
+        "აკრიფე 112 ხელით. SOS-ის ჩაწერის სტატუსი: ${recordError ?? 'შეცდომა: $error'}",
         error: true,
       );
     }
