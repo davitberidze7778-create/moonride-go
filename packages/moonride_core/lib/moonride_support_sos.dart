@@ -121,14 +121,14 @@ class _MoonrideSupportCenterPageState
         _message('SOS განგაში დაფიქსირდა. უკავშირდები 112-ს.');
       } else {
         _message(
-          '112-ზე დარეკვა შეგიძლია. SOS სერვერზე ვერ ჩაიწერა: ${' + 'recordError}',
+          '112-ზე დარეკვა შეგიძლია. SOS სერვერზე ვერ ჩაიწერა: ${recordError}',
           error: true,
         );
       }
     } catch (error) {
       _message(
         'აკრიფე 112 ხელით. SOS-ის ჩაწერის სტატუსი: '
-        '${' + 'recordError ?? ' + "'შეცდომა: $error'}",
+        '${recordError ?? 'შეცდომა: $error'}",
         error: true,
       );
     }
@@ -307,7 +307,7 @@ class _MoonrideSupportCenterPageState
               if (snapshot.hasError) {
                 return _SupportNotice(
                   text: 'მოთხოვნების ჩატვირთვა ვერ მოხერხდა: '
-                      '${' + 'snapshot.error}',
+                      '${snapshot.error}',
                 );
               }
               if (!snapshot.hasData) {
@@ -333,8 +333,8 @@ class _MoonrideSupportCenterPageState
                                 color: MoonrideColors.blue),
                             title: Text(ticket['subject']?.toString() ?? ''),
                             subtitle: Text(
-                              '${' + "ticket['category']" + '} • '
-                              '${' + "ticket['status']" + '}',
+                              '${ticket['category']} • 
+                              '${ticket['status']},
                               style: const TextStyle(
                                   color: MoonrideColors.muted, fontSize: 11),
                             ),
@@ -452,7 +452,7 @@ class _MoonrideSupportConversationPageState
                 if (snapshot.hasError) {
                   return Center(
                     child: Text('შეტყობინებები ვერ ჩაიტვირთა: '
-                        '${' + 'snapshot.error}'),
+                        '${snapshot.error}'),
                   );
                 }
                 if (!snapshot.hasData) {
@@ -622,7 +622,7 @@ class _MoonrideAdminSafetyInboxState extends State<MoonrideAdminSafetyInbox> {
             builder: (context, snapshot) {
               if (snapshot.hasError) {
                 return _SupportNotice(
-                    text: 'SOS სიის ჩატვირთვა ვერ მოხერხდა: ${' + 'snapshot.error}');
+                    text: 'SOS სიის ჩატვირთვა ვერ მოხერხდა: ${snapshot.error}');
               }
               if (!snapshot.hasData) {
                 return const Center(child: CircularProgressIndicator());
@@ -649,17 +649,17 @@ class _MoonrideAdminSafetyInboxState extends State<MoonrideAdminSafetyInbox> {
                               const SizedBox(width: 8),
                               Expanded(
                                 child: Text(
-                                  '${' + "alert['reporter_role']" + '} • '
-                                  '${' + "alert['status']" + '}',
+                                  '${alert['reporter_role']} • 
+                                  '${alert['status']},
                                   style: const TextStyle(
                                       fontWeight: FontWeight.w900),
                                 ),
                               ),
                             ],
                           ),
-                          Text('მგზავრობა: ${' + "alert['ride_id'] ?? '—'}"),
-                          Text('GPS: ${' + 'lat ?? ' + "'—'}, ${lon ?? '—'}"),
-                          Text('დრო: ${' + "alert['created_at'] ?? '—'}",
+                          Text('მგზავრობა: ${alert['ride_id'] ?? '—'}"),
+                          Text('GPS: ${lat ?? '—'}, ${lon ?? '—'}),
+                          Text('დრო: ${alert['created_at'] ?? '—'}",
                               style: const TextStyle(
                                   color: MoonrideColors.muted, fontSize: 11)),
                           if (alert['status'] != 'resolved')
@@ -715,10 +715,10 @@ class _MoonrideAdminSafetyInboxState extends State<MoonrideAdminSafetyInbox> {
                           color: MoonrideColors.blue),
                       title: Text(ticket['subject']?.toString() ?? ''),
                       subtitle: Text(
-                        '${' + "ticket['opened_by_role']" + '} • '
-                        '${' + "ticket['category']" + '} • '
+                        '${ticket['opened_by_role']} • 
+                        '${ticket['category']} • 
                         '${' + "ticket['status']" + '} • '
-                        '${' + "ticket['priority']" + '}',
+                        '${ticket['priority']},
                         style: const TextStyle(
                             color: MoonrideColors.muted, fontSize: 11),
                       ),
