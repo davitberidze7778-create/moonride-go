@@ -1938,9 +1938,9 @@ class _PassengerHomeState extends State<PassengerHome> {
       builder: (dialogContext) => AlertDialog(
         title: const Text('SOS — გადაუდებელი შემთხვევა'),
         content: const Text(
-          'დადასტურების შემდეგ MOONRIDE-ის ადმინისტრატორთან გაიგზავნება SOS '
-          'განგაში და გაიხსნება 112-ზე ზარი. სიცოცხლის ან ჯანმრთელობის '
-          'საფრთხისას დაუყოვნებლივ დაუკავშირდი 112-ს.',
+          'დადასტურების შემდეგ პირველ რიგში გაიხსნება 112-ის ზარის ფანჯარა. '
+          'MOONRIDE-ის ადმინისტრატორთან SOS ჩანაწერი შეიქმნება ცალკე. '
+          'სიცოცხლის ან ჯანმრთელობის საფრთხისას დაუყოვნებლივ დაუკავშირდი 112-ს.',
         ),
         actions: [
           TextButton(
@@ -1960,9 +1960,15 @@ class _PassengerHomeState extends State<PassengerHome> {
     );
     if (confirmed != true) return;
 
+    // Launch 112 before performing any backend or location request.
+    Future<bool> dialFuture;
+    try {
+      dialFuture = launchUrl(Uri(scheme: 'tel', path: '112'));
+    } catch (_) {
+      dialFuture = Future<bool>.value(false);
+    }
+
     String? rideId;
-    double? latitude = _position?.latitude;
-    double? longitude = _position?.longitude;
     try {
       final activeRide = await Supabase.instance.client
           .from('go_rides')
@@ -1974,55 +1980,38 @@ class _PassengerHomeState extends State<PassengerHome> {
           ])
           .order('requested_at', ascending: false)
           .limit(1)
-          .maybeSingle();
+          .maybeSingle()
+          .timeout(const Duration(seconds: 2));
       rideId = activeRide?['id']?.toString();
     } catch (_) {
       // SOS can still be raised without an active ride reference.
-    }
-
-    if (latitude == null || longitude == null) {
-      try {
-        var permission = await Geolocator.checkPermission();
-        if (permission == LocationPermission.denied) {
-          permission = await Geolocator.requestPermission();
-        }
-        if (permission != LocationPermission.denied &&
-            permission != LocationPermission.deniedForever) {
-          final position = await Geolocator.getCurrentPosition(
-            locationSettings: const LocationSettings(
-              accuracy: LocationAccuracy.high,
-              timeLimit: Duration(seconds: 8),
-            ),
-          );
-          latitude = position.latitude;
-          longitude = position.longitude;
-        }
-      } catch (_) {
-        // Phone emergency call remains available if GPS is unavailable.
-      }
     }
 
     String? sosError;
     try {
       await Supabase.instance.client.rpc('go_create_sos_alert', params: {
         'p_ride_id': rideId,
-        'p_latitude': latitude,
-        'p_longitude': longitude,
+        'p_latitude': _position?.latitude,
+        'p_longitude': _position?.longitude,
         'p_note': null,
-      });
+      }).timeout(const Duration(seconds: 3));
     } catch (error) {
       sosError = error.toString();
     }
 
+    bool opened = false;
     try {
-      final opened = await launchUrl(Uri(scheme: 'tel', path: '112'));
-      if (!opened) {
-        _profileNotice('112-ზე დარეკვის ფანჯარა ვერ გაიხსნა. აკრიფე 112 ხელით.');
-      } else if (sosError != null) {
-        _profileNotice('112 იხსნება. SOS განგაშის ჩაწერა ვერ მოხერხდა: $sosError');
-      }
-    } catch (error) {
-      _profileNotice('აკრიფე 112 ხელით. SOS-ის ჩაწერის სტატუსი: ${sosError ?? error}');
+      opened = await dialFuture;
+    } catch (_) {
+      opened = false;
+    }
+
+    if (!opened) {
+      _profileNotice('112-ის ზარის ფანჯარა ვერ გაიხსნა. აკრიფე 112 ხელით.');
+    } else if (sosError != null) {
+      _profileNotice('112-ის ზარის ფანჯარა გაიხსნა. SOS ჩანაწერი ვერ შეიქმნა: $sosError');
+    } else {
+      _profileNotice('SOS განგაში ჩაიწერა. 112-ის ზარის ფანჯარა გახსნილია.');
     }
   }
 
