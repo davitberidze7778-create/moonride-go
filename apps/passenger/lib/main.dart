@@ -4,6 +4,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:moonride_core/moonride_core.dart';
+import 'package:moonride_core/moonride_support_sos.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:http/http.dart' as http;
@@ -1932,8 +1933,107 @@ class _PassengerHomeState extends State<PassengerHome> {
   }
 
   Future<void> _callEmergency() async {
-    final uri = Uri(scheme: 'tel', path: '112');
-    await launchUrl(uri);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('SOS — გადაუდებელი შემთხვევა'),
+        content: const Text(
+          'დადასტურების შემდეგ MOONRIDE-ის ადმინისტრატორთან გაიგზავნება SOS '
+          'განგაში და გაიხსნება 112-ზე ზარი. სიცოცხლის ან ჯანმრთელობის '
+          'საფრთხისას დაუყოვნებლივ დაუკავშირდი 112-ს.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('გაუქმება'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: Colors.red,
+              foregroundColor: Colors.white,
+            ),
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('SOS და 112'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+
+    String? rideId;
+    double? latitude = _position?.latitude;
+    double? longitude = _position?.longitude;
+    try {
+      final activeRide = await Supabase.instance.client
+          .from('go_rides')
+          .select('id')
+          .eq('passenger_id', widget.userId)
+          .inFilter('status', const [
+            'requested', 'dispatching', 'accepted',
+            'driver_arriving', 'arrived', 'in_progress',
+          ])
+          .order('requested_at', ascending: false)
+          .limit(1)
+          .maybeSingle();
+      rideId = activeRide?['id']?.toString();
+    } catch (_) {
+      // SOS can still be raised without an active ride reference.
+    }
+
+    if (latitude == null || longitude == null) {
+      try {
+        var permission = await Geolocator.checkPermission();
+        if (permission == LocationPermission.denied) {
+          permission = await Geolocator.requestPermission();
+        }
+        if (permission != LocationPermission.denied &&
+            permission != LocationPermission.deniedForever) {
+          final position = await Geolocator.getCurrentPosition(
+            locationSettings: const LocationSettings(
+              accuracy: LocationAccuracy.high,
+              timeLimit: Duration(seconds: 8),
+            ),
+          );
+          latitude = position.latitude;
+          longitude = position.longitude;
+        }
+      } catch (_) {
+        // Phone emergency call remains available if GPS is unavailable.
+      }
+    }
+
+    String? sosError;
+    try {
+      await Supabase.instance.client.rpc('go_create_sos_alert', params: {
+        'p_ride_id': rideId,
+        'p_latitude': latitude,
+        'p_longitude': longitude,
+        'p_note': null,
+      });
+    } catch (error) {
+      sosError = error.toString();
+    }
+
+    try {
+      final opened = await launchUrl(Uri(scheme: 'tel', path: '112'));
+      if (!opened) {
+        _profileNotice('112-ზე დარეკვის ფანჯარა ვერ გაიხსნა. აკრიფე 112 ხელით.');
+      } else if (sosError != null) {
+        _profileNotice('112 იხსნება. SOS განგაშის ჩაწერა ვერ მოხერხდა: $sosError');
+      }
+    } catch (error) {
+      _profileNotice('აკრიფე 112 ხელით. SOS-ის ჩაწერის სტატუსი: ${sosError ?? error}');
+    }
+  }
+
+  Future<void> _openSupportCenter() async {
+    await Navigator.of(context).push(MaterialPageRoute(
+      builder: (_) => MoonrideSupportCenterPage(
+        userId: widget.userId,
+        role: 'passenger',
+        activeRideId: null,
+      ),
+    ));
   }
 
   @override
@@ -2905,8 +3005,8 @@ class _PassengerHomeState extends State<PassengerHome> {
               _profileMenuTile(
                 icon: Icons.help_outline,
                 title: 'დახმარება',
-                subtitle: 'მხარდაჭერის ბილეთების მოდული ჯერ არ არის ჩართული',
-                onTap: () => _profileNotice('მხარდაჭერის სერვისი backend-ში დასამატებელია. გადაუდებელ შემთხვევაში გამოიყენე 112.'),
+                subtitle: 'SOS განგაში, 112 და მხარდაჭერის მოთხოვნები',
+                onTap: _openSupportCenter,
               ),
               const Divider(height: 1),
               _profileMenuTile(
