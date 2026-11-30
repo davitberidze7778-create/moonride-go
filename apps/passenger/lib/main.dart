@@ -2027,11 +2027,29 @@ class _PassengerHomeState extends State<PassengerHome> {
   }
 
   Future<void> _openSupportCenter() async {
+    String? activeRideId;
+    try {
+      final ride = await Supabase.instance.client
+          .from('go_rides')
+          .select('id')
+          .eq('passenger_id', widget.userId)
+          .inFilter('status', const [
+            'requested', 'dispatching', 'accepted',
+            'driver_arriving', 'arrived', 'in_progress',
+          ])
+          .order('requested_at', ascending: false)
+          .limit(1)
+          .maybeSingle();
+      activeRideId = ride?['id']?.toString();
+    } catch (_) {
+      // Support remains available without an active ride.
+    }
+    if (!mounted) return;
     await Navigator.of(context).push(MaterialPageRoute(
       builder: (_) => MoonrideSupportCenterPage(
         userId: widget.userId,
         role: 'passenger',
-        activeRideId: null,
+        activeRideId: activeRideId,
       ),
     ));
   }
