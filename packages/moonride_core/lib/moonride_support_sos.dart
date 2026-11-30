@@ -129,7 +129,7 @@ class _MoonrideSupportCenterPageState
     } catch (error) {
       _message(
         'აკრიფე 112 ხელით. SOS-ის ჩაწერის სტატუსი: '
-        '${recordError ?? 'შეცდომა: $error'}",
+        "${recordError ?? 'შეცდომა: $error'}",
         error: true,
       );
     }
@@ -334,8 +334,7 @@ class _MoonrideSupportCenterPageState
                                 color: MoonrideColors.blue),
                             title: Text(ticket['subject']?.toString() ?? ''),
                             subtitle: Text(
-                              '${ticket['category']} • 
-                              '${ticket['status']},
+                              "${ticket['category']} • ${ticket['status']}",
                               style: const TextStyle(
                                   color: MoonrideColors.muted, fontSize: 11),
                             ),
@@ -651,8 +650,7 @@ class _MoonrideAdminSafetyInboxState extends State<MoonrideAdminSafetyInbox> {
                               Expanded(
                                 child: Text(
                                   '${alert['reporter_role']} • 
-                                  '${alert['status']},
-                                  style: const TextStyle(
+                                  "${alert['reporter_role']} • ${alert['status']}",
                                       fontWeight: FontWeight.w900),
                                 ),
                               ),
@@ -660,9 +658,9 @@ class _MoonrideAdminSafetyInboxState extends State<MoonrideAdminSafetyInbox> {
                           ),
                           Text('მგზავრობა: ${alert['ride_id'] ?? '—'}"),
                           Text('GPS: ${lat ?? '—'}, ${lon ?? '—'}),
-                          Text('დრო: ${alert['created_at'] ?? '—'}",
+                          Text("მგზავრობა: ${alert['ride_id'] ?? '—'}"),
                               style: const TextStyle(
-                                  color: MoonrideColors.muted, fontSize: 11)),
+                          Text("დრო: ${alert['created_at'] ?? '—'}",
                           if (alert['status'] != 'resolved')
                             Wrap(
                               spacing: 8,
@@ -718,10 +716,7 @@ class _MoonrideAdminSafetyInboxState extends State<MoonrideAdminSafetyInbox> {
                       subtitle: Text(
                         '${ticket['opened_by_role']} • 
                         '${ticket['category']} • 
-                        "${ticket['status']} • "
-                        '${ticket['priority']},
-                        style: const TextStyle(
-                            color: MoonrideColors.muted, fontSize: 11),
+                        "${ticket['opened_by_role']} • ${ticket['category']} • ${ticket['status']} • ${ticket['priority']}",
                       ),
                       trailing: const Icon(Icons.chevron_right),
                       onTap: () => Navigator.of(context).push(
