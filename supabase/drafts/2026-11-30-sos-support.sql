@@ -195,11 +195,11 @@ begin
   from public.profiles p
   where p.id = v_uid and p.account_status = 'active';
 
-  if v_role not in ('passenger','driver') then
+  if v_role is null or v_role not in ('passenger','driver') then
     raise exception 'Active passenger or driver account required' using errcode = '42501';
   end if;
 
-  if p_category not in ('ride','payment','account','driver','safety','other')
+  if p_category is null or p_category not in ('ride','payment','account','driver','safety','other')
      or char_length(btrim(coalesce(p_subject,''))) not between 3 and 160
      or char_length(btrim(coalesce(p_message,''))) not between 1 and 5000 then
     raise exception 'Ticket category, subject or message is invalid';
