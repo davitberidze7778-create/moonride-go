@@ -133,6 +133,10 @@ begin
     raise exception 'Active passenger or driver account required' using errcode = '42501';
   end if;
 
+  if not public.go_is_feature_enabled('safety.sos') then
+    raise exception 'SOS is currently disabled by MASTER ADMIN';
+  end if;
+
   if (p_latitude is null) <> (p_longitude is null)
      or (p_latitude is not null and (p_latitude < -90 or p_latitude > 90))
      or (p_longitude is not null and (p_longitude < -180 or p_longitude > 180)) then
