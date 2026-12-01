@@ -95,7 +95,7 @@ CREATE TABLE IF NOT EXISTS public.go_financial_journals (
   description text NOT NULL,
   created_at timestamptz NOT NULL DEFAULT now(),
   posted_at timestamptz,
-  UNIQUE (source_type, source_id, status)
+  UNIQUE (source_type, source_id)
 );
 CREATE TABLE IF NOT EXISTS public.go_financial_journal_lines (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
