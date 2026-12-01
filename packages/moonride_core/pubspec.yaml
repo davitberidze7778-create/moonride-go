@@ -13,8 +13,6 @@ dependencies:
   google_sign_in: ^6.3.0
   geolocator: ^14.0.2
   url_launcher: ^6.3.2
-  latlong2: ^0.10.1
-  yandex_maps_mapkit: ^4.45.0
 
 flutter:
   uses-material-design: true
