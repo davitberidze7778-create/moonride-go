@@ -96,7 +96,7 @@ class _StaffGoPassengerPageState extends State<StaffGoPassengerPage> {
         _loading=false;
       });
     }catch(e){
-      if(mounted)setState(()=>_error=e.toString());
+      if(mounted)setState(()=>_error='STAFF GO სერვისი დროებით მიუწვდომელია. სცადე მოგვიანებით.');
       if(mounted)setState(()=>_loading=false);
     }
   }
@@ -123,7 +123,7 @@ class _StaffGoPassengerPageState extends State<StaffGoPassengerPage> {
         'longitude': widget.pickupLongitude,
       });
       if (response.status < 200 || response.status >= 300 || response.data is! Map) {
-        throw Exception('Yandex მისამართის ძებნა ვერ შესრულდა.');
+        throw Exception('მისამართის ძებნა ვერ შესრულდა.');
       }
       final data = Map<String, dynamic>.from(response.data as Map);
       final rows = data['places'] as List<dynamic>? ?? [];
@@ -150,7 +150,7 @@ class _StaffGoPassengerPageState extends State<StaffGoPassengerPage> {
       });
     } catch (error) {
       if (mounted) {
-        setState(() => item.error = error.toString().replaceFirst('Exception: ', ''));
+        setState(() => item.error = 'მისამართის ძებნა ვერ შესრულდა. სცადე ხელახლა.');
       }
     } finally {
       if (mounted) setState(() => item.searching = false);
@@ -180,7 +180,7 @@ class _StaffGoPassengerPageState extends State<StaffGoPassengerPage> {
     if(!_formKey.currentState!.validate())return;
     if(!_enabled){_message('STAFF GO ჯერ არ არის ჩართული MASTER ADMIN-ის მიერ.',error:true);return;}
     if(_destinations.any((d)=>d.place==null)){
-      _message('აირჩიე ყველა მისამართი Yandex-ის ძებნის შედეგებიდან.',error:true);return;
+      _message('აირჩიე ყველა მისამართი ძებნის შედეგებიდან.',error:true);return;
     }
     if(_payment=='corporate'&&_corporateAccountId==null){
       _message('კორპორატიული ანგარიშსწორებისთვის დამტკიცებული ორგანიზაციაა საჭირო.',error:true);return;
@@ -261,7 +261,7 @@ class _StaffGoPassengerPageState extends State<StaffGoPassengerPage> {
       }
       Navigator.of(context).pop(true);
     }catch(e){
-      _message('შეკვეთა ვერ დადასტურდა: $e',error:true);
+      _message('შეკვეთის დადასტურება ვერ მოხერხდა. სცადე ხელახლა.',error:true);
     }finally{
       if(mounted)setState(()=>_busy=false);
     }
