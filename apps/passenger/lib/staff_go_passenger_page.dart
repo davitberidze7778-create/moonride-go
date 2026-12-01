@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:moonride_core/moonride_core.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-const _staffNavy = Color(0xFFF1F6FD);
-const _staffPanel = Color(0xFFFFFFFF);
-const _staffBlue = Color(0xFF1769D2);
+const _staffNavy = MoonrideColors.navyDeep;
+const _staffPanel = MoonrideColors.panel;
+const _staffBlue = MoonrideColors.blue;
 
 class StaffGoPassengerPage extends StatefulWidget {
   const StaffGoPassengerPage({
@@ -103,12 +104,8 @@ class _StaffGoPassengerPageState extends State<StaffGoPassengerPage> {
   void _message(String text,{bool error=false}){
     if(!mounted)return;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-      content:Text(text),backgroundColor:error?Colors.red.shade800:_staffPanel,
+      content:Text(text),backgroundColor:error?MoonrideColors.danger:_staffPanel,
     ));
-  }
-
-  void _invalidateQuote(){
-    if(_quote!=null||_requestId!=null)setState(()=>_quote=null);
   }
 
   Future<void> _searchDestination(_StaffDestination item) async {
@@ -229,14 +226,13 @@ class _StaffGoPassengerPageState extends State<StaffGoPassengerPage> {
       });
       final quotePayload=quoteResponse.data;
       if(quoteResponse.status<200||quoteResponse.status>=300||quotePayload is! Map){
-        final detail=quotePayload is Map?(quotePayload['error']??'Yandex route quote failed').toString():'Yandex route quote failed';
-        throw Exception(detail);
+        throw Exception('მარშრუტის ფასი ვერ გამოითვალა.');
       }
       if(!mounted)return;
-      setState(()=>_quote=Map<String,dynamic>.from(quotePayload as Map));
+      setState(()=>_quote=Map<String,dynamic>.from(quotePayload));
       _message('STAFF GO ფასი გამოითვალა. გადაამოწმე და დაადასტურე შეკვეთა.');
     }catch(e){
-      _message('STAFF GO შეთავაზება ვერ შეიქმნა: $e',error:true);
+      _message('STAFF GO შეთავაზება ვერ შეიქმნა. გადაამოწმე მონაცემები და სცადე თავიდან.',error:true);
     }finally{
       if(mounted)setState(()=>_busy=false);
     }
@@ -282,9 +278,9 @@ class _StaffGoPassengerPageState extends State<StaffGoPassengerPage> {
           const Icon(Icons.groups_2,size:34,color:_staffBlue),const SizedBox(width:10),
           const Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
             Text('კორპორატიული მგზავრობა',style:TextStyle(fontSize:17,fontWeight:FontWeight.w900)),
-            Text('დამოუკიდებელი სერვისი • 1–5 მისამართი',style:TextStyle(color:const Color(0xFF607A98),fontSize:11)),
+            Text('დამოუკიდებელი სერვისი • 1–5 მისამართი',style:TextStyle(color:const MoonrideColors.muted,fontSize:11)),
           ])),
-          Icon(_enabled?Icons.check_circle:Icons.lock_outline,color:_enabled?const Color(0xFF169B70):const Color(0xFF607A98)),
+          Icon(_enabled?Icons.check_circle:Icons.lock_outline,color:_enabled?const MoonrideColors.success:const Color(0xFF607A98)),
         ]))),
         if(!_enabled)const _InfoCard(text:'STAFF GO ამჟამად გამორთულია. MASTER ADMIN ჯერ ამზადებს ტარიფებს და სერვისს.'),
         if(_error!=null)_InfoCard(text:'მონაცემების ჩატვირთვა: $_error'),
@@ -374,7 +370,7 @@ class _StaffGoPassengerPageState extends State<StaffGoPassengerPage> {
         Expanded(child:TextField(controller:item.controller,enabled:_quote==null,decoration:InputDecoration(labelText:'მისამართი ${index+1}',hintText:'მაგ. ბათუმი, ...'),onChanged:(_){setState((){item.place=null;_requestId=null;_quote=null;});})),
         IconButton(onPressed:_quote==null&&!item.searching?()=>_searchDestination(item):null,icon:item.searching?const SizedBox(width:18,height:18,child:CircularProgressIndicator(strokeWidth:2)):const Icon(Icons.search,color:_staffBlue)),
       ]),
-      if(item.error!=null)Text(item.error!,style:const TextStyle(color:const Color(0xFFD83A52),fontSize:11)),
+      if(item.error!=null)Text(item.error!,style:const TextStyle(color:const MoonrideColors.danger,fontSize:11)),
       ...item.results.map((place)=>ListTile(
         dense:true,leading:const Icon(Icons.location_on_outlined,color:_staffBlue),
         title:Text(place.title),subtitle:Text(place.address),
@@ -415,7 +411,7 @@ class _InfoCard extends StatelessWidget {
     padding:const EdgeInsets.all(14),
     child:Row(children:[
       const Icon(Icons.info_outline,color:const Color(0xFF607A98)),const SizedBox(width:8),
-      Expanded(child:Text(text,style:const TextStyle(color:const Color(0xFF34516F)))),
+      Expanded(child:Text(text,style:const TextStyle(color:const MoonrideColors.ice))),
     ]),
   ));
 }
