@@ -2518,7 +2518,7 @@ class _PassengerHomeState extends State<PassengerHome> {
             : result['comment'],
       });
       if (mounted) _profileNotice('მადლობა შეფასებისთვის!');
-    } catch (_) {
+    } catch (error) {
       if (mounted) {
         _profileNotice(error.toString().contains('already been rated')
             ? 'ეს მგზავრობა უკვე შეაფასე.'
