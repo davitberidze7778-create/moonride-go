@@ -232,17 +232,19 @@ async function applyVerifiedStatus(
   const txStatus = status === "partially_refunded" ? "succeeded" :
     status === "refunded" ? "reversed" :
     status === "expired" ? "failed" : status;
-  await admin.from("go_payment_provider_transactions")
+  const { error: txUpdateError } = await admin.from("go_payment_provider_transactions")
     .update({ status: txStatus, verified_at: now, sanitized_metadata: {
       providerStatus: provider === "bog" ? details.order_status?.key : details.status,
       amountMinor: intent.amount_minor,
       currencyCode: intent.currency_code,
     }, updated_at: now })
     .eq("provider", provider).eq("provider_payment_id", providerPaymentId);
-  await admin.from("go_payment_intents").update({
+  if (txUpdateError) throw new Error("PAYMENT_TRANSACTION_UPDATE_FAILED");
+  const { error: intentUpdateError } = await admin.from("go_payment_intents").update({
     status, verified_at: status === "succeeded" ? now : intent.verified_at,
     updated_at: now,
   }).eq("id", intent.id);
+  if (intentUpdateError) throw new Error("PAYMENT_INTENT_UPDATE_FAILED");
   await admin.from("go_payment_attempts").update({
     status: status === "succeeded" ? "succeeded" :
       status === "refunded" ? "refunded" :
@@ -400,7 +402,8 @@ Deno.serve(async (req: Request) => {
         ? body.idempotencyKey.slice(0, 100) : crypto.randomUUID();
       const { data: prior } = await admin.from("go_payment_intents")
         .select("id,checkout_url,status,expires_at,merchant_order_reference")
-        .eq("idempotency_key", idem).maybeSingle();
+        .eq("idempotency_key", idem)
+        .eq("ride_id", ride.id).eq("provider", provider).eq("passenger_id", userId).maybeSingle();
       if (prior?.checkout_url && prior.status === "pending" &&
           (!prior.expires_at || new Date(prior.expires_at).getTime() > Date.now())) {
         return respond(200, { paymentIntentId: prior.id, checkoutUrl: prior.checkout_url, status: prior.status });
