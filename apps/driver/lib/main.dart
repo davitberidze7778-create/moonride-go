@@ -1,17 +1,21 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
-import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:moonride_core/moonride_core.dart';
 import 'package:moonride_core/moonride_support_sos.dart';
+import 'package:moonride_core/moonride_yandex_map.dart';
+import 'package:yandex_maps_mapkit/init.dart' as yandex_init;
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'staff_go_page.dart';
 
 Future<void> main() async {
   await initializeMoonride();
+  if (moonrideYandexMapKitApiKey.isNotEmpty) {
+    await yandex_init.initMapkit(apiKey: moonrideYandexMapKitApiKey);
+  }
   runApp(const MoonrideDriveApp());
 }
 
@@ -37,7 +41,6 @@ class DriverHome extends StatefulWidget {
 class _DriverHomeState extends State<DriverHome> {
   final _db = Supabase.instance.client;
   int _tab = 0;
-  String _mapProvider = moonrideTomTomApiKey.isNotEmpty ? 'tomtom' : 'osm';
   bool _loading = true;
   bool _busy = false;
   String? _error;
@@ -327,18 +330,32 @@ class _DriverHomeState extends State<DriverHome> {
           .select('latitude,longitude,address,point_type,sequence_number')
           .eq('quote_id', quoteId)
           .order('sequence_number'));
-      if (points.isEmpty) throw Exception('მარშრუტის წერტილები არ არსებობს.');
-      final target = ride['status'] == 'in_progress' ? points.last : points.first;
-      final lat = (target['latitude'] as num).toDouble();
-      final lon = (target['longitude'] as num).toDouble();
-      final uri = Uri.https('www.google.com', '/maps/dir/', {
-        'api': '1',
-        'destination': '$lat,$lon',
-        'travelmode': 'driving',
-        'dir_action': 'navigate',
-      });
+      if (points.length < 2) throw Exception('მარშრუტის წერტილები არასრულია.');
+
+      final isInProgress = ride['status'] == 'in_progress';
+      final query = <String, String>{};
+      if (isInProgress) {
+        final destination = points.last;
+        query['lat_to'] = (destination['latitude'] as num).toString();
+        query['lon_to'] = (destination['longitude'] as num).toString();
+        final via = points.length > 2 ? points.sublist(1, points.length - 1) : <Map<String, dynamic>>[];
+        for (var i = 0; i < via.length; i++) {
+          query['lat_via_$i'] = (via[i]['latitude'] as num).toString();
+          query['lon_via_$i'] = (via[i]['longitude'] as num).toString();
+        }
+      } else {
+        final pickup = points.first;
+        query['lat_to'] = (pickup['latitude'] as num).toString();
+        query['lon_to'] = (pickup['longitude'] as num).toString();
+      }
+
+      final uri = Uri(
+        scheme: 'yandexnavi',
+        host: 'build_route_on_map',
+        queryParameters: query,
+      );
       if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
-        throw Exception('ნავიგაციის აპის გახსნა ვერ მოხერხდა.');
+        throw Exception('Yandex Navigator ვერ გაიხსნა. გადაამოწმე, დაყენებულია თუ არა აპი.');
       }
     } catch (e) {
       _message('ნავიგაცია ვერ გაიხსნა: $e', error: true);
@@ -477,69 +494,20 @@ class _DriverHomeState extends State<DriverHome> {
     final pickupLon = _rideNumber(ride, ['pickup_longitude', 'pickup_lng']);
     final dropLat = _rideNumber(ride, ['dropoff_latitude', 'destination_latitude', 'dropoff_lat']);
     final dropLon = _rideNumber(ride, ['dropoff_longitude', 'destination_longitude', 'dropoff_lng']);
-    final center = lat != null && lon != null
-        ? LatLng(lat, lon)
-        : pickupLat != null && pickupLon != null
-            ? LatLng(pickupLat, pickupLon)
-            : const LatLng(41.6168, 41.6367);
-    final markers = <Marker>[];
-    if (lat != null && lon != null) {
-      markers.add(Marker(point: LatLng(lat, lon), width: 42, height: 42,
-        child: const Icon(Icons.navigation, color: MoonrideColors.blueBright, size: 34)));
-    }
-    if (pickupLat != null && pickupLon != null) {
-      markers.add(Marker(point: LatLng(pickupLat, pickupLon), width: 42, height: 46,
-        child: const Icon(Icons.trip_origin, color: Color(0xFF43C6FF), size: 34)));
-    }
-    if (dropLat != null && dropLon != null) {
-      markers.add(Marker(point: LatLng(dropLat, dropLon), width: 42, height: 46,
-        child: const Icon(Icons.location_on, color: Color(0xFFFFC928), size: 36)));
-    }
-    return ClipRRect(
-      borderRadius: BorderRadius.zero,
-      child: SizedBox.expand(child: Stack(children: [
-        FlutterMap(
-          options: MapOptions(initialCenter: center, initialZoom: 14, minZoom: 4, maxZoom: 19),
-          children: [
-            TileLayer(
-              urlTemplate: _mapProvider == 'tomtom'
-                  ? 'https://api.tomtom.com/map/1/tile/basic/main/{z}/{x}/{y}.png?key=$moonrideTomTomApiKey'
-                  : _mapProvider == 'mapbox'
-                      ? 'https://api.mapbox.com/styles/v1/mapbox/streets-v12/tiles/256/{z}/{x}/{y}?access_token=$moonrideMapboxAccessToken'
-                      : 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-              maxNativeZoom: 19, userAgentPackageName: 'ge.moonride.drive'),
-            if (markers.isNotEmpty) MarkerLayer(markers: markers),
-            RichAttributionWidget(attributions: [
-              TextSourceAttribution(_mapProvider == 'tomtom'
-                  ? '© TomTom'
-                  : _mapProvider == 'mapbox'
-                      ? '© Mapbox © OpenStreetMap'
-                      : '© OpenStreetMap contributors'),
-            ]),
-          ],
-        ),
-        Positioned(
-          right: 6,
-          top: 6,
-          child: Material(
-            color: MoonrideColors.panel,
-            borderRadius: BorderRadius.circular(12),
-            child: PopupMenuButton<String>(
-              tooltip: 'რუკის პროვაიდერი',
-              initialValue: _mapProvider,
-              onSelected: (value) => setState(() => _mapProvider = value),
-              itemBuilder: (context) => [
-                const PopupMenuItem(value: 'osm', child: Text('OpenStreetMap')),
-                if (moonrideTomTomApiKey.isNotEmpty)
-                  const PopupMenuItem(value: 'tomtom', child: Text('TomTom')),
-                if (moonrideMapboxAccessToken.isNotEmpty)
-                  const PopupMenuItem(value: 'mapbox', child: Text('Mapbox')),
-              ],
-              icon: const Icon(Icons.layers, color: Colors.white),
-            ),
-          ),
-        ),
-      ])),
+    final current = lat != null && lon != null ? LatLng(lat, lon) : null;
+    final pickup = pickupLat != null && pickupLon != null
+        ? LatLng(pickupLat, pickupLon)
+        : null;
+    final destination = dropLat != null && dropLon != null
+        ? LatLng(dropLat, dropLon)
+        : null;
+    return SizedBox.expand(
+      child: MoonrideYandexMap(
+        center: current ?? pickup,
+        pickup: pickup,
+        destination: destination,
+        emptyMessage: 'მძღოლის რუკის საჩვენებლად ჩართე GPS და მიეცი მდებარეობის ნებართვა.',
+      ),
     );
   }
 
