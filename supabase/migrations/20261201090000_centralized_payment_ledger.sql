@@ -153,9 +153,17 @@ SECURITY DEFINER
 SET search_path = ''
 AS $$
 DECLARE
-  v_journal_id uuid := coalesce(NEW.journal_id, OLD.journal_id);
+  v_journal_id uuid;
   v_status text;
 BEGIN
+  IF TG_OP='UPDATE' THEN
+    RAISE EXCEPTION 'Financial journal lines cannot be updated';
+  END IF;
+  IF TG_OP='DELETE' THEN
+    v_journal_id := OLD.journal_id;
+  ELSE
+    v_journal_id := NEW.journal_id;
+  END IF;
   SELECT status INTO v_status FROM public.go_financial_journals WHERE id=v_journal_id FOR UPDATE;
   IF v_status IS DISTINCT FROM 'draft' THEN
     RAISE EXCEPTION 'Posted financial journal lines are immutable';
@@ -163,12 +171,31 @@ BEGIN
   IF TG_OP='DELETE' THEN RETURN OLD; END IF;
   RETURN NEW;
 END;
-$$;
+$;
 
 DROP TRIGGER IF EXISTS trg_go_guard_financial_journal_line ON public.go_financial_journal_lines;
 CREATE TRIGGER trg_go_guard_financial_journal_line
 BEFORE INSERT OR UPDATE OR DELETE ON public.go_financial_journal_lines
 FOR EACH ROW EXECUTE FUNCTION public.go_guard_financial_journal_line();
+
+CREATE OR REPLACE FUNCTION public.go_guard_financial_journal_insert()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = ''
+AS $
+BEGIN
+  IF NEW.status <> 'draft' THEN
+    RAISE EXCEPTION 'Financial journals must be created as draft and posted only after balance validation';
+  END IF;
+  RETURN NEW;
+END;
+$;
+
+DROP TRIGGER IF EXISTS trg_go_guard_financial_journal_insert ON public.go_financial_journals;
+CREATE TRIGGER trg_go_guard_financial_journal_insert
+BEFORE INSERT ON public.go_financial_journals
+FOR EACH ROW EXECUTE FUNCTION public.go_guard_financial_journal_insert();
 
 CREATE OR REPLACE FUNCTION public.go_guard_financial_journal_status()
 RETURNS trigger
@@ -276,4 +303,5 @@ REVOKE INSERT, UPDATE, DELETE, TRUNCATE ON public.go_payment_intents,
 
 REVOKE ALL ON FUNCTION public.go_assert_financial_journal_balanced(uuid) FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION public.go_guard_financial_journal_line() FROM PUBLIC, anon, authenticated;
+REVOKE ALL ON FUNCTION public.go_guard_financial_journal_insert() FROM PUBLIC, anon, authenticated;
 REVOKE ALL ON FUNCTION public.go_guard_financial_journal_status() FROM PUBLIC, anon, authenticated;
