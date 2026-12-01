@@ -278,9 +278,9 @@ class _StaffGoPassengerPageState extends State<StaffGoPassengerPage> {
           const Icon(Icons.groups_2,size:34,color:_staffBlue),const SizedBox(width:10),
           const Expanded(child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
             Text('კორპორატიული მგზავრობა',style:TextStyle(fontSize:17,fontWeight:FontWeight.w900)),
-            Text('დამოუკიდებელი სერვისი • 1–5 მისამართი',style:TextStyle(color:const MoonrideColors.muted,fontSize:11)),
+            Text('დამოუკიდებელი სერვისი • 1–5 მისამართი',style:TextStyle(color:MoonrideColors.muted,fontSize:11)),
           ])),
-          Icon(_enabled?Icons.check_circle:Icons.lock_outline,color:_enabled?const MoonrideColors.success:const Color(0xFF607A98)),
+          Icon(_enabled?Icons.check_circle:Icons.lock_outline,color:_enabled?MoonrideColors.success:const Color(0xFF607A98)),
         ]))),
         if(!_enabled)const _InfoCard(text:'STAFF GO ამჟამად გამორთულია. MASTER ADMIN ჯერ ამზადებს ტარიფებს და სერვისს.'),
         if(_error!=null)_InfoCard(text:'მონაცემების ჩატვირთვა: $_error'),
@@ -370,7 +370,7 @@ class _StaffGoPassengerPageState extends State<StaffGoPassengerPage> {
         Expanded(child:TextField(controller:item.controller,enabled:_quote==null,decoration:InputDecoration(labelText:'მისამართი ${index+1}',hintText:'მაგ. ბათუმი, ...'),onChanged:(_){setState((){item.place=null;_requestId=null;_quote=null;});})),
         IconButton(onPressed:_quote==null&&!item.searching?()=>_searchDestination(item):null,icon:item.searching?const SizedBox(width:18,height:18,child:CircularProgressIndicator(strokeWidth:2)):const Icon(Icons.search,color:_staffBlue)),
       ]),
-      if(item.error!=null)Text(item.error!,style:const TextStyle(color:const MoonrideColors.danger,fontSize:11)),
+      if(item.error!=null)Text(item.error!,style:const TextStyle(color:MoonrideColors.danger,fontSize:11)),
       ...item.results.map((place)=>ListTile(
         dense:true,leading:const Icon(Icons.location_on_outlined,color:_staffBlue),
         title:Text(place.title),subtitle:Text(place.address),
@@ -411,7 +411,7 @@ class _InfoCard extends StatelessWidget {
     padding:const EdgeInsets.all(14),
     child:Row(children:[
       const Icon(Icons.info_outline,color:const Color(0xFF607A98)),const SizedBox(width:8),
-      Expanded(child:Text(text,style:const TextStyle(color:const MoonrideColors.ice))),
+      Expanded(child:Text(text,style:const TextStyle(color:MoonrideColors.ice))),
     ]),
   ));
 }
