@@ -30,7 +30,7 @@ PwIDAQAB
 function requiredReturnUrl(): string {
   const configured = env("MOONRIDE_PAYMENT_RETURN_URL");
   if (configured.startsWith("https://")) return configured;
-  const base = env("SUPABASE_URL").replace(/\\/$/, "");
+  const base = env("SUPABASE_URL").replace(/\/$/, "");
   if (!base.startsWith("https://")) throw new Error("PAYMENT_RETURN_URL_NOT_CONFIGURED");
   return `${base}/functions/v1/moonride-payments?return=1`;
 }
