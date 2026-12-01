@@ -5,23 +5,76 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:moonride_passenger/main.dart';
 
 void main() {
-  test('Supabase API key validation accepts supported formats and rejects malformed JWTs', () {
+  test('Supabase API key validation binds legacy anon JWTs to this project and expiry', () {
     expect(isSupportedSupabaseApiKey('sb_publishable_example'), isTrue);
     expect(isSupportedSupabaseApiKey('sb_publishable_'), isFalse);
 
     String encodeJson(Map<String, Object> value) =>
         base64Url.encode(utf8.encode(jsonEncode(value))).replaceAll('=', '');
 
+    const now = 2000000000;
+    const projectRef = 'ewdkhekztkzugrmsknay';
     final header = encodeJson({'alg': 'HS256', 'typ': 'JWT'});
-    final anonClaims = encodeJson({'iss': 'supabase', 'role': 'anon'});
-    final anonJwt = '$header.$anonClaims.signature';
-    expect(isSupportedSupabaseApiKey(anonJwt), isTrue);
+    final validClaims = encodeJson({
+      'iss': 'supabase',
+      'role': 'anon',
+      'ref': projectRef,
+      'iat': now - 60,
+      'exp': now + 3600,
+    });
+    final validJwt = '$header.$validClaims.signature';
+    expect(
+      isSupportedSupabaseApiKey(
+        validJwt,
+        expectedProjectRef: projectRef,
+        nowEpochSeconds: now,
+      ),
+      isTrue,
+    );
+    expect(
+      isSupportedSupabaseApiKey(validJwt, expectedProjectRef: 'another-project', nowEpochSeconds: now),
+      isFalse,
+    );
+    expect(
+      isSupportedSupabaseApiKey(validJwt, nowEpochSeconds: now),
+      isFalse,
+    );
 
-    final authenticatedClaims =
-        encodeJson({'iss': 'supabase', 'role': 'authenticated'});
-    expect(isSupportedSupabaseApiKey('$header.$authenticatedClaims.signature'), isFalse);
+    final expiredClaims = encodeJson({
+      'iss': 'supabase',
+      'role': 'anon',
+      'ref': projectRef,
+      'iat': now - 7200,
+      'exp': now - 3600,
+    });
+    expect(
+      isSupportedSupabaseApiKey(
+        '$header.$expiredClaims.signature',
+        expectedProjectRef: projectRef,
+        nowEpochSeconds: now,
+      ),
+      isFalse,
+    );
+
+    final authenticatedClaims = encodeJson({
+      'iss': 'supabase',
+      'role': 'authenticated',
+      'ref': projectRef,
+      'exp': now + 3600,
+    });
+    expect(
+      isSupportedSupabaseApiKey(
+        '$header.$authenticatedClaims.signature',
+        expectedProjectRef: projectRef,
+        nowEpochSeconds: now,
+      ),
+      isFalse,
+    );
     expect(isSupportedSupabaseApiKey('eyJ-not-a-valid-jwt'), isFalse);
-    expect(isSupportedSupabaseApiKey('$header..signature'), isFalse);
+    expect(
+      isSupportedSupabaseApiKey('$header..signature', expectedProjectRef: projectRef, nowEpochSeconds: now),
+      isFalse,
+    );
   });
 
   test('passenger account access allows active status only', () {
