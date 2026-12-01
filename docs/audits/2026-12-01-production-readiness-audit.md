@@ -58,7 +58,7 @@ Mapbox is not yet integrated as the common native Maps + Search + Routing + Driv
 
 ## 3.1 Mapbox feasibility and production conditions
 
-Official Mapbox documentation confirms that an official Flutter Maps SDK exists (`mapbox_maps_flutter`). The newer v3.36.0 line is a public-preview major version; for production Android clients, prefer the stable v2.31.3 line until v3 reaches general availability. The CI toolchain has now been pinned to Flutter 3.50.1, which is above the v2 SDK's documented minimum. Verify exact package compatibility in CI before app rollout.
+Official Mapbox documentation confirms that an official Flutter Maps SDK exists (`mapbox_maps_flutter`). The current official v3.36.0 release supports Android/iOS and requires Flutter 3.44.2 / Dart 3.12.0 or higher; the CI toolchain is pinned to Flutter 3.50.1. Web support is separately marked public preview. Verify the exact Dart version and package compatibility in CI before app rollout; keep v2.31.3 as a fallback if required.
 
 Mapbox Navigation SDK v3 for Android is generally available and provides route calculation, rerouting, traffic/incident avoidance, alternative routes and voice instructions. However, Mapbox states that it does not provide support for Flutter/hybrid-framework navigation integrations. For the production Driver app, the preferred approach is the native Android Navigation SDK v3 embedded through a maintained Kotlin/Flutter platform-channel module, rather than relying on an unsupported third-party Flutter navigation package.
 
