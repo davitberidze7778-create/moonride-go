@@ -1,5 +1,7 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
-import { createClient } from "npm:@supabase/supabase-js@2.57.0";
+import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2.57.0";
+
+type AdminClient = SupabaseClient<any, "public", any>;
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -221,7 +223,7 @@ function verifyAmounts(provider: Provider, intent: Record<string, any>, details:
 }
 
 async function applyVerifiedStatus(
-  admin: ReturnType<typeof createClient>,
+  admin: AdminClient,
   provider: Provider,
   intent: Record<string, any>,
   providerPaymentId: string,
@@ -338,7 +340,7 @@ Deno.serve(async (req: Request) => {
   const anon = env("SUPABASE_ANON_KEY");
   const service = env("SUPABASE_SERVICE_ROLE_KEY");
   if (!url || !anon || !service) return respond(503, { error: "Payment service is not configured." });
-  const admin = createClient(url, service, { auth: { persistSession: false, autoRefreshToken: false } });
+  const admin = createClient<any>(url, service, { auth: { persistSession: false, autoRefreshToken: false } });
   const providerQuery = requestUrl.searchParams.get("provider");
   const authorization = req.headers.get("Authorization");
   const isBankCallback = providerQuery === "bog" || providerQuery === "tbc";
@@ -391,7 +393,7 @@ Deno.serve(async (req: Request) => {
     }
 
     if (!authorization?.startsWith("Bearer ")) return respond(401, { error: "Authentication required." });
-    const userClient = createClient(url, anon, {
+    const userClient = createClient<any>(url, anon, {
       auth: { persistSession: false, autoRefreshToken: false },
       global: { headers: { Authorization: authorization } },
     });
