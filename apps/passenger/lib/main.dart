@@ -287,7 +287,7 @@ class _PasswordUpdateScreenState extends State<PasswordUpdateScreen> {
         UserAttributes(password: _password.text),
       );
       if (mounted) setState(() => _completed = true);
-    } on AuthException catch (error) {
+    } on AuthException catch (_) {
       if (mounted) setState(() => _message = 'მოქმედება ვერ შესრულდა. გადაამოწმე მონაცემები და სცადე თავიდან.');
     } catch (_) {
       if (mounted) {
@@ -497,9 +497,9 @@ class _AuthScreenState extends State<AuthScreen> {
       } else {
         await auth.signInWithPassword(email: _email.text.trim(), password: _password.text);
       }
-    } on AuthException catch (error) {
+    } on AuthException catch (_) {
       if (mounted) setState(() => _message = 'მოქმედება ვერ შესრულდა. გადაამოწმე მონაცემები და სცადე თავიდან.');
-    } catch (error) {
+    } catch (_) {
       if (mounted) setState(() => _message = 'კავშირი ვერ შედგა. შეამოწმე ინტერნეტი და სცადე ხელახლა.');
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -536,7 +536,7 @@ class _AuthScreenState extends State<AuthScreen> {
         setState(() => _message =
             'პაროლის აღდგენის ინსტრუქცია გაიგზავნა ელფოსტაზე.');
       }
-    } on AuthException catch (error) {
+    } on AuthException catch (_) {
       if (mounted) setState(() => _message = 'მოქმედება ვერ შესრულდა. გადაამოწმე მონაცემები და სცადე თავიდან.');
     } catch (_) {
       if (mounted) {
@@ -574,9 +574,9 @@ class _AuthScreenState extends State<AuthScreen> {
         idToken: idToken,
         accessToken: accessToken,
       );
-    } on AuthException catch (error) {
+    } on AuthException catch (_) {
       if (mounted) setState(() => _message = 'მოქმედება ვერ შესრულდა. გადაამოწმე მონაცემები და სცადე თავიდან.');
-    } catch (error) {
+    } catch (_) {
       if (mounted) setState(() => _message = 'Google-ით შესვლა ვერ შესრულდა. სცადე მოგვიანებით.');
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -1039,7 +1039,7 @@ class _PassengerHomeState extends State<PassengerHome> {
             'მდებარეობა განისაზღვრა.';
       });
       await _loadTariffs(position);
-    } catch (error) {
+    } catch (_) {
       if (mounted) {
         setState(() => _locationMessage =
             'მდებარეობის დადგენა ვერ მოხერხდა. შეამოწმე GPS და ნებართვა.');
@@ -1181,7 +1181,7 @@ class _PassengerHomeState extends State<PassengerHome> {
         _tariffMessage = loaded.isEmpty ? 'აქტიური კატეგორიები არ მოიძებნა.' : '';
       });
       await _loadWalletSummary(currencyCode: _currency);
-    } catch (error) {
+    } catch (_) {
       if (mounted) {
         setState(() => _tariffMessage = 'ტარიფები დროებით მიუწვდომელია. სცადე მოგვიანებით.');
       }
@@ -1240,7 +1240,7 @@ class _PassengerHomeState extends State<PassengerHome> {
         _pickupResults = places;
         if (places.isEmpty) _pickupError = 'მისამართი ვერ მოიძებნა.';
       });
-    } catch (error) {
+    } catch (_) {
       if (mounted) {
         setState(() => _pickupError = 'მისამართის ძებნა ვერ შესრულდა. სცადე ხელახლა.');
       }
@@ -1285,7 +1285,7 @@ class _PassengerHomeState extends State<PassengerHome> {
           _destinationError = 'მისამართი ვერ მოიძებნა. შეცვალე საძიებო ტექსტი.';
         }
       });
-    } catch (error) {
+    } catch (_) {
       if (mounted) {
         setState(() => _destinationError = 'მისამართის ძებნა ვერ შესრულდა. სცადე ხელახლა.');
       }
@@ -1312,7 +1312,7 @@ class _PassengerHomeState extends State<PassengerHome> {
         _stopResults = places;
         if (places.isEmpty) _stopError = 'გაჩერება ვერ მოიძებნა.';
       });
-    } catch (error) {
+    } catch (_) {
       if (mounted) {
         setState(() => _stopError = 'გაჩერების ძებნა ვერ შესრულდა. სცადე ხელახლა.');
       }
@@ -1444,7 +1444,7 @@ class _PassengerHomeState extends State<PassengerHome> {
       } else {
         await _chooseDestination(place);
       }
-    } catch (error) {
+    } catch (_) {
       if (mounted) {
         setState(() => _quoteMessage = 'რუკაზე მონიშნული მისამართის დამუშავება ვერ მოხერხდა.');
       }
@@ -1558,7 +1558,7 @@ class _PassengerHomeState extends State<PassengerHome> {
         _availableDriversCount = (data['availableDriversCount'] as num?)?.toInt() ?? 0;
         _quoteMessage = 'მარშრუტი გამოთვლილია. შეთავაზება 5 წუთის განმავლობაში მოქმედებს.';
       });
-    } catch (error) {
+    } catch (_) {
       if (mounted) {
         setState(() => _quoteMessage = 'მარშრუტის ფასი ვერ გამოითვალა. გადაამოწმე მისამართები და სცადე თავიდან.');
       }
@@ -1593,7 +1593,7 @@ class _PassengerHomeState extends State<PassengerHome> {
         _quoteMessage = 'არჩეულია ${fare.categoryCode.replaceAll('_GO', '').replaceAll('_', ' ')} — ${fare.totalFare.toStringAsFixed(2)} ${fare.currency}.';
       });
       await _showPaymentOptions(fare);
-    } catch (error) {
+    } catch (_) {
       if (mounted) {
         setState(() => _quoteMessage = 'არჩეული კატეგორიის შენახვა ვერ მოხერხდა. სცადე თავიდან.');
       }
@@ -1735,7 +1735,7 @@ class _PassengerHomeState extends State<PassengerHome> {
           ' • მძღოლებთან შეთავაზებები: ' + (data['offers_sent'] ?? 0).toString() + '.';
         _tab = 1;
       });
-    } catch (error) {
+    } catch (_) {
       if (mounted) {
         setState(() => _quoteMessage = 'შეკვეთის შექმნა ვერ მოხერხდა. გადაამოწმე ინფორმაცია და სცადე თავიდან.');
       }
@@ -1766,7 +1766,7 @@ class _PassengerHomeState extends State<PassengerHome> {
         _fullName = fullName.split(RegExp(r'\s+')).first;
         _profileMessage = 'პროფილი განახლდა.';
       });
-    } catch (error) {
+    } catch (_) {
       if (mounted) {
         setState(() => _profileMessage =
             'პროფილის შენახვა ვერ მოხერხდა. სცადე ხელახლა.');
@@ -1839,7 +1839,7 @@ class _PassengerHomeState extends State<PassengerHome> {
         'p_longitude': _position?.longitude,
         'p_note': null,
       }).timeout(const Duration(seconds: 3));
-    } catch (error) {
+    } catch (_) {
       sosError = 'SOS შეტყობინება ვერ გაიგზავნა.';
     }
 
@@ -2420,7 +2420,7 @@ class _PassengerHomeState extends State<PassengerHome> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('გაუქმების მოთხოვნა სერვერს გაეგზავნა.')),
       );
-    } catch (error) {
+    } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -2518,7 +2518,7 @@ class _PassengerHomeState extends State<PassengerHome> {
             : result['comment'],
       });
       if (mounted) _profileNotice('მადლობა შეფასებისთვის!');
-    } catch (error) {
+    } catch (_) {
       if (mounted) {
         _profileNotice(error.toString().contains('already been rated')
             ? 'ეს მგზავრობა უკვე შეაფასე.'
