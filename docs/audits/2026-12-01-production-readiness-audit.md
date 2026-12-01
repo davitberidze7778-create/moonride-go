@@ -55,6 +55,34 @@ The audited Git branch's `quote-route` and `staff-go-quote` sources import Yande
 
 Mapbox is not yet integrated as the common native Maps + Search + Routing + Driver Navigation stack. The Admin tile selector is not equivalent to a complete Mapbox SDK/navigation integration. Driver navigation is currently external, not embedded.
 
+
+## 3.1 Mapbox feasibility and production conditions
+
+Official Mapbox documentation confirms that an official Flutter Maps SDK exists (`mapbox_maps_flutter`). The current API reference lists version 3.36.0 and a Flutter 3.44.2 / Dart 3.12.0 requirement; version compatibility must be pinned and verified against the exact SDK release before adding it to the apps. The current GitHub workflows use the unpinned Flutter `stable` channel and the app SDK lower bound is Dart 3.9.0, so build reproducibility must be fixed first.
+
+Mapbox Navigation SDK v3 for Android is generally available and provides route calculation, rerouting, traffic/incident avoidance, alternative routes and voice instructions. However, Mapbox states that it does not provide support for Flutter/hybrid-framework navigation integrations. For the production Driver app, the preferred approach is the native Android Navigation SDK v3 embedded through a maintained Kotlin/Flutter platform-channel module, rather than relying on an unsupported third-party Flutter navigation package.
+
+Android Navigation SDK installation requires authenticated access to Mapbox's Maven repository. Store the Downloads:READ secret in GitHub Actions/Gradle secrets; never commit it. The Mapbox Maps Flutter SDK also requires a public access token at app build/runtime.
+
+**Licensing blocker:** Mapbox's pricing/licensing page says a Commercial Application License (CAL) is required for production and non-production use of Mapbox services for vehicle usage, including ground vehicles. MOONRIDE's Driver navigation is intended for use in vehicles. Obtain written Mapbox confirmation and the applicable CAL/quote before production deployment. Do not assume ordinary mobile MAU/API pricing alone covers vehicle use.
+
+Mapbox attribution/wordmark must remain visible where required. If the attribution control is hidden, the app must provide the required telemetry opt-out path. Design the map controls so attribution and user privacy controls remain compliant.
+
+Implementation decision:
+1. Add the official Mapbox Flutter Maps SDK to the shared map package only after pinning a compatible Flutter/Dart toolchain.
+2. Add a provider interface so Passenger, Driver, Admin and Operations Admin do not each implement provider-specific map logic independently.
+3. Implement Maps/Search/Geocoding/Routes with Mapbox and compare results against the current TomTom/Yandex behavior in shadow tests.
+4. Integrate Navigation SDK v3 natively for Driver after the Maven credential and CAL prerequisites are met.
+5. Keep the existing provider and production Edge Functions available until route, fare, dispatch and device parity tests pass.
+
+Official references:
+- Mapbox Maps SDK for Flutter: https://docs.mapbox.com/flutter/maps/api/latest/
+- Flutter Maps installation: https://docs.mapbox.com/flutter/maps/guides/install/
+- Mapbox Android Navigation SDK v3: https://docs.mapbox.com/android/navigation/guides/
+- Android Navigation SDK installation: https://docs.mapbox.com/android/navigation/build-with-nav-sdk/installation/
+- Mapbox mobile/hybrid framework support note: https://docs.mapbox.com/help/dive-deeper/mobile-apps/
+- Mapbox pricing and Commercial Application License: https://www.mapbox.com/pricing
+
 ## 4. Flutter app audit
 
 ### Passenger
@@ -78,7 +106,7 @@ Mapbox is not yet integrated as the common native Maps + Search + Routing + Driv
 - `apps/operations_admin` is a separate scoped-admin app. The repository therefore contains four Flutter clients, not only three.
 - Admin uses `flutter_map`, not the shared Yandex package. Its map provider selection is local UI configuration.
 - Automated tests are smoke-level. Cross-city denial, financial operations, admin write authorization and complete operational workflows need integration/negative tests.
-- In run `46639236063`, the Admin APK job succeeded. A separate job labelled MOONRIDE MASTER failed during the SVG-renderer installation step; inspect the workflow matrix before attributing that job to a specific app.
+- The workflow matrix maps `apps/admin` to the MOONRIDE MASTER APK and `apps/operations_admin` to the MOONRIDE ADMIN APK. In run `46639236063`, the Master Admin job failed during SVG-renderer installation; the scoped Operations Admin job completed its APK build successfully.
 
 ### Design
 - `moonride_core` currently sets `Brightness.light`; the Passenger test explicitly expects the light palette and `#F1F6FD` background.
