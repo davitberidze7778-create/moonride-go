@@ -1183,8 +1183,7 @@ class _PassengerHomeState extends State<PassengerHome> {
       await _loadWalletSummary(currencyCode: _currency);
     } catch (error) {
       if (mounted) {
-        setState(() => _tariffMessage =
-            'მდებარეობის დადგენა ვერ მოხერხდა. შეამოწმე GPS და ნებართვა.');
+        setState(() => _tariffMessage = 'ტარიფები დროებით მიუწვდომელია. სცადე მოგვიანებით.');
       }
     } finally {
       if (mounted) setState(() => _loadingTariffs = false);
@@ -1243,7 +1242,7 @@ class _PassengerHomeState extends State<PassengerHome> {
       });
     } catch (error) {
       if (mounted) {
-        setState(() => _pickupError = 'მდებარეობის დადგენა ვერ მოხერხდა. შეამოწმე GPS და ნებართვა.');
+        setState(() => _pickupError = 'მისამართის ძებნა ვერ შესრულდა. სცადე ხელახლა.');
       }
     } finally {
       if (mounted) setState(() => _searchingPickup = false);
@@ -1288,7 +1287,7 @@ class _PassengerHomeState extends State<PassengerHome> {
       });
     } catch (error) {
       if (mounted) {
-        setState(() => _destinationError = 'მდებარეობის დადგენა ვერ მოხერხდა. შეამოწმე GPS და ნებართვა.');
+        setState(() => _destinationError = 'მისამართის ძებნა ვერ შესრულდა. სცადე ხელახლა.');
       }
     } finally {
       if (mounted) setState(() => _searchingDestination = false);
@@ -1315,7 +1314,7 @@ class _PassengerHomeState extends State<PassengerHome> {
       });
     } catch (error) {
       if (mounted) {
-        setState(() => _stopError = 'მდებარეობის დადგენა ვერ მოხერხდა. შეამოწმე GPS და ნებართვა.');
+        setState(() => _stopError = 'გაჩერების ძებნა ვერ შესრულდა. სცადე ხელახლა.');
       }
     } finally {
       if (mounted) setState(() => _searchingStop = false);
@@ -1447,7 +1446,7 @@ class _PassengerHomeState extends State<PassengerHome> {
       }
     } catch (error) {
       if (mounted) {
-        setState(() => _quoteMessage = 'მდებარეობის დადგენა ვერ მოხერხდა. შეამოწმე GPS და ნებართვა.');
+        setState(() => _quoteMessage = 'რუკაზე მონიშნული მისამართის დამუშავება ვერ მოხერხდა.');
       }
     } finally {
       if (mounted) setState(() => _resolvingMapPoint = false);
@@ -1561,8 +1560,7 @@ class _PassengerHomeState extends State<PassengerHome> {
       });
     } catch (error) {
       if (mounted) {
-        setState(() => _quoteMessage =
-            'მდებარეობის დადგენა ვერ მოხერხდა. შეამოწმე GPS და ნებართვა.');
+        setState(() => _quoteMessage = 'მარშრუტის ფასი ვერ გამოითვალა. გადაამოწმე მისამართები და სცადე თავიდან.');
       }
     } finally {
       if (mounted) setState(() => _requestingQuote = false);
@@ -1597,8 +1595,7 @@ class _PassengerHomeState extends State<PassengerHome> {
       await _showPaymentOptions(fare);
     } catch (error) {
       if (mounted) {
-        setState(() => _quoteMessage =
-            'მდებარეობის დადგენა ვერ მოხერხდა. შეამოწმე GPS და ნებართვა.');
+        setState(() => _quoteMessage = 'არჩეული კატეგორიის შენახვა ვერ მოხერხდა. სცადე თავიდან.');
       }
     } finally {
       if (mounted) setState(() => _selectingCategory = false);
@@ -1740,8 +1737,7 @@ class _PassengerHomeState extends State<PassengerHome> {
       });
     } catch (error) {
       if (mounted) {
-        setState(() => _quoteMessage =
-            'მდებარეობის დადგენა ვერ მოხერხდა. შეამოწმე GPS და ნებართვა.');
+        setState(() => _quoteMessage = 'შეკვეთის შექმნა ვერ მოხერხდა. გადაამოწმე ინფორმაცია და სცადე თავიდან.');
       }
     } finally {
       if (mounted) setState(() => _bookingInProgress = false);
