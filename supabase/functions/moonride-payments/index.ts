@@ -74,7 +74,7 @@ async function tbcToken(): Promise<string> {
 
 async function createBogOrder(intent: Record<string, any>, ride: Record<string, any>) {
   const token = await bogToken();
-  const amount = Number(ride.fare_amount);
+  const amount = Number(intent.amount_minor) / 100;
   const body = {
     application_type: "mobile",
     callback_url: callbackUrl("bog"),
@@ -121,7 +121,7 @@ async function createTbcOrder(intent: Record<string, any>, ride: Record<string, 
   const token = await tbcToken();
   const methods = parseIntList(env("TBC_PAYMENT_METHODS"), [5]);
   const body = {
-    amount: { currency: intent.currency_code, total: Number(ride.fare_amount) },
+    amount: { currency: intent.currency_code, total: Number(intent.amount_minor) / 100 },
     returnurl: requiredReturnUrl(),
     callbackUrl: callbackUrl("tbc"),
     expirationMinutes: 12,
