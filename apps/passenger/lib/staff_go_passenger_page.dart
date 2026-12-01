@@ -1,6 +1,4 @@
-import 'dart:convert';
 import 'package:flutter/material.dart';
-import 'package:http/http.dart' as http;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 const _staffNavy = Color(0xFFF1F6FD);
@@ -11,7 +9,6 @@ class StaffGoPassengerPage extends StatefulWidget {
   const StaffGoPassengerPage({
     super.key, required this.userId, required this.cityId, required this.currencyCode,
     required this.pickupLatitude, required this.pickupLongitude, required this.pickupAddress,
-    required this.tomtomApiKey,
   });
   final String userId;
   final String cityId;
@@ -19,7 +16,6 @@ class StaffGoPassengerPage extends StatefulWidget {
   final double pickupLatitude;
   final double pickupLongitude;
   final String pickupAddress;
-  final String tomtomApiKey;
 
   @override
   State<StaffGoPassengerPage> createState() => _StaffGoPassengerPageState();
@@ -116,43 +112,51 @@ class _StaffGoPassengerPageState extends State<StaffGoPassengerPage> {
   }
 
   Future<void> _searchDestination(_StaffDestination item) async {
-    final query=item.controller.text.trim();
-    if(query.length<3){setState(()=>item.error='შეიყვანე მინიმუმ 3 სიმბოლო.');return;}
-    if(widget.tomtomApiKey.isEmpty){setState(()=>item.error='TomTom API key არ არის დაყენებული.');return;}
-    setState(()=>item.searching=true);
-    try{
-      final uri=Uri.https('api.tomtom.com','/search/2/search/$query.json',{
-        'key':widget.tomtomApiKey,'limit':'5','language':'ka',
-        'lat':widget.pickupLatitude.toString(),'lon':widget.pickupLongitude.toString(),'radius':'50000',
+    final query = item.controller.text.trim();
+    if (query.length < 3) {
+      setState(() => item.error = 'შეიყვანე მინიმუმ 3 სიმბოლო.');
+      return;
+    }
+    setState(() => item.searching = true);
+    try {
+      final response = await _db.functions.invoke('quote-route', body: {
+        'action': 'geocode',
+        'query': query,
+        'latitude': widget.pickupLatitude,
+        'longitude': widget.pickupLongitude,
       });
-      final response=await http.get(uri).timeout(const Duration(seconds:15));
-      if(response.statusCode!=200)throw Exception('TomTom მისამართის ძებნა ვერ შესრულდა.');
-      final decoded=jsonDecode(response.body) as Map<String,dynamic>;
-      final rows=decoded['results'] as List<dynamic>? ?? [];
-      final results=< _StaffPlace >[];
-      for(final raw in rows.take(5)){
-        if(raw is! Map)continue;
-        final data=Map<String,dynamic>.from(raw);
-        final position=data['position'];
-        if(position is! Map)continue;
-        final pos=Map<String,dynamic>.from(position);
-        final addressValue=data['address'];
-        final address=addressValue is Map?Map<String,dynamic>.from(addressValue):<String,dynamic>{};
-        final poiValue=data['poi'];
-        final poi=poiValue is Map?Map<String,dynamic>.from(poiValue):<String,dynamic>{};
-        final lat=pos['lat'];final lon=pos['lon'];
-        if(lat is! num||lon is! num)continue;
-        final title=(poi['name']??address['freeformAddress']??query).toString();
-        final full=(address['freeformAddress']??title).toString();
-        results.add(_StaffPlace(title:title,address:full,latitude:lat.toDouble(),longitude:lon.toDouble()));
+      if (response.status < 200 || response.status >= 300 || response.data is! Map) {
+        throw Exception('Yandex მისამართის ძებნა ვერ შესრულდა.');
       }
-      if(!mounted)return;
-      setState(()=>item.results=results);
-      if(results.isEmpty)setState(()=>item.error='მისამართი ვერ მოიძებნა.');
-    }catch(e){
-      if(mounted)setState(()=>item.error=e.toString().replaceFirst('Exception: ',''));
-    }finally{
-      if(mounted)setState(()=>item.searching=false);
+      final data = Map<String, dynamic>.from(response.data as Map);
+      final rows = data['places'] as List<dynamic>? ?? [];
+      final results = <_StaffPlace>[];
+      for (final raw in rows.take(5)) {
+        if (raw is! Map) continue;
+        final itemData = Map<String, dynamic>.from(raw);
+        final lat = itemData['latitude'];
+        final lon = itemData['longitude'];
+        if (lat is! num || lon is! num) continue;
+        final title = (itemData['title'] ?? itemData['address'] ?? query).toString();
+        final address = (itemData['address'] ?? title).toString();
+        results.add(_StaffPlace(
+          title: title,
+          address: address,
+          latitude: lat.toDouble(),
+          longitude: lon.toDouble(),
+        ));
+      }
+      if (!mounted) return;
+      setState(() {
+        item.results = results;
+        if (results.isEmpty) item.error = 'მისამართი ვერ მოიძებნა.';
+      });
+    } catch (error) {
+      if (mounted) {
+        setState(() => item.error = error.toString().replaceFirst('Exception: ', ''));
+      }
+    } finally {
+      if (mounted) setState(() => item.searching = false);
     }
   }
 
@@ -179,7 +183,7 @@ class _StaffGoPassengerPageState extends State<StaffGoPassengerPage> {
     if(!_formKey.currentState!.validate())return;
     if(!_enabled){_message('STAFF GO ჯერ არ არის ჩართული MASTER ADMIN-ის მიერ.',error:true);return;}
     if(_destinations.any((d)=>d.place==null)){
-      _message('აირჩიე ყველა მისამართი TomTom-ის ძებნის შედეგებიდან.',error:true);return;
+      _message('აირჩიე ყველა მისამართი Yandex-ის ძებნის შედეგებიდან.',error:true);return;
     }
     if(_payment=='corporate'&&_corporateAccountId==null){
       _message('კორპორატიული ანგარიშსწორებისთვის დამტკიცებული ორგანიზაციაა საჭირო.',error:true);return;
@@ -225,7 +229,7 @@ class _StaffGoPassengerPageState extends State<StaffGoPassengerPage> {
       });
       final quotePayload=quoteResponse.data;
       if(quoteResponse.status<200||quoteResponse.status>=300||quotePayload is! Map){
-        final detail=quotePayload is Map?(quotePayload['error']??'TomTom quote failed').toString():'TomTom quote failed';
+        final detail=quotePayload is Map?(quotePayload['error']??'Yandex route quote failed').toString():'TomTom quote failed';
         throw Exception(detail);
       }
       if(!mounted)return;
