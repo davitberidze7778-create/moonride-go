@@ -58,7 +58,7 @@ Mapbox is not yet integrated as the common native Maps + Search + Routing + Driv
 
 ## 3.1 Mapbox feasibility and production conditions
 
-Official Mapbox documentation confirms that an official Flutter Maps SDK exists (`mapbox_maps_flutter`). The current API reference lists version 3.36.0 and a Flutter 3.44.2 / Dart 3.12.0 requirement; version compatibility must be pinned and verified against the exact SDK release before adding it to the apps. The current GitHub workflows use the unpinned Flutter `stable` channel and the app SDK lower bound is Dart 3.9.0, so build reproducibility must be fixed first.
+Official Mapbox documentation confirms that an official Flutter Maps SDK exists (`mapbox_maps_flutter`). The newer v3.36.0 line is a public-preview major version; for production Android clients, prefer the stable v2.31.3 line until v3 reaches general availability. The CI toolchain has now been pinned to Flutter 3.50.1, which is above the v2 SDK's documented minimum. Verify exact package compatibility in CI before app rollout.
 
 Mapbox Navigation SDK v3 for Android is generally available and provides route calculation, rerouting, traffic/incident avoidance, alternative routes and voice instructions. However, Mapbox states that it does not provide support for Flutter/hybrid-framework navigation integrations. For the production Driver app, the preferred approach is the native Android Navigation SDK v3 embedded through a maintained Kotlin/Flutter platform-channel module, rather than relying on an unsupported third-party Flutter navigation package.
 
@@ -186,10 +186,11 @@ Performance advisors reported 13 unindexed foreign keys, 101 unused indexes and 
 ## 8. CI/build evidence
 
 - Latest Passenger workflow run `46638553310`: Flutter analysis passed, tests passed, Yandex MapKit secret check failed, APK build skipped, no artifact.
-- Latest Driver/Admin workflow run `46639236063`: Driver analysis/tests passed but Yandex MapKit secret check failed and APK build skipped; Admin APK job succeeded; a separate MOONRIDE MASTER job failed at SVG-renderer installation.
+- Latest Driver/Admin workflow run `46639236063`: Driver analysis/tests passed but Yandex MapKit secret check failed and APK build skipped. The workflow matrix maps `apps/admin` to MOONRIDE MASTER, which failed at SVG-renderer installation; `apps/operations_admin` maps to MOONRIDE ADMIN and its APK build succeeded.
 - Build success is not proof of installation, login, GPS, dispatch, payment or real-device operation.
 - Android project files are generated during CI; native Android configuration and SDK setup need reproducibility checks.
 - No Flutter lockfiles were found in the audited tree.
+- On the new work branch, the shared theme was changed to dark Classic Blue and Passenger palette literals/tests were updated. Both Android workflows were pinned to Ubuntu 24.04 and Flutter 3.50.1; the SVG renderer install now refreshes apt metadata. These commits are not yet validated by a fresh CI run because the GitHub connector did not start Actions after committing.
 
 ## 9. Production gaps to close
 
