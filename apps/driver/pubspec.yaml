@@ -9,6 +9,8 @@ dependencies:
     sdk: flutter
   moonride_core:
     path: ../../packages/moonride_core
+  moonride_maps:
+    path: ../../packages/moonride_maps
   supabase_flutter: ^2.18.3
   geolocator: ^14.0.2
   yandex_maps_navikit: ^4.45.0
