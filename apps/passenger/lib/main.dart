@@ -230,7 +230,7 @@ class AuthGate extends StatelessWidget {
     if (!AppConfig.supabaseConfigured) {
       return const _SetupNotice(
         title: 'სერვერთან კავშირი დაყენებული არ არის',
-        message: 'შეამოწმე Supabase-ის URL და Publishable Key build პარამეტრებში.',
+        message: 'მგზავრობის სერვისი დროებით მიუწვდომელია. სცადე მოგვიანებით ან დაუკავშირდი მხარდაჭერას.',
       );
     }
 
@@ -288,7 +288,7 @@ class _PasswordUpdateScreenState extends State<PasswordUpdateScreen> {
       );
       if (mounted) setState(() => _completed = true);
     } on AuthException catch (error) {
-      if (mounted) setState(() => _message = error.message);
+      if (mounted) setState(() => _message = 'მოქმედება ვერ შესრულდა. გადაამოწმე მონაცემები და სცადე თავიდან.');
     } catch (_) {
       if (mounted) {
         setState(() => _message = 'პაროლის შეცვლა ვერ შესრულდა. სცადე ხელახლა.');
@@ -498,9 +498,9 @@ class _AuthScreenState extends State<AuthScreen> {
         await auth.signInWithPassword(email: _email.text.trim(), password: _password.text);
       }
     } on AuthException catch (error) {
-      if (mounted) setState(() => _message = error.message);
+      if (mounted) setState(() => _message = 'მოქმედება ვერ შესრულდა. გადაამოწმე მონაცემები და სცადე თავიდან.');
     } catch (error) {
-      if (mounted) setState(() => _message = 'კავშირი ვერ შედგა. სცადე ხელახლა: $error');
+      if (mounted) setState(() => _message = 'კავშირი ვერ შედგა. შეამოწმე ინტერნეტი და სცადე ხელახლა.');
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -537,7 +537,7 @@ class _AuthScreenState extends State<AuthScreen> {
             'პაროლის აღდგენის ინსტრუქცია გაიგზავნა ელფოსტაზე.');
       }
     } on AuthException catch (error) {
-      if (mounted) setState(() => _message = error.message);
+      if (mounted) setState(() => _message = 'მოქმედება ვერ შესრულდა. გადაამოწმე მონაცემები და სცადე თავიდან.');
     } catch (_) {
       if (mounted) {
         setState(() => _message =
@@ -555,7 +555,7 @@ class _AuthScreenState extends State<AuthScreen> {
     });
     try {
       if (AppConfig.googleServerClientId.isEmpty) {
-        throw const AuthException('Google Sign-In კონფიგურაციას აკლია Google Web OAuth Client ID.');
+        throw const AuthException('Google-ით შესვლა დროებით მიუწვდომელია. გამოიყენე ტელეფონის ნომრით შესვლა.');
       }
       final googleSignIn = GoogleSignIn(
         serverClientId: AppConfig.googleServerClientId,
@@ -575,9 +575,9 @@ class _AuthScreenState extends State<AuthScreen> {
         accessToken: accessToken,
       );
     } on AuthException catch (error) {
-      if (mounted) setState(() => _message = error.message);
+      if (mounted) setState(() => _message = 'მოქმედება ვერ შესრულდა. გადაამოწმე მონაცემები და სცადე თავიდან.');
     } catch (error) {
-      if (mounted) setState(() => _message = 'Google ანგარიშის არჩევა ან შესვლა ვერ შესრულდა: $error');
+      if (mounted) setState(() => _message = 'Google-ით შესვლა ვერ შესრულდა. სცადე მოგვიანებით.');
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -750,7 +750,7 @@ class _AuthScreenState extends State<AuthScreen> {
                   ),
                   const SizedBox(height: 14),
                   const Text(
-                    'ანგარიშის უფლებები და მონაცემები Supabase-ში მოწმდება. '
+                    'ანგარიშის უფლებები და მონაცემები დაცულად მოწმდება. '
                     'აპლიკაციაში არ ინახება ადმინისტრატორის საიდუმლო გასაღებები.',
                     textAlign: TextAlign.center,
                     style: TextStyle(color: MoonrideColors.muted, fontSize: 11),
@@ -1036,14 +1036,13 @@ class _PassengerHomeState extends State<PassengerHome> {
           _pickupController.text = 'ჩემი მდებარეობა';
         }
         _locationMessage =
-            'GPS მიღებულია: ${position.latitude.toStringAsFixed(5)}, '
-            '${position.longitude.toStringAsFixed(5)}';
+            'მდებარეობა განისაზღვრა.';
       });
       await _loadTariffs(position);
     } catch (error) {
       if (mounted) {
         setState(() => _locationMessage =
-            error.toString().replaceFirst('Exception: ', ''));
+            'მდებარეობის დადგენა ვერ მოხერხდა. შეამოწმე GPS და ნებართვა.');
       }
     } finally {
       if (mounted) setState(() => _loadingLocation = false);
@@ -1185,14 +1184,14 @@ class _PassengerHomeState extends State<PassengerHome> {
     } catch (error) {
       if (mounted) {
         setState(() => _tariffMessage =
-            error.toString().replaceFirst('Exception: ', ''));
+            'მდებარეობის დადგენა ვერ მოხერხდა. შეამოწმე GPS და ნებართვა.');
       }
     } finally {
       if (mounted) setState(() => _loadingTariffs = false);
     }
   }
 
-  Future<List<_PlaceResult>> _searchYandexPlaces(String query) async {
+  Future<List<_PlaceResult>> _searchPlaces(String query) async {
     final response = await Supabase.instance.client.functions.invoke(
       'quote-route',
       body: {
@@ -1203,7 +1202,7 @@ class _PassengerHomeState extends State<PassengerHome> {
       },
     );
     if (response.status < 200 || response.status >= 300 || response.data is! Map) {
-      throw Exception('Yandex-ით მისამართის ძებნა ვერ შესრულდა.');
+      throw Exception('მისამართის ძებნა ვერ შესრულდა.');
     }
     final data = Map<String, dynamic>.from(response.data as Map);
     final rawPlaces = data['places'] as List<dynamic>? ?? [];
@@ -1236,7 +1235,7 @@ class _PassengerHomeState extends State<PassengerHome> {
       _mapSelectionMode = 'pickup';
     });
     try {
-      final places = await _searchYandexPlaces(query);
+      final places = await _searchPlaces(query);
       if (!mounted) return;
       setState(() {
         _pickupResults = places;
@@ -1244,7 +1243,7 @@ class _PassengerHomeState extends State<PassengerHome> {
       });
     } catch (error) {
       if (mounted) {
-        setState(() => _pickupError = error.toString().replaceFirst('Exception: ', ''));
+        setState(() => _pickupError = 'მდებარეობის დადგენა ვერ მოხერხდა. შეამოწმე GPS და ნებართვა.');
       }
     } finally {
       if (mounted) setState(() => _searchingPickup = false);
@@ -1279,7 +1278,7 @@ class _PassengerHomeState extends State<PassengerHome> {
       _destinationResults = [];
     });
     try {
-      final places = await _searchYandexPlaces(query);
+      final places = await _searchPlaces(query);
       if (!mounted) return;
       setState(() {
         _destinationResults = places;
@@ -1289,7 +1288,7 @@ class _PassengerHomeState extends State<PassengerHome> {
       });
     } catch (error) {
       if (mounted) {
-        setState(() => _destinationError = error.toString().replaceFirst('Exception: ', ''));
+        setState(() => _destinationError = 'მდებარეობის დადგენა ვერ მოხერხდა. შეამოწმე GPS და ნებართვა.');
       }
     } finally {
       if (mounted) setState(() => _searchingDestination = false);
@@ -1308,7 +1307,7 @@ class _PassengerHomeState extends State<PassengerHome> {
       _stopResults = [];
     });
     try {
-      final places = await _searchYandexPlaces(query);
+      final places = await _searchPlaces(query);
       if (!mounted) return;
       setState(() {
         _stopResults = places;
@@ -1316,7 +1315,7 @@ class _PassengerHomeState extends State<PassengerHome> {
       });
     } catch (error) {
       if (mounted) {
-        setState(() => _stopError = error.toString().replaceFirst('Exception: ', ''));
+        setState(() => _stopError = 'მდებარეობის დადგენა ვერ მოხერხდა. შეამოწმე GPS და ნებართვა.');
       }
     } finally {
       if (mounted) setState(() => _searchingStop = false);
@@ -1381,7 +1380,7 @@ class _PassengerHomeState extends State<PassengerHome> {
     final previousPickup = _pickupPlace ??
         _PlaceResult(
           title: 'ჩემი GPS მდებარეობა',
-          address: 'GPS ${_position!.latitude.toStringAsFixed(5)}, ${_position!.longitude.toStringAsFixed(5)}',
+          address: 'ჩემი მდებარეობა',
           latitude: _position!.latitude,
           longitude: _position!.longitude,
         );
@@ -1448,7 +1447,7 @@ class _PassengerHomeState extends State<PassengerHome> {
       }
     } catch (error) {
       if (mounted) {
-        setState(() => _quoteMessage = error.toString().replaceFirst('Exception: ', ''));
+        setState(() => _quoteMessage = 'მდებარეობის დადგენა ვერ მოხერხდა. შეამოწმე GPS და ნებართვა.');
       }
     } finally {
       if (mounted) setState(() => _resolvingMapPoint = false);
@@ -1480,7 +1479,7 @@ class _PassengerHomeState extends State<PassengerHome> {
     final pickupLatitude = _pickupPlace?.latitude ?? _position!.latitude;
     final pickupLongitude = _pickupPlace?.longitude ?? _position!.longitude;
     final pickupAddress = _pickupPlace?.address ??
-        'GPS ${_position!.latitude.toStringAsFixed(5)}, ${_position!.longitude.toStringAsFixed(5)}';
+        'ჩემი მდებარეობა';
 
     try {
       final response = await Supabase.instance.client.functions.invoke(
@@ -1563,7 +1562,7 @@ class _PassengerHomeState extends State<PassengerHome> {
     } catch (error) {
       if (mounted) {
         setState(() => _quoteMessage =
-            error.toString().replaceFirst('Exception: ', ''));
+            'მდებარეობის დადგენა ვერ მოხერხდა. შეამოწმე GPS და ნებართვა.');
       }
     } finally {
       if (mounted) setState(() => _requestingQuote = false);
@@ -1599,7 +1598,7 @@ class _PassengerHomeState extends State<PassengerHome> {
     } catch (error) {
       if (mounted) {
         setState(() => _quoteMessage =
-            error.toString().replaceFirst('Exception: ', ''));
+            'მდებარეობის დადგენა ვერ მოხერხდა. შეამოწმე GPS და ნებართვა.');
       }
     } finally {
       if (mounted) setState(() => _selectingCategory = false);
@@ -1725,7 +1724,7 @@ class _PassengerHomeState extends State<PassengerHome> {
           ? Map<String, dynamic>.from(result)
           : <String, dynamic>{};
       if (data['ride_id'] == null) {
-        throw Exception('შეკვეთის სერვერმა ride_id არ დააბრუნა.');
+        throw Exception('შეკვეთის შექმნა ვერ მოხერხდა. სცადე ხელახლა.');
       }
       _voucherController.clear();
       await _loadWalletSummary(currencyCode: fare.currency);
@@ -1742,7 +1741,7 @@ class _PassengerHomeState extends State<PassengerHome> {
     } catch (error) {
       if (mounted) {
         setState(() => _quoteMessage =
-            error.toString().replaceFirst('Exception: ', ''));
+            'მდებარეობის დადგენა ვერ მოხერხდა. შეამოწმე GPS და ნებართვა.');
       }
     } finally {
       if (mounted) setState(() => _bookingInProgress = false);
@@ -1774,7 +1773,7 @@ class _PassengerHomeState extends State<PassengerHome> {
     } catch (error) {
       if (mounted) {
         setState(() => _profileMessage =
-            'პროფილის შენახვა ვერ მოხერხდა: ${error.toString().replaceFirst('Exception: ', '')}');
+            'პროფილის შენახვა ვერ მოხერხდა. სცადე ხელახლა.');
       }
     } finally {
       if (mounted) setState(() => _savingProfile = false);
@@ -1845,7 +1844,7 @@ class _PassengerHomeState extends State<PassengerHome> {
         'p_note': null,
       }).timeout(const Duration(seconds: 3));
     } catch (error) {
-      sosError = error.toString();
+      sosError = 'SOS შეტყობინება ვერ გაიგზავნა.';
     }
 
     bool opened = false;
@@ -1858,7 +1857,7 @@ class _PassengerHomeState extends State<PassengerHome> {
     if (!opened) {
       _profileNotice('112-ის ზარის ფანჯარა ვერ გაიხსნა. აკრიფე 112 ხელით.');
     } else if (sosError != null) {
-      _profileNotice('112-ის ზარის ფანჯარა გაიხსნა. SOS ჩანაწერი ვერ შეიქმნა: $sosError');
+      _profileNotice('112-ზე ზარის ფანჯარა გაიხსნა, მაგრამ SOS შეტყობინება ვერ გაიგზავნა.');
     } else {
       _profileNotice('SOS განგაში ჩაიწერა. 112-ის ზარის ფანჯარა გახსნილია.');
     }
@@ -2429,7 +2428,7 @@ class _PassengerHomeState extends State<PassengerHome> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('შეკვეთა ვერ გაუქმდა: ${error.toString().replaceFirst('Exception: ', '')}'),
+          content: const Text('შეკვეთის გაუქმება ვერ მოხერხდა. სცადე ხელახლა.'),
           backgroundColor: Colors.red.shade800,
         ),
       );
@@ -2801,7 +2800,7 @@ class _PassengerHomeState extends State<PassengerHome> {
     }
     final pickup = _pickupPlace ?? _PlaceResult(
       title: 'ჩემი GPS მდებარეობა',
-      address: 'GPS ${_position!.latitude.toStringAsFixed(5)}, ${_position!.longitude.toStringAsFixed(5)}',
+      address: 'ჩემი მდებარეობა',
       latitude: _position!.latitude,
       longitude: _position!.longitude,
     );
