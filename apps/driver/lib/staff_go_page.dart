@@ -216,7 +216,7 @@ class _DriverStaffGoPageState extends State<DriverStaffGoPage> {
       _message(enabled ? 'კატეგორია ჩართულია.' : 'კატეგორია გამორთულია.');
       await _load();
     } catch (_) {
-      _message('კატეგორიის შეცვლა ვერ მოხერხდა: $e', error: true);
+      _message('კატეგორიის შეცვლა ვერ მოხერხდა. სცადე ხელახლა.', error: true);
     }
   }
 
