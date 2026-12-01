@@ -150,6 +150,11 @@ Deno.serve(async (req: Request) => {
     const featureEnabled = (key: string) => !!featureRows?.some(
       (row: any) => row.feature_key === key && row.is_enabled === true && row.is_available === true
     );
+    // Never advertise a bank payment option to Passenger until server-side
+    // merchant credentials are present as Edge Function secrets.
+    const bogPaymentConfigured = !!Deno.env.get("BOG_CLIENT_ID") && !!Deno.env.get("BOG_CLIENT_SECRET");
+    const tbcPaymentConfigured = !!Deno.env.get("TBC_CLIENT_ID") &&
+      !!Deno.env.get("TBC_CLIENT_SECRET") && !!Deno.env.get("TBC_API_KEY");
 
     const { data: approvedDrivers, error: approvedError } = await adminClient
       .from("driver_profiles")
@@ -192,8 +197,8 @@ Deno.serve(async (req: Request) => {
       paymentMethods: {
         cash: featureEnabled("payment.cash"),
         wallet: featureEnabled("payment.wallet"),
-        tbc: featureEnabled("payment.tbc"),
-        bog: featureEnabled("payment.bog"),
+        tbc: featureEnabled("payment.tbc") && tbcPaymentConfigured,
+        bog: featureEnabled("payment.bog") && bogPaymentConfigured,
       },
       routeGeometry: segments.map((segment) => segment.route_geometry),
       availableDriversCount,
