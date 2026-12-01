@@ -2642,6 +2642,51 @@ class _PassengerHomeState extends State<PassengerHome> {
     }
   }
 
+  Future<void> _resumeCardPayment(String rideId, String paymentMethod) async {
+    final provider = paymentMethod == 'bog_card'
+        ? MoonrideBankProvider.bog
+        : MoonrideBankProvider.tbc;
+    try {
+      final rows = await Supabase.instance.client.from('go_payment_intents')
+          .select('id,provider,checkout_url,status')
+          .eq('ride_id', rideId)
+          .order('created_at', ascending: false)
+          .limit(1);
+      MoonridePaymentIntent? intent;
+      if (rows is List && rows.isNotEmpty) {
+        final row = Map<String, dynamic>.from(rows.first as Map);
+        final status = (row['status'] ?? '').toString();
+        if (status == 'succeeded') {
+          final verified = await MoonridePaymentService.verifyPayment(row['id'].toString());
+          if (mounted && verified == 'succeeded') {
+            setState(() => _quoteMessage = 'გადახდა დადასტურდა. შეკვეთა მძღოლებთან გაიგზავნა.');
+          }
+          return;
+        }
+        final checkout = row['checkout_url']?.toString() ?? '';
+        final uri = Uri.tryParse(checkout);
+        if (status == 'pending' && uri != null && uri.scheme == 'https') {
+          intent = MoonridePaymentIntent(
+            id: row['id'].toString(),
+            checkoutUrl: uri,
+            provider: provider,
+            status: status,
+          );
+        }
+      }
+      intent ??= await MoonridePaymentService.createRidePayment(
+        rideId: rideId,
+        provider: provider,
+      );
+      if (!mounted) return;
+      await _showCardPaymentDialog(intent);
+    } catch (_) {
+      if (mounted) {
+        _profileNotice('გადახდის გაგრძელება ვერ მოხერხდა. სცადე ხელახლა ან დაუკავშირდი მხარდაჭერას.');
+      }
+    }
+  }
+
   Widget _ordersTab() {
     return StreamBuilder<List<Map<String, dynamic>>>(
       stream: _ridesStream,
@@ -2749,6 +2794,36 @@ class _PassengerHomeState extends State<PassengerHome> {
                           ),
                         ],
                       ),
+                      if (row['payment_status'] == 'pending' &&
+                          (row['payment_method'] == 'tbc_card' || row['payment_method'] == 'bog_card')) ...[
+                        const SizedBox(height: 10),
+                        Container(
+                          padding: const EdgeInsets.all(11),
+                          decoration: BoxDecoration(
+                            color: MoonrideColors.warning.withValues(alpha: 0.10),
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(color: MoonrideColors.warning.withValues(alpha: 0.35)),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Text('გადახდა მოლოდინშია', style: TextStyle(fontWeight: FontWeight.w800, color: MoonrideColors.warning)),
+                              const SizedBox(height: 4),
+                              const Text('მძღოლების გამოძახება დაიწყება მხოლოდ ბანკის მიერ გადახდის დადასტურების შემდეგ.',
+                                  style: TextStyle(fontSize: 11, color: MoonrideColors.muted)),
+                              const SizedBox(height: 7),
+                              SizedBox(
+                                width: double.infinity,
+                                child: FilledButton.icon(
+                                  onPressed: () => _resumeCardPayment(id, (row['payment_method'] ?? 'tbc_card').toString()),
+                                  icon: const Icon(Icons.lock_outline),
+                                  label: const Text('გადახდის გაგრძელება / შემოწმება'),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
                       if (active && row['driver_user_id'] != null) ...[
                         const SizedBox(height: 10),
                         Container(
