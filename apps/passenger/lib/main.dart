@@ -17,7 +17,7 @@ import 'staff_go_passenger_page.dart';
 const _navy = MoonrideColors.navyDeep;
 const _panel = MoonrideColors.panel;
 const _panelLight = MoonrideColors.panelLight;
-const _yellow = MoonrideColors.blue;
+const _yellow = MoonrideColors.warning;
 const _silver = MoonrideColors.ice;
 
 class AppConfig {
@@ -169,7 +169,7 @@ class _LaunchGateState extends State<LaunchGate>
           AuthGate(passwordRecovery: _passwordRecovery);
     }
     return Scaffold(
-      backgroundColor: const Color(0xFFF1F6FD),
+      backgroundColor: const MoonrideColors.navyDeep,
       body: Stack(
         children: [
           Positioned.fill(
@@ -180,7 +180,7 @@ class _LaunchGateState extends State<LaunchGate>
                   radius: 0.95,
                   colors: [
                     _panel.withValues(alpha: 0.88),
-                    const Color(0xFFF1F6FD),
+                    const MoonrideColors.navyDeep,
                   ],
                 ),
               ),
@@ -205,9 +205,9 @@ class _LaunchGateState extends State<LaunchGate>
                     borderRadius: BorderRadius.circular(8),
                     child: const LinearProgressIndicator(
                       minHeight: 4,
-                      backgroundColor: Color(0xFFEAF2FC),
+                      backgroundColor: MoonrideColors.panelLight,
                       valueColor: AlwaysStoppedAnimation<Color>(
-                        Color(0xFF4B9BFF),
+                        MoonrideColors.blueBright,
                       ),
                     ),
                   ),
@@ -613,7 +613,7 @@ class _AuthScreenState extends State<AuthScreen> {
                   const Text(
                     'მგზავრის აპლიკაცია',
                     textAlign: TextAlign.center,
-                    style: TextStyle(color: const Color(0xFF607A98)),
+                    style: TextStyle(color: const MoonrideColors.muted),
                   ),
                   const SizedBox(height: 34),
                   Card(
@@ -719,7 +719,7 @@ class _AuthScreenState extends State<AuthScreen> {
                               label: const Text('Google ანგარიშით შესვლა'),
                               style: OutlinedButton.styleFrom(
                                 foregroundColor: _silver,
-                                side: BorderSide(color: const Color(0xFF123B75).withValues(alpha: 0.18)),
+                                side: BorderSide(color: const MoonrideColors.ice.withValues(alpha: 0.18)),
                                 padding: const EdgeInsets.symmetric(vertical: 13),
                               ),
                             ),
@@ -754,7 +754,7 @@ class _AuthScreenState extends State<AuthScreen> {
                     'ანგარიშის უფლებები და მონაცემები Supabase-ში მოწმდება. '
                     'აპლიკაციაში არ ინახება ადმინისტრატორის საიდუმლო გასაღებები.',
                     textAlign: TextAlign.center,
-                    style: TextStyle(color: const Color(0xFF7890AA), fontSize: 11),
+                    style: TextStyle(color: const MoonrideColors.muted, fontSize: 11),
                   ),
                 ],
               ),
@@ -1665,7 +1665,7 @@ class _PassengerHomeState extends State<PassengerHome> {
               ),
               ListTile(
                 enabled: false,
-                leading: const Icon(Icons.credit_card, color: const Color(0xFF607A98)),
+                leading: const Icon(Icons.credit_card, color: const MoonrideColors.muted),
                 title: const Text('TBC ბარათი'),
                 subtitle: Text(_tbcPaymentEnabled
                     ? 'პროვაიდერის ანგარიშის/Webhook-ის დაყენება დარჩა'
@@ -1673,7 +1673,7 @@ class _PassengerHomeState extends State<PassengerHome> {
               ),
               ListTile(
                 enabled: false,
-                leading: const Icon(Icons.account_balance, color: const Color(0xFF607A98)),
+                leading: const Icon(Icons.account_balance, color: const MoonrideColors.muted),
                 title: const Text('Bank of Georgia ბარათი'),
                 subtitle: Text(_bogPaymentEnabled
                     ? 'პროვაიდერის ანგარიშის/Webhook-ის დაყენება დარჩა'
@@ -1686,7 +1686,7 @@ class _PassengerHomeState extends State<PassengerHome> {
                     : (!cashEnabled && !walletEnabled)
                         ? 'გადახდის ხელმისაწვდომი მეთოდი ჯერ არ არის გააქტიურებული.'
                         : 'ვაუჩერის კოდი მოწმდება შეკვეთის დადასტურებისას.',
-                style: const TextStyle(color: const Color(0xFF34516F), fontSize: 12, height: 1.4),
+                style: const TextStyle(color: const MoonrideColors.ice, fontSize: 12, height: 1.4),
               ),
               const SizedBox(height: 8),
               OutlinedButton(onPressed: () => Navigator.of(sheetContext).pop(), child: const Text('დახურვა')),
@@ -2033,7 +2033,7 @@ class _PassengerHomeState extends State<PassengerHome> {
                             ),
                             const Text(
                               'სად წავიდეთ?',
-                              style: TextStyle(color: const Color(0xFF34516F), fontSize: 11),
+                              style: TextStyle(color: const MoonrideColors.ice, fontSize: 11),
                             ),
                           ],
                         ),
@@ -2081,7 +2081,7 @@ class _PassengerHomeState extends State<PassengerHome> {
               decoration: BoxDecoration(
                 color: _navy.withValues(alpha: 0.98),
                 borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-                border: Border.all(color: const Color(0xFF123B75).withValues(alpha: 0.12)),
+                border: Border.all(color: const MoonrideColors.ice.withValues(alpha: 0.12)),
                 boxShadow: const [BoxShadow(color: Colors.black54, blurRadius: 18, offset: Offset(0, -4))],
               ),
               child: ListView(
@@ -2089,7 +2089,7 @@ class _PassengerHomeState extends State<PassengerHome> {
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
                 children: [
                   Center(
-                    child: Container(width: 42, height: 4, decoration: BoxDecoration(color: const Color(0xFF7890AA), borderRadius: BorderRadius.circular(8))),
+                    child: Container(width: 42, height: 4, decoration: BoxDecoration(color: const MoonrideColors.muted, borderRadius: BorderRadius.circular(8))),
                   ),
                   const SizedBox(height: 12),
                   Row(
@@ -2114,7 +2114,7 @@ class _PassengerHomeState extends State<PassengerHome> {
                         children: [
                           Row(
                             children: [
-                              const Icon(Icons.trip_origin, color: Color(0xFF31C783), size: 22),
+                              const Icon(Icons.trip_origin, color: MoonrideColors.success, size: 22),
                               const SizedBox(width: 9),
                               Expanded(
                                 child: TextField(
@@ -2144,10 +2144,10 @@ class _PassengerHomeState extends State<PassengerHome> {
                               ),
                             ],
                           ),
-                          const Divider(height: 1, color: const Color(0xFFD7E4F2)),
+                          const Divider(height: 1, color: const MoonrideColors.panelLight),
                           Row(
                             children: [
-                              const Icon(Icons.location_on_outlined, color: Color(0xFF168CFF), size: 22),
+                              const Icon(Icons.location_on_outlined, color: MoonrideColors.blueBright, size: 22),
                               const SizedBox(width: 9),
                               Expanded(
                                 child: TextField(
@@ -2188,17 +2188,17 @@ class _PassengerHomeState extends State<PassengerHome> {
                           if (_resolvingMapPoint)
                             const LinearProgressIndicator(minHeight: 2, color: _yellow),
                           if (_pickupResults.isNotEmpty || _destinationResults.isNotEmpty || _pickupError != null || _destinationError != null)
-                            const Divider(height: 1, color: const Color(0xFFD7E4F2)),
+                            const Divider(height: 1, color: const MoonrideColors.panelLight),
                           if (_pickupError != null)
-                            Padding(padding: const EdgeInsets.only(top: 6), child: Text(_pickupError!, style: const TextStyle(color: Color(0xFFFF8A8A), fontSize: 11))),
+                            Padding(padding: const EdgeInsets.only(top: 6), child: Text(_pickupError!, style: const TextStyle(color: MoonrideColors.danger, fontSize: 11))),
                           if (_destinationError != null)
-                            Padding(padding: const EdgeInsets.only(top: 6), child: Text(_destinationError!, style: const TextStyle(color: Color(0xFFFF8A8A), fontSize: 11))),
+                            Padding(padding: const EdgeInsets.only(top: 6), child: Text(_destinationError!, style: const TextStyle(color: MoonrideColors.danger, fontSize: 11))),
                           if (_pickupResults.isNotEmpty)
                             ..._pickupResults.take(4).map((place) => _placeResultTile(place, onTap: () => _choosePickup(place))),
                           if (_destinationResults.isNotEmpty)
                             ..._destinationResults.take(4).map((place) => _placeResultTile(place, onTap: () => _chooseDestination(place))),
                           if (_addingStop) ...[
-                            const Divider(height: 1, color: const Color(0xFFD7E4F2)),
+                            const Divider(height: 1, color: const MoonrideColors.panelLight),
                             TextField(
                               controller: _stopController,
                               textInputAction: TextInputAction.search,
@@ -2214,7 +2214,7 @@ class _PassengerHomeState extends State<PassengerHome> {
                               ),
                             ),
                             if (_stopError != null)
-                              Text(_stopError!, style: const TextStyle(color: Color(0xFFFF8A8A), fontSize: 11)),
+                              Text(_stopError!, style: const TextStyle(color: MoonrideColors.danger, fontSize: 11)),
                             ..._stopResults.take(3).map((place) => _placeResultTile(place, onTap: () => _chooseIntermediateStop(place))),
                           ],
                         ],
@@ -2227,7 +2227,7 @@ class _PassengerHomeState extends State<PassengerHome> {
                       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                       child: Row(
                         children: [
-                          const Icon(Icons.calendar_month_outlined, color: const Color(0xFF34516F)),
+                          const Icon(Icons.calendar_month_outlined, color: const MoonrideColors.ice),
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
@@ -2281,7 +2281,7 @@ class _PassengerHomeState extends State<PassengerHome> {
                         const SizedBox(width: 7),
                         Text(
                           'ახლომდებარე ონლაინ მძღოლები: $_availableDriversCount',
-                          style: const TextStyle(color: const Color(0xFF34516F), fontSize: 12, fontWeight: FontWeight.w700),
+                          style: const TextStyle(color: const MoonrideColors.ice, fontSize: 12, fontWeight: FontWeight.w700),
                         ),
                       ],
                     ),
@@ -2292,12 +2292,12 @@ class _PassengerHomeState extends State<PassengerHome> {
                           : 'მგზავრობა: $pickupLabel → $destinationLabel',
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(color: const Color(0xFF34516F), fontSize: 12),
+                      style: const TextStyle(color: const MoonrideColors.ice, fontSize: 12),
                     ),
                     const SizedBox(height: 6),
-                    Text(_locationMessage, style: const TextStyle(color: const Color(0xFF607A98), fontSize: 11, height: 1.3)),
+                    Text(_locationMessage, style: const TextStyle(color: const MoonrideColors.muted, fontSize: 11, height: 1.3)),
                     const SizedBox(height: 4),
-                    Text('აირჩიე საწყისი და საბოლოო მისამართი. შეგიძლია მისამართი მოძებნო ან რუკაზე მონიშნო. ხელმისაწვდომი კატეგორიები: ${_tariffs.length}.', style: const TextStyle(color: const Color(0xFF607A98), fontSize: 12, height: 1.35)),
+                    Text('აირჩიე საწყისი და საბოლოო მისამართი. შეგიძლია მისამართი მოძებნო ან რუკაზე მონიშნო. ხელმისაწვდომი კატეგორიები: ${_tariffs.length}.', style: const TextStyle(color: const MoonrideColors.muted, fontSize: 12, height: 1.35)),
                   ],
                   const SizedBox(height: 10),
                   if (_quoteOptions.isEmpty)
@@ -2339,7 +2339,7 @@ class _PassengerHomeState extends State<PassengerHome> {
                             crossAxisAlignment: CrossAxisAlignment.end,
                             children: [
                               Text('${fare.totalFare.toStringAsFixed(2)} ${fare.currency}', style: const TextStyle(color: _yellow, fontWeight: FontWeight.w900, fontSize: 16)),
-                              Text(selected ? 'გადახდის არჩევა' : 'არჩევა', style: const TextStyle(color: const Color(0xFF34516F), fontSize: 10)),
+                              Text(selected ? 'გადახდის არჩევა' : 'არჩევა', style: const TextStyle(color: const MoonrideColors.ice, fontSize: 10)),
                             ],
                           ),
                           onTap: _selectingCategory ? null : () => _selectQuoteCategory(fare),
@@ -2349,11 +2349,11 @@ class _PassengerHomeState extends State<PassengerHome> {
                   ],
                   if (_quoteMessage != null) ...[
                     const SizedBox(height: 8),
-                    Text(_quoteMessage!, style: const TextStyle(color: const Color(0xFF34516F), fontSize: 12, height: 1.4)),
+                    Text(_quoteMessage!, style: const TextStyle(color: const MoonrideColors.ice, fontSize: 12, height: 1.4)),
                   ],
                   if (_tariffMessage.isNotEmpty && _quoteOptions.isEmpty) ...[
                     const SizedBox(height: 8),
-                    Text(_tariffMessage, style: const TextStyle(color: const Color(0xFF607A98), fontSize: 11)),
+                    Text(_tariffMessage, style: const TextStyle(color: const MoonrideColors.muted, fontSize: 11)),
                   ],
                   if (_loadingTariffs)
                     const Padding(padding: EdgeInsets.all(8), child: Center(child: CircularProgressIndicator(strokeWidth: 2))),
@@ -2380,7 +2380,7 @@ class _PassengerHomeState extends State<PassengerHome> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(value, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w900)),
-                Text(label, style: const TextStyle(color: const Color(0xFF607A98), fontSize: 10)),
+                Text(label, style: const TextStyle(color: const MoonrideColors.muted, fontSize: 10)),
               ],
             ),
           ),
@@ -2480,7 +2480,7 @@ class _PassengerHomeState extends State<PassengerHome> {
                     onPressed: () => setDialogState(() => selectedRating = value),
                     icon: Icon(
                       value <= selectedRating ? Icons.star : Icons.star_border,
-                      color: const Color(0xFFFFC928),
+                      color: const MoonrideColors.warning,
                       size: 30,
                     ),
                   );
@@ -2569,10 +2569,10 @@ class _PassengerHomeState extends State<PassengerHome> {
               final status = (row['status'] ?? 'unknown').toString();
               final active = _isActiveRideStatus(status);
               final statusColor = active
-                  ? const Color(0xFF4AA8FF)
+                  ? const MoonrideColors.blueBright
                   : status == 'completed'
-                      ? const Color(0xFF45D483)
-                      : const Color(0xFF9AA9BA);
+                      ? const MoonrideColors.success
+                      : const MoonrideColors.muted;
               final fare = row['fare_amount'];
               final fareLabel = fare is num
                   ? '${fare.toStringAsFixed(2)} ${row['currency_code'] ?? ''}'
@@ -2607,11 +2607,11 @@ class _PassengerHomeState extends State<PassengerHome> {
                           ),
                         ],
                       ),
-                      const Divider(height: 20, color: const Color(0xFFD7E4F2)),
+                      const Divider(height: 20, color: const MoonrideColors.panelLight),
                       Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Icon(Icons.trip_origin, color: Color(0xFF45D483), size: 18),
+                          const Icon(Icons.trip_origin, color: MoonrideColors.success, size: 18),
                           const SizedBox(width: 8),
                           Expanded(child: Text((row['pickup_address'] ?? 'აყვანის ადგილი').toString())),
                         ],
@@ -2636,7 +2636,7 @@ class _PassengerHomeState extends State<PassengerHome> {
                           ),
                           Text(
                             (row['payment_method'] ?? '—').toString().toUpperCase(),
-                            style: const TextStyle(color: const Color(0xFF607A98), fontSize: 10, fontWeight: FontWeight.w700),
+                            style: const TextStyle(color: const MoonrideColors.muted, fontSize: 10, fontWeight: FontWeight.w700),
                           ),
                         ],
                       ),
@@ -2654,12 +2654,12 @@ class _PassengerHomeState extends State<PassengerHome> {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text('მძღოლი: ' + (_driverRideId == id ? (_driverName ?? 'მგზავრობის მძღოლი') : 'მდებარეობა იტვირთება'), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 12)),
-                                    Text('ავტომობილი: ' + (_driverRideId == id ? (_driverPlate ?? 'ნომერი მიუწვდომელია') : '—'), style: const TextStyle(color: const Color(0xFF607A98), fontSize: 11)),
-                                    Text(_driverRideId == id && _driverPosition != null ? 'GPS განახლდა: ' + (_driverLocationUpdatedAt?.toLocal().toString() ?? '—').split('.').first : 'მძღოლის GPS დროებით მიუწვდომელია', style: const TextStyle(color: const Color(0xFF607A98), fontSize: 10)),
+                                    Text('ავტომობილი: ' + (_driverRideId == id ? (_driverPlate ?? 'ნომერი მიუწვდომელია') : '—'), style: const TextStyle(color: const MoonrideColors.muted, fontSize: 11)),
+                                    Text(_driverRideId == id && _driverPosition != null ? 'GPS განახლდა: ' + (_driverLocationUpdatedAt?.toLocal().toString() ?? '—').split('.').first : 'მძღოლის GPS დროებით მიუწვდომელია', style: const TextStyle(color: const MoonrideColors.muted, fontSize: 10)),
                                   ],
                                 ),
                               ),
-                              Icon(Icons.circle, size: 10, color: _driverRideId == id && _driverPosition != null ? const Color(0xFF169B70) : const Color(0xFF7890AA)),
+                              Icon(Icons.circle, size: 10, color: _driverRideId == id && _driverPosition != null ? const MoonrideColors.success : const MoonrideColors.muted),
                             ],
                           ),
                         ),
@@ -2698,7 +2698,7 @@ class _PassengerHomeState extends State<PassengerHome> {
                             icon: const Icon(Icons.close),
                             label: const Text('შეკვეთის გაუქმება'),
                             style: OutlinedButton.styleFrom(
-                              foregroundColor: const Color(0xFFFF8A8A),
+                              foregroundColor: const MoonrideColors.danger,
                               side: const BorderSide(color: Color(0x88FF8A8A)),
                             ),
                           ),
@@ -2730,12 +2730,12 @@ class _PassengerHomeState extends State<PassengerHome> {
   }) {
     return ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
-      leading: Icon(icon, color: available ? _yellow : const Color(0xFF7890AA)),
-      title: Text(title, style: TextStyle(color: available ? Colors.white : const Color(0xFF34516F))),
-      subtitle: Text(subtitle, style: const TextStyle(color: const Color(0xFF607A98), fontSize: 11)),
+      leading: Icon(icon, color: available ? _yellow : const MoonrideColors.muted),
+      title: Text(title, style: TextStyle(color: available ? Colors.white : const MoonrideColors.ice)),
+      subtitle: Text(subtitle, style: const TextStyle(color: const MoonrideColors.muted, fontSize: 11)),
       trailing: Icon(
         available ? Icons.chevron_right : Icons.lock_outline,
-        color: available ? _yellow : const Color(0xFFD7E4F2),
+        color: available ? _yellow : const MoonrideColors.panelLight,
       ),
       onTap: onTap,
     );
@@ -2768,16 +2768,16 @@ class _PassengerHomeState extends State<PassengerHome> {
                 trailing: const Icon(Icons.check_circle, color: Colors.lightGreenAccent),
               ),
               const ListTile(
-                leading: Icon(Icons.credit_card, color: const Color(0xFF7890AA)),
+                leading: Icon(Icons.credit_card, color: const MoonrideColors.muted),
                 title: Text('TBC ბარათი'),
                 subtitle: Text('გადახდა ჩაირთვება TBC PSP-ის უსაფრთხო ინტეგრაციის შემდეგ'),
-                trailing: Icon(Icons.lock_outline, color: const Color(0xFF7890AA)),
+                trailing: Icon(Icons.lock_outline, color: const MoonrideColors.muted),
               ),
               const ListTile(
-                leading: Icon(Icons.credit_card, color: const Color(0xFF7890AA)),
+                leading: Icon(Icons.credit_card, color: const MoonrideColors.muted),
                 title: Text('Bank of Georgia'),
                 subtitle: Text('გადახდა ჩაირთვება BOG PSP-ის უსაფრთხო ინტეგრაციის შემდეგ'),
-                trailing: Icon(Icons.lock_outline, color: const Color(0xFF7890AA)),
+                trailing: Icon(Icons.lock_outline, color: const MoonrideColors.muted),
               ),
               ListTile(
                 leading: const Icon(Icons.card_giftcard, color: _yellow),
@@ -2838,7 +2838,7 @@ class _PassengerHomeState extends State<PassengerHome> {
                 ),
                 const SizedBox(height: 4),
                 const Center(
-                  child: Text('მგზავრის ანგარიში', style: TextStyle(color: const Color(0xFF607A98))),
+                  child: Text('მგზავრის ანგარიში', style: TextStyle(color: const MoonrideColors.muted)),
                 ),
                 const Divider(height: 28),
                 TextField(
@@ -2882,7 +2882,7 @@ class _PassengerHomeState extends State<PassengerHome> {
                 const Divider(height: 28),
                 Text('ანგარიშის სტატუსი: ' + (_accountStatus == 'active' ? 'აქტიური' : 'შეჩერებული')),
                 const SizedBox(height: 8),
-                Text('ანგარიშის ID: ' + widget.userId, style: const TextStyle(color: const Color(0xFF607A98), fontSize: 11)),
+                Text('ანგარიშის ID: ' + widget.userId, style: const TextStyle(color: const MoonrideColors.muted, fontSize: 11)),
                 const SizedBox(height: 6),
                 Text('როლი: ' + _role),
               ],
@@ -2904,7 +2904,7 @@ class _PassengerHomeState extends State<PassengerHome> {
               ]),
               const SizedBox(height: 6),
               Text(_loadingWallet ? 'ბალანსი იტვირთება...' : 'ბალანსი ივსება მხოლოდ MASTER ADMIN-ის მიერ. Wallet განკუთვნილია მხოლოდ საკუთარი მგზავრობისთვის.',
-                style: const TextStyle(color: const Color(0xFF607A98), fontSize: 11)),
+                style: const TextStyle(color: const MoonrideColors.muted, fontSize: 11)),
               const Divider(height: 20),
               Row(children: [
                 const Icon(Icons.card_giftcard, color: _yellow),
@@ -3116,7 +3116,7 @@ class _MapSetupCard extends StatelessWidget {
           Text(
             message ?? 'რუკის მონაცემები ამჟამად მიუწვდომელია.',
             textAlign: TextAlign.center,
-            style: const TextStyle(color: const Color(0xFF34516F), fontSize: 12),
+            style: const TextStyle(color: const MoonrideColors.ice, fontSize: 12),
           ),
         ],
       ),
@@ -3136,7 +3136,7 @@ class _InfoCard extends StatelessWidget {
         padding: const EdgeInsets.all(15),
         child: Text(
           message,
-          style: const TextStyle(color: const Color(0xFF34516F), height: 1.45),
+          style: const TextStyle(color: const MoonrideColors.ice, height: 1.45),
         ),
       ),
     );
@@ -3165,7 +3165,7 @@ class _SetupNotice extends StatelessWidget {
               Text(
                 message,
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: const Color(0xFF607A98)),
+                style: const TextStyle(color: const MoonrideColors.muted),
               ),
             ],
           ),
