@@ -813,7 +813,7 @@ class _DriverHomeState extends State<DriverHome> {
     if (method == 'cash') return 'გადახდა: ნაღდი ფული მძღოლთან';
     if (method == 'wallet' && status == 'paid') return 'გადახდა: MOONRIDE Wallet-ით შესრულებულია';
     if ((method == 'bog_card' || method == 'tbc_card') && status == 'paid') {
-      return 'გადახდა: ონლაინ ბანკით შესრულებულია';
+      return 'გადახდა: ონლაინ გადახდა შესრულებულია';
     }
     return 'გადახდის სტატუსი მოწმდება';
   }
