@@ -105,7 +105,9 @@ class _MoonrideYandexMapState extends State<MoonrideYandexMap> {
 
   void _addDot(LatLng? point, Color color, {double radius = 28}) {
     if (point == null) return;
-    _objects?.addCircle(yandex.Circle(_point(point), radius: radius))
+    final circle = _objects?.addCircle(yandex.Circle(_point(point), radius: radius));
+    if (circle == null) return;
+    circle
       ..strokeWidth = 2
       ..strokeColor = Colors.white
       ..fillColor = color;
