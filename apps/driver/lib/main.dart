@@ -139,7 +139,7 @@ class _DriverHomeState extends State<DriverHome> {
         _loading = false;
       });
     } catch (e) {
-      if (mounted) setState(() { _error = e.toString(); _loading = false; });
+      if (mounted) setState(() { _error = 'მონაცემების ჩატვირთვა ვერ მოხერხდა. სცადე ხელახლა.'; _loading = false; });
     }
   }
 
@@ -222,7 +222,7 @@ class _DriverHomeState extends State<DriverHome> {
       }
       await _load();
     } catch (e) {
-      _message('ონლაინ სტატუსის შეცვლა ვერ მოხერხდა: ' + e.toString(), error: true);
+      _message('ონლაინ რეჟიმის შეცვლა ვერ მოხერხდა. შეამოწმე კავშირი და სცადე თავიდან.', error: true);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -384,10 +384,10 @@ class _DriverHomeState extends State<DriverHome> {
         queryParameters: query,
       );
       if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
-        throw Exception('Yandex Navigator ვერ გაიხსნა. გადაამოწმე, დაყენებულია თუ არა აპი.');
+        throw Exception('ნავიგაციის გახსნა ვერ მოხერხდა.');
       }
     } catch (e) {
-      _message('ნავიგაცია ვერ გაიხსნა: $e', error: true);
+      _message('ნავიგაცია დროებით მიუწვდომელია. სცადე ხელახლა.', error: true);
     }
   }
 
@@ -397,7 +397,7 @@ class _DriverHomeState extends State<DriverHome> {
       _message(accept ? 'შეთავაზებაზე თანხმობა გაიგზავნა.' : 'შეთავაზება უარყოფილია.');
       await _load();
     } catch (e) {
-      _message('შეთავაზებაზე პასუხი ვერ შესრულდა: ' + e.toString(), error: true);
+      _message('შეთავაზებაზე პასუხი ვერ შესრულდა. სცადე ხელახლა.', error: true);
     }
   }
 
@@ -417,7 +417,7 @@ class _DriverHomeState extends State<DriverHome> {
       _message('მგზავრობის სტატუსი განახლდა: ' + next);
       await _load();
     } catch (e) {
-      _message('სტატუსის განახლება ვერ მოხერხდა: ' + e.toString(), error: true);
+      _message('მგზავრობის სტატუსი ვერ განახლდა. სცადე ხელახლა.', error: true);
     }
   }
 
@@ -892,7 +892,7 @@ class _DriverApplicationFormState extends State<_DriverApplicationForm> {
       await widget.onSubmitted();
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('მძღოლის განაცხადი გაიგზავნა.')));
     } catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('შეცდომა: ' + e.toString())));
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('განაცხადის გაგზავნა ვერ მოხერხდა. გადაამოწმე ინფორმაცია და სცადე თავიდან.')));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
