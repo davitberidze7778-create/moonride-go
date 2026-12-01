@@ -95,7 +95,7 @@ class _StaffGoPassengerPageState extends State<StaffGoPassengerPage> {
         if(_categories.isNotEmpty)_categoryId=_categories.first['id'].toString();
         _loading=false;
       });
-    }catch(e){
+    }catch(_){
       if(mounted)setState(()=>_error='STAFF GO სერვისი დროებით მიუწვდომელია. სცადე მოგვიანებით.');
       if(mounted)setState(()=>_loading=false);
     }
@@ -148,7 +148,7 @@ class _StaffGoPassengerPageState extends State<StaffGoPassengerPage> {
         item.results = results;
         if (results.isEmpty) item.error = 'მისამართი ვერ მოიძებნა.';
       });
-    } catch (error) {
+    } catch (_) {
       if (mounted) {
         setState(() => item.error = 'მისამართის ძებნა ვერ შესრულდა. სცადე ხელახლა.');
       }
@@ -231,7 +231,7 @@ class _StaffGoPassengerPageState extends State<StaffGoPassengerPage> {
       if(!mounted)return;
       setState(()=>_quote=Map<String,dynamic>.from(quotePayload));
       _message('STAFF GO ფასი გამოითვალა. გადაამოწმე და დაადასტურე შეკვეთა.');
-    }catch(e){
+    }catch(_){
       _message('STAFF GO შეთავაზება ვერ შეიქმნა. გადაამოწმე მონაცემები და სცადე თავიდან.',error:true);
     }finally{
       if(mounted)setState(()=>_busy=false);
@@ -260,7 +260,7 @@ class _StaffGoPassengerPageState extends State<StaffGoPassengerPage> {
         _message(invoice==null?'STAFF GO შეკვეთა მიღებულია. მძღოლების ძებნა დაიწყო.':'STAFF GO შეკვეთა მიღებულია. ინვოისი: $invoice');
       }
       Navigator.of(context).pop(true);
-    }catch(e){
+    }catch(_){
       _message('შეკვეთის დადასტურება ვერ მოხერხდა. სცადე ხელახლა.',error:true);
     }finally{
       if(mounted)setState(()=>_busy=false);
