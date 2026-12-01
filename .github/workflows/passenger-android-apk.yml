@@ -125,6 +125,20 @@ jobs:
               if marker < 0:
                   raise SystemExit("MainActivity declaration not found in generated AndroidManifest.xml")
               content = content[:marker] + intent_filter + content[marker:]
+          # Return from the bank's hosted checkout to the passenger app.
+          if 'android:host="payment-return"' not in content:
+              payment_filter = """
+                  <intent-filter>
+                      <action android:name="android.intent.action.VIEW" />
+                      <category android:name="android.intent.category.DEFAULT" />
+                      <category android:name="android.intent.category.BROWSABLE" />
+                      <data android:scheme="ge.moonride.passenger" android:host="payment-return" />
+                  </intent-filter>
+              """
+              marker = content.rfind("</activity>")
+              if marker < 0:
+                  raise SystemExit("MainActivity declaration not found for payment return link")
+              content = content[:marker] + payment_filter + content[marker:]
           content = content.replace('android:label="passenger"', 'android:label="MoonrideGo"', 1)
           manifest.write_text(content)
           PY
