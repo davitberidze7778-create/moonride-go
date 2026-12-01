@@ -421,6 +421,21 @@ Deno.serve(async (req: Request) => {
         .select("is_enabled,is_available").eq("feature_key", flagKey).maybeSingle();
       if (!flag?.is_enabled || !flag?.is_available) return respond(409, { error: "This bank payment method is not enabled yet." });
 
+      const { data: activeIntent } = await admin.from("go_payment_intents")
+        .select("id,checkout_url,status,expires_at")
+        .eq("ride_id", ride.id).eq("provider", provider).eq("status", "pending")
+        .order("created_at", { ascending: false }).limit(1).maybeSingle();
+      if (activeIntent?.checkout_url &&
+          (!activeIntent.expires_at || new Date(activeIntent.expires_at).getTime() > Date.now())) {
+        return respond(200, {
+          paymentIntentId: activeIntent.id,
+          checkoutUrl: activeIntent.checkout_url,
+          provider,
+          status: "pending",
+          expiresAt: activeIntent.expires_at,
+        });
+      }
+
       const idem = typeof body.idempotencyKey === "string" && body.idempotencyKey.length >= 16
         ? body.idempotencyKey.slice(0, 100) : crypto.randomUUID();
       const { data: prior } = await admin.from("go_payment_intents")
