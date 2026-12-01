@@ -344,9 +344,15 @@ Deno.serve(async (req: Request) => {
       const provider = providerQuery as Provider;
       const rawBody = await req.text();
       let body: Record<string, any> = {};
+      let bogSignatureVerified = false;
       if (provider === "bog") {
-        const signatureValid = await verifyBogCallbackSignature(rawBody, req.headers.get("Callback-Signature"));
-        if (!signatureValid) return respond(401, { error: "Invalid bank callback signature." });
+        const signature = req.headers.get("Callback-Signature");
+        if (signature) {
+          bogSignatureVerified = await verifyBogCallbackSignature(rawBody, signature);
+          if (!bogSignatureVerified) return respond(401, { error: "Invalid bank callback signature." });
+        }
+        // BOG documents the signature header as optional. Whether present or not,
+        // callback data is only a lookup hint; final status is fetched from BOG.
         body = json(JSON.parse(rawBody));
       } else {
         body = json(JSON.parse(rawBody));
@@ -369,7 +375,7 @@ Deno.serve(async (req: Request) => {
         .map(b => b.toString(16).padStart(2, "0")).join("");
       const { error: eventError } = await admin.from("go_payment_webhook_events").insert({
         provider, provider_event_id: eventId, payload_sha256: payloadHash,
-        signature_verified: provider === "bog", payment_intent_id: intent.id,
+        signature_verified: provider === "bog" ? bogSignatureVerified : false, payment_intent_id: intent.id,
         sanitized_payload: { providerPaymentId },
       });
       if (eventError && !String(eventError.message).toLowerCase().includes("duplicate")) {
