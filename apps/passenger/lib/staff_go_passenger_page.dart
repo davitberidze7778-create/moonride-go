@@ -229,7 +229,7 @@ class _StaffGoPassengerPageState extends State<StaffGoPassengerPage> {
       });
       final quotePayload=quoteResponse.data;
       if(quoteResponse.status<200||quoteResponse.status>=300||quotePayload is! Map){
-        final detail=quotePayload is Map?(quotePayload['error']??'Yandex route quote failed').toString():'TomTom quote failed';
+        final detail=quotePayload is Map?(quotePayload['error']??'Yandex route quote failed').toString():'Yandex route quote failed';
         throw Exception(detail);
       }
       if(!mounted)return;
