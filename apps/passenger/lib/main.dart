@@ -5,9 +5,9 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:moonride_core/moonride_core.dart';
 import 'package:moonride_core/moonride_support_sos.dart';
-import 'package:flutter_map/flutter_map.dart';
+import 'package:moonride_core/moonride_yandex_map.dart';
+import 'package:yandex_maps_mapkit/init.dart' as yandex_init;
 import 'package:latlong2/latlong.dart';
-import 'package:http/http.dart' as http;
 import 'package:geolocator/geolocator.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:google_sign_in/google_sign_in.dart';
@@ -20,34 +20,6 @@ const _panelLight = MoonrideColors.panelLight;
 const _yellow = MoonrideColors.blue;
 const _silver = MoonrideColors.ice;
 
-String _tomtomErrorText(http.Response response) {
-  try {
-    final decoded = jsonDecode(response.body);
-    if (decoded is Map) {
-      final detail = decoded['detailedError'];
-      if (detail is Map && detail['message'] is String) {
-        return (detail['message'] as String).trim();
-      }
-      if (decoded['errorText'] is String) {
-        return (decoded['errorText'] as String).trim();
-      }
-    }
-  } catch (_) {
-    // Fall back to the raw response body for non-JSON errors.
-  }
-  final body = response.body.trim();
-  return body.isEmpty ? 'TomTom did not provide an error description.' : body.substring(0, math.min(body.length, 240));
-}
-
-Uri _tomtomSearchUri(String query, Map<String, String> parameters) {
-  return Uri(
-    scheme: 'https',
-    host: 'api.tomtom.com',
-    pathSegments: ['search', '2', 'search', '$query.json'],
-    queryParameters: parameters,
-  );
-}
-
 class AppConfig {
   static const supabaseUrl = String.fromEnvironment(
     'SUPABASE_URL',
@@ -57,10 +29,8 @@ class AppConfig {
     'SUPABASE_PUBLISHABLE_KEY',
     defaultValue: 'sb_publishable_bshUTophPUo2GGLjJCpe7w_vF_lzyol',
   );
-  static const tomtomApiKey = String.fromEnvironment('TOMTOM_API_KEY');
-  static const mapboxAccessToken = String.fromEnvironment('MAPBOX_ACCESS_TOKEN');
+  static const yandexMapKitApiKey = String.fromEnvironment('YANDEX_MAPKIT_API_KEY');
   static const googleServerClientId = String.fromEnvironment('GOOGLE_SERVER_CLIENT_ID');
-  static bool get hasTomtomKey => tomtomApiKey.isNotEmpty;
   static bool get supabaseConfigured =>
       supabaseUrl.startsWith('https://') &&
       supabasePublishableKey.startsWith('sb_publishable_');
@@ -68,6 +38,10 @@ class AppConfig {
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  if (AppConfig.yandexMapKitApiKey.isNotEmpty) {
+    await yandex_init.initMapkit(apiKey: AppConfig.yandexMapKitApiKey);
+  }
 
   if (AppConfig.supabaseConfigured) {
     await Supabase.initialize(
@@ -1219,14 +1193,41 @@ class _PassengerHomeState extends State<PassengerHome> {
     }
   }
 
+  Future<List<_PlaceResult>> _searchYandexPlaces(String query) async {
+    final response = await Supabase.instance.client.functions.invoke(
+      'quote-route',
+      body: {
+        'action': 'geocode',
+        'query': query,
+        if (_position != null) 'latitude': _position!.latitude,
+        if (_position != null) 'longitude': _position!.longitude,
+      },
+    );
+    if (response.status < 200 || response.status >= 300 || response.data is! Map) {
+      throw Exception('Yandex-ით მისამართის ძებნა ვერ შესრულდა.');
+    }
+    final data = Map<String, dynamic>.from(response.data as Map);
+    final rawPlaces = data['places'] as List<dynamic>? ?? [];
+    return rawPlaces.whereType<Map>().map((raw) {
+      final item = Map<String, dynamic>.from(raw);
+      final latitude = item['latitude'];
+      final longitude = item['longitude'];
+      if (latitude is! num || longitude is! num) return null;
+      final title = (item['title'] ?? item['address'] ?? query).toString();
+      final address = (item['address'] ?? title).toString();
+      return _PlaceResult(
+        title: title,
+        address: address,
+        latitude: latitude.toDouble(),
+        longitude: longitude.toDouble(),
+      );
+    }).whereType<_PlaceResult>().take(6).toList();
+  }
+
   Future<void> _searchPickup() async {
     final query = _pickupController.text.trim();
     if (query.length < 3) {
       setState(() => _pickupError = 'შეიყვანე მინიმუმ 3 სიმბოლო.');
-      return;
-    }
-    if (!AppConfig.hasTomtomKey) {
-      setState(() => _pickupError = 'მისამართის ძებნა დროებით მიუწვდომელია.');
       return;
     }
     setState(() {
@@ -1236,48 +1237,7 @@ class _PassengerHomeState extends State<PassengerHome> {
       _mapSelectionMode = 'pickup';
     });
     try {
-      final params = <String, String>{
-        'key': AppConfig.tomtomApiKey,
-        'limit': '6',
-        'language': 'en-GB',
-      };
-      if (_position != null) {
-        params['lat'] = _position!.latitude.toString();
-        params['lon'] = _position!.longitude.toString();
-        params['radius'] = '50000';
-      }
-      final uri = _tomtomSearchUri(query, params);
-      final response = await http.get(uri).timeout(const Duration(seconds: 15));
-      if (response.statusCode != 200) {
-        throw Exception('TomTom Search API ${response.statusCode}: ${_tomtomErrorText(response)}');
-      }
-      final decoded = jsonDecode(response.body) as Map<String, dynamic>;
-      final rawResults = decoded['results'] as List<dynamic>? ?? [];
-      final places = <_PlaceResult>[];
-      for (final raw in rawResults.take(6)) {
-        if (raw is! Map) continue;
-        final item = Map<String, dynamic>.from(raw);
-        final position = item['position'];
-        if (position is! Map) continue;
-        final coordinates = Map<String, dynamic>.from(position);
-        final addressValue = item['address'];
-        final address = addressValue is Map
-            ? Map<String, dynamic>.from(addressValue)
-            : <String, dynamic>{};
-        final poiValue = item['poi'];
-        final poi = poiValue is Map ? Map<String, dynamic>.from(poiValue) : <String, dynamic>{};
-        final title = (poi['name'] ?? address['freeformAddress'] ?? query).toString();
-        final subtitle = (address['freeformAddress'] ?? '').toString();
-        final lat = coordinates['lat'];
-        final lon = coordinates['lon'];
-        if (lat is! num || lon is! num) continue;
-        places.add(_PlaceResult(
-          title: title,
-          address: subtitle.isEmpty ? title : subtitle,
-          latitude: lat.toDouble(),
-          longitude: lon.toDouble(),
-        ));
-      }
+      final places = await _searchYandexPlaces(query);
       if (!mounted) return;
       setState(() {
         _pickupResults = places;
@@ -1314,66 +1274,13 @@ class _PassengerHomeState extends State<PassengerHome> {
       setState(() => _destinationError = 'შეიყვანე მინიმუმ 3 სიმბოლო.');
       return;
     }
-    if (!AppConfig.hasTomtomKey) {
-      setState(() => _destinationError =
-          'მისამართის ძებნა დროებით მიუწვდომელია. სცადე მოგვიანებით.');
-      return;
-    }
-
     setState(() {
       _searchingDestination = true;
       _destinationError = null;
       _destinationResults = [];
     });
-
     try {
-      final params = <String, String>{
-        'key': AppConfig.tomtomApiKey,
-        'limit': '6',
-        'language': 'en-GB',
-      };
-      if (_position != null) {
-        params['lat'] = _position!.latitude.toString();
-        params['lon'] = _position!.longitude.toString();
-        params['radius'] = '50000';
-      }
-      final uri = _tomtomSearchUri(query, params);
-      final response = await http.get(uri).timeout(const Duration(seconds: 15));
-      if (response.statusCode != 200) {
-        throw Exception('TomTom Search API ${response.statusCode}: ${_tomtomErrorText(response)}');
-      }
-
-      final decoded = jsonDecode(response.body) as Map<String, dynamic>;
-      final rawResults = decoded['results'] as List<dynamic>? ?? [];
-      final places = <_PlaceResult>[];
-      for (final raw in rawResults.take(6)) {
-        if (raw is! Map) continue;
-        final item = Map<String, dynamic>.from(raw);
-        final position = item['position'];
-        if (position is! Map) continue;
-        final coordinates = Map<String, dynamic>.from(position);
-        final addressValue = item['address'];
-        final address = addressValue is Map
-            ? Map<String, dynamic>.from(addressValue)
-            : <String, dynamic>{};
-        final poiValue = item['poi'];
-        final poi = poiValue is Map
-            ? Map<String, dynamic>.from(poiValue)
-            : <String, dynamic>{};
-        final title = (poi['name'] ?? address['freeformAddress'] ?? query)
-            .toString();
-        final subtitle = (address['freeformAddress'] ?? '').toString();
-        final lat = coordinates['lat'];
-        final lon = coordinates['lon'];
-        if (lat is! num || lon is! num) continue;
-        places.add(_PlaceResult(
-          title: title,
-          address: subtitle.isEmpty ? title : subtitle,
-          latitude: lat.toDouble(),
-          longitude: lon.toDouble(),
-        ));
-      }
-
+      final places = await _searchYandexPlaces(query);
       if (!mounted) return;
       setState(() {
         _destinationResults = places;
@@ -1383,8 +1290,7 @@ class _PassengerHomeState extends State<PassengerHome> {
       });
     } catch (error) {
       if (mounted) {
-        setState(() => _destinationError =
-            error.toString().replaceFirst('Exception: ', ''));
+        setState(() => _destinationError = error.toString().replaceFirst('Exception: ', ''));
       }
     } finally {
       if (mounted) setState(() => _searchingDestination = false);
@@ -1397,60 +1303,13 @@ class _PassengerHomeState extends State<PassengerHome> {
       setState(() => _stopError = 'შეიყვანე მინიმუმ 3 სიმბოლო.');
       return;
     }
-    if (!AppConfig.hasTomtomKey) {
-      setState(() => _stopError = 'TomTom API key ჯერ არ არის დამატებული.');
-      return;
-    }
     setState(() {
       _searchingStop = true;
       _stopError = null;
       _stopResults = [];
     });
     try {
-      final params = <String, String>{
-        'key': AppConfig.tomtomApiKey,
-        'limit': '6',
-        'language': 'en-GB',
-      };
-      if (_position != null) {
-        params['lat'] = _position!.latitude.toString();
-        params['lon'] = _position!.longitude.toString();
-        params['radius'] = '50000';
-      }
-      final uri = _tomtomSearchUri(query, params);
-      final response = await http.get(uri).timeout(const Duration(seconds: 15));
-      if (response.statusCode != 200) {
-        throw Exception('TomTom Search API ${response.statusCode}: ${_tomtomErrorText(response)}');
-      }
-      final decoded = jsonDecode(response.body) as Map<String, dynamic>;
-      final rawResults = decoded['results'] as List<dynamic>? ?? [];
-      final places = <_PlaceResult>[];
-      for (final raw in rawResults.take(6)) {
-        if (raw is! Map) continue;
-        final item = Map<String, dynamic>.from(raw);
-        final position = item['position'];
-        if (position is! Map) continue;
-        final coordinates = Map<String, dynamic>.from(position);
-        final addressValue = item['address'];
-        final address = addressValue is Map
-            ? Map<String, dynamic>.from(addressValue)
-            : <String, dynamic>{};
-        final poiValue = item['poi'];
-        final poi = poiValue is Map
-            ? Map<String, dynamic>.from(poiValue)
-            : <String, dynamic>{};
-        final title = (poi['name'] ?? address['freeformAddress'] ?? query).toString();
-        final subtitle = (address['freeformAddress'] ?? '').toString();
-        final lat = coordinates['lat'];
-        final lon = coordinates['lon'];
-        if (lat is! num || lon is! num) continue;
-        places.add(_PlaceResult(
-          title: title,
-          address: subtitle.isEmpty ? title : subtitle,
-          latitude: lat.toDouble(),
-          longitude: lon.toDouble(),
-        ));
-      }
+      final places = await _searchYandexPlaces(query);
       if (!mounted) return;
       setState(() {
         _stopResults = places;
@@ -1458,8 +1317,7 @@ class _PassengerHomeState extends State<PassengerHome> {
       });
     } catch (error) {
       if (mounted) {
-        setState(() => _stopError =
-            error.toString().replaceFirst('Exception: ', ''));
+        setState(() => _stopError = error.toString().replaceFirst('Exception: ', ''));
       }
     } finally {
       if (mounted) setState(() => _searchingStop = false);
@@ -1545,31 +1403,28 @@ class _PassengerHomeState extends State<PassengerHome> {
   }
 
   Future<void> _chooseMapPoint(LatLng point) async {
-    if (!AppConfig.hasTomtomKey) return;
     setState(() {
       _resolvingMapPoint = true;
       _quoteMessage = null;
     });
     try {
-      final uri = Uri.https(
-        'api.tomtom.com',
-        '/search/2/reverseGeocode/${point.latitude},${point.longitude}.json',
-        {'key': AppConfig.tomtomApiKey, 'language': 'ka', 'radius': '100'},
+      final response = await Supabase.instance.client.functions.invoke(
+        'quote-route',
+        body: {
+          'action': 'reverse_geocode',
+          'latitude': point.latitude,
+          'longitude': point.longitude,
+        },
       );
-      final response = await http.get(uri).timeout(const Duration(seconds: 15));
-      if (response.statusCode != 200) {
-        throw Exception('არჩეული წერტილის მისამართის დადგენა ვერ მოხერხდა.');
+      var address = 'რუკაზე არჩეული წერტილი';
+      if (response.status >= 200 && response.status < 300 && response.data is Map) {
+        final data = Map<String, dynamic>.from(response.data as Map);
+        final places = data['places'] as List<dynamic>? ?? [];
+        if (places.isNotEmpty && places.first is Map) {
+          final first = Map<String, dynamic>.from(places.first as Map);
+          address = (first['address'] ?? first['title'] ?? address).toString();
+        }
       }
-      final decoded = jsonDecode(response.body) as Map<String, dynamic>;
-      final addresses = decoded['addresses'] as List<dynamic>? ?? [];
-      final first = addresses.isNotEmpty && addresses.first is Map
-          ? Map<String, dynamic>.from(addresses.first as Map)
-          : <String, dynamic>{};
-      final addressValue = first['address'];
-      final addressData = addressValue is Map
-          ? Map<String, dynamic>.from(addressValue)
-          : <String, dynamic>{};
-      final address = (addressData['freeformAddress'] ?? 'რუკაზე არჩეული წერტილი').toString();
       final place = _PlaceResult(
         title: address,
         address: address,
@@ -1614,11 +1469,6 @@ class _PassengerHomeState extends State<PassengerHome> {
       setState(() => _quoteMessage = 'ჯერ მოძებნე და აირჩიე დანიშნულების ადგილი.');
       return;
     }
-    if (!AppConfig.hasTomtomKey) {
-      setState(() => _quoteMessage = 'მარშრუტის გამოთვლა დროებით მიუწვდომელია.');
-      return;
-    }
-
     setState(() {
       _requestingQuote = true;
       _quoteMessage = null;
@@ -2135,14 +1985,20 @@ class _PassengerHomeState extends State<PassengerHome> {
     return Stack(
       children: [
         Positioned.fill(
-          child: TomTomMap(
-            currentPosition: _position,
-            pickup: _pickupPlace,
-            destination: _destination,
+          child: MoonrideYandexMap(
+            center: _position == null
+                ? null
+                : LatLng(_position!.latitude, _position!.longitude),
+            pickup: _pickupPlace == null
+                ? null
+                : LatLng(_pickupPlace!.latitude, _pickupPlace!.longitude),
+            destination: _destination == null
+                ? null
+                : LatLng(_destination!.latitude, _destination!.longitude),
             driverPosition: _driverPosition,
             routeLines: _routeLines,
             onTap: _chooseMapPoint,
-            selectionMode: _mapSelectionMode,
+            emptyMessage: 'მგზავრის მდებარეობა გამოჩნდება GPS-ის ჩართვის შემდეგ.',
           ),
         ),
         Positioned(
@@ -2813,7 +2669,11 @@ class _PassengerHomeState extends State<PassengerHome> {
                             height: 190,
                             child: ClipRRect(
                               borderRadius: BorderRadius.circular(12),
-                              child: TomTomMap(currentPosition: _position, pickup: null, destination: null, driverPosition: _driverPosition, routeLines: const [], onTap: (_) {}, selectionMode: 'none'),
+                              child: MoonrideYandexMap(
+                                  center: _position == null ? null : LatLng(_position!.latitude, _position!.longitude),
+                                  driverPosition: _driverPosition,
+                                  emptyMessage: 'მძღოლის მდებარეობა დროებით მიუწვდომელია.',
+                                ),
                             ),
                           ),
                         ],
@@ -2954,7 +2814,6 @@ class _PassengerHomeState extends State<PassengerHome> {
         pickupLatitude: pickup.latitude,
         pickupLongitude: pickup.longitude,
         pickupAddress: pickup.address,
-        tomtomApiKey: AppConfig.tomtomApiKey,
       ),
     ));
   }
@@ -3232,171 +3091,6 @@ class _Tariff {
   final int seats;
   final double rate;
   final int order;
-}
-
-class TomTomMap extends StatefulWidget {
-  const TomTomMap({
-    super.key,
-    required this.currentPosition,
-    required this.pickup,
-    required this.destination,
-    this.driverPosition,
-    required this.routeLines,
-    required this.onTap,
-    required this.selectionMode,
-  });
-
-  final Position? currentPosition;
-  final _PlaceResult? pickup;
-  final _PlaceResult? destination;
-  final LatLng? driverPosition;
-  final List<List<LatLng>> routeLines;
-  final ValueChanged<LatLng> onTap;
-  final String selectionMode;
-
-  @override
-  State<TomTomMap> createState() => _TomTomMapState();
-}
-
-class _TomTomMapState extends State<TomTomMap> {
-  final MapController _controller = MapController();
-  String get _mapProvider => AppConfig.hasTomtomKey ? 'tomtom' : AppConfig.mapboxAccessToken.isNotEmpty ? 'mapbox' : 'osm';
-
-  @override
-  void didUpdateWidget(covariant TomTomMap oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (widget.routeLines.isNotEmpty && widget.routeLines != oldWidget.routeLines) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted) return;
-        final points = widget.routeLines.expand((line) => line).toList();
-        if (points.length >= 2) {
-          _controller.fitCamera(
-            CameraFit.coordinates(
-              coordinates: points,
-              padding: const EdgeInsets.all(48),
-            ),
-          );
-        }
-      });
-    }
-    final current = widget.currentPosition;
-    if (current != null &&
-        (oldWidget.currentPosition == null ||
-            oldWidget.currentPosition!.latitude != current.latitude ||
-            oldWidget.currentPosition!.longitude != current.longitude)) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) {
-          _controller.move(LatLng(current.latitude, current.longitude), 15);
-        }
-      });
-    }
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final current = widget.currentPosition;
-    if (current == null) {
-      return const _MapSetupCard(
-        message: 'რუკა გამოჩნდება GPS ნებართვის მიღებისა და მიმდინარე მდებარეობის დადგენის შემდეგ.',
-      );
-    }
-
-    final markers = <Marker>[
-      Marker(
-        point: LatLng(current.latitude, current.longitude),
-        width: 42,
-        height: 42,
-        child: const Icon(Icons.my_location, color: Color(0xFF39A7FF), size: 34),
-      ),
-      if (widget.pickup != null)
-        Marker(
-          point: LatLng(widget.pickup!.latitude, widget.pickup!.longitude),
-          width: 40,
-          height: 48,
-          child: const Icon(Icons.trip_origin, color: Color(0xFF45D483), size: 34),
-        ),
-      if (widget.driverPosition != null)
-        Marker(
-          point: widget.driverPosition!,
-          width: 46,
-          height: 50,
-          child: Container(
-            decoration: const BoxDecoration(color: Color(0xFF1769D2), shape: BoxShape.circle),
-            child: const Icon(Icons.local_taxi, color: Colors.white, size: 27),
-          ),
-        ),
-      if (widget.destination != null)
-        Marker(
-          point: LatLng(widget.destination!.latitude, widget.destination!.longitude),
-          width: 40,
-          height: 48,
-          child: const Icon(Icons.location_on, color: Color(0xFF4B9BFF), size: 38),
-        ),
-    ];
-
-    return Stack(
-      children: [
-        FlutterMap(
-          mapController: _controller,
-          options: MapOptions(
-            initialCenter: LatLng(current.latitude, current.longitude),
-            initialZoom: 15,
-            minZoom: 4,
-            maxZoom: 19,
-            onTap: (tapPosition, point) => widget.onTap(point),
-          ),
-          children: [
-            TileLayer(
-              urlTemplate: _mapProvider == 'tomtom'
-                  ? 'https://api.tomtom.com/map/1/tile/basic/main/{z}/{x}/{y}.png?key=${AppConfig.tomtomApiKey}'
-                  : _mapProvider == 'mapbox'
-                      ? 'https://api.mapbox.com/styles/v1/mapbox/streets-v12/tiles/256/{z}/{x}/{y}?access_token=${AppConfig.mapboxAccessToken}'
-                      : 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-              tileDimension: 256,
-              maxNativeZoom: 19,
-              userAgentPackageName: 'ge.moonride.passenger',
-            ),
-            if (widget.routeLines.isNotEmpty)
-              PolylineLayer(
-                polylines: widget.routeLines.map((points) => Polyline(
-                  points: points,
-                  strokeWidth: 5,
-                  color: const Color(0xFF45A9FF),
-                )).toList(),
-              ),
-            MarkerLayer(markers: markers),
-          ],
-        ),
-        Positioned(
-          right: 6,
-          bottom: 4,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: Color(0xDD071321),
-              borderRadius: BorderRadius.all(Radius.circular(5)),
-            ),
-            child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: 6, vertical: 3),
-              child: Text(
-                _mapProvider == 'tomtom'
-                    ? '© TomTom'
-                    : _mapProvider == 'mapbox'
-                        ? '© Mapbox © OpenStreetMap'
-                        : '© OpenStreetMap contributors',
-                style: TextStyle(color: const Color(0xFF34516F), fontSize: 9),
-              ),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
 }
 
 class _MapSetupCard extends StatelessWidget {
