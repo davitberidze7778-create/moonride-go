@@ -81,6 +81,20 @@ jobs:
           PY
           python3 - <<'PY'
           from pathlib import Path
+          gradle = Path("android/app/build.gradle.kts")
+          if not gradle.exists():
+              raise SystemExit("Generated app build.gradle.kts not found")
+          source = gradle.read_text(encoding="utf-8")
+          dependency = '    implementation("com.google.android.gms:play-services-location:21.1.0")'
+          if dependency not in source:
+              if "dependencies {" in source:
+                  source = source.replace("dependencies {", "dependencies {\n" + dependency, 1)
+              else:
+                  source += "\n\ndependencies {\n" + dependency + "\n}\n"
+          gradle.write_text(source, encoding="utf-8")
+          PY
+          python3 - <<'PY'
+          from pathlib import Path
           import re
 
           manifest = Path("android/app/src/main/AndroidManifest.xml")
@@ -134,16 +148,16 @@ jobs:
         working-directory: apps/passenger
         run: flutter test --no-pub
 
-      - name: Verify TomTom key is configured
+      - name: Verify Yandex MapKit key is configured
         env:
-          TOMTOM_API_KEY: ${{ secrets.TOMTOM_API_KEY || secrets.VUE_APP_TOMTOM_API_KEY }}
+          YANDEX_MAPKIT_API_KEY: ${{ secrets.YANDEX_MAPKIT_API_KEY }}
         shell: bash
         run: |
-          if [ -z "${TOMTOM_API_KEY:-}" ]; then
-            echo "::error::TOMTOM_API_KEY repository secret is required. Configure it in GitHub Actions secrets; do not paste it into source code."
+          if [ -z "${YANDEX_MAPKIT_API_KEY:-}" ]; then
+            echo "::error::YANDEX_MAPKIT_API_KEY repository secret is required for the embedded Yandex map."
             exit 1
           fi
-          echo "TomTom key is configured; value is hidden."
+          echo "Yandex MapKit key is configured; value is hidden."
 
       - name: Verify Google Web OAuth client ID is configured
         env:
@@ -159,15 +173,13 @@ jobs:
       - name: Build Passenger release APK
         working-directory: apps/passenger
         env:
-          TOMTOM_API_KEY: ${{ secrets.TOMTOM_API_KEY || secrets.VUE_APP_TOMTOM_API_KEY }}
-          MAPBOX_ACCESS_TOKEN: ${{ secrets.MAPBOX_ACCESS_TOKEN }}
+          YANDEX_MAPKIT_API_KEY: ${{ secrets.YANDEX_MAPKIT_API_KEY }}
           GOOGLE_SERVER_CLIENT_ID: ${{ secrets.GOOGLE_SERVER_CLIENT_ID }}
         run: |
           flutter build apk --release --target-platform android-arm \
             --dart-define=SUPABASE_URL=https://ewdkhekztkzugrmsknay.supabase.co \
             --dart-define=SUPABASE_PUBLISHABLE_KEY=sb_publishable_bshUTophPUo2GGLjJCpe7w_vF_lzyol \
-            --dart-define=TOMTOM_API_KEY="$TOMTOM_API_KEY" \
-            --dart-define=MAPBOX_ACCESS_TOKEN="$MAPBOX_ACCESS_TOKEN" \
+            --dart-define=YANDEX_MAPKIT_API_KEY="$YANDEX_MAPKIT_API_KEY" \
             --dart-define=GOOGLE_SERVER_CLIENT_ID="$GOOGLE_SERVER_CLIENT_ID"
 
       - name: Upload APK
