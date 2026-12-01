@@ -239,6 +239,9 @@ async function applyVerifiedStatus(
   const { error: txUpdateError } = await admin.from("go_payment_provider_transactions")
     .update({ status: txStatus, verified_at: now, sanitized_metadata: {
       providerStatus: provider === "bog" ? details.order_status?.key : details.status,
+      providerMethod: provider === "bog"
+        ? details.payment_detail?.transfer_method?.key
+        : details.paymentMethod,
       amountMinor: intent.amount_minor,
       currencyCode: intent.currency_code,
     }, updated_at: now })
