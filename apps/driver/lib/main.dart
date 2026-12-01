@@ -6,7 +6,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:moonride_core/moonride_core.dart';
 import 'package:moonride_core/moonride_support_sos.dart';
-import 'package:moonride_core/moonride_yandex_map.dart';
+import 'package:moonride_maps/moonride_yandex_map.dart';
 import 'package:yandex_maps_mapkit/init.dart' as yandex_init;
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'staff_go_page.dart';
