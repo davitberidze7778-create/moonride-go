@@ -15,6 +15,7 @@ on:
       - "apps/operations_admin/**"
       - "apps/shared/brand/**"
       - "packages/moonride_core/**"
+      - "packages/moonride_maps/**"
       - "scripts/android/**"
       - ".github/workflows/moonride-role-apps-apk.yml"
   workflow_dispatch:
@@ -148,9 +149,9 @@ jobs:
               for dependency in dependency_lines:
                   if dependency not in source:
                       if "dependencies {" in source:
-                          source = source.replace("dependencies {", "dependencies {\\n" + dependency, 1)
+                          source = source.replace("dependencies {", "dependencies {\n" + dependency, 1)
                       else:
-                          source += "\\n\\ndependencies {\\n" + dependency + "\\n}\\n"
+                          source += "\n\ndependencies {\n" + dependency + "\n}\n"
               gradle.write_text(source, encoding="utf-8")
 
               queries = '''    <queries>
@@ -158,7 +159,7 @@ jobs:
               </queries>
               '''
               if "ru.yandex.yandexnavi" not in text:
-                  text = text.replace("<application", queries + "\\n    <application", 1)
+                  text = text.replace("<application", queries + "\n    <application", 1)
           manifest.write_text(text, encoding="utf-8")
           PY
           python3 scripts/android/apply_moonride_branding.py \
