@@ -187,9 +187,10 @@ BEGIN
     CASE WHEN v_voucher_id IS NULL THEN NULL ELSE v_voucher.code END,
     v_reward_id,v_item.currency_code,p_payment_method,
     CASE WHEN p_payment_method='wallet' THEN 'paid'
-         WHEN p_payment_method IN ('tbc_card','bog_card') THEN 'pending'
+         WHEN p_payment_method IN ('tbc_card','bog_card') AND v_final_fare>0 THEN 'pending'
+         WHEN p_payment_method IN ('tbc_card','bog_card') THEN 'not_required'
          ELSE 'cash_due' END,
-    CASE WHEN p_payment_method IN ('tbc_card','bog_card') THEN 'requested' ELSE 'dispatching' END
+    CASE WHEN p_payment_method IN ('tbc_card','bog_card') AND v_final_fare>0 THEN 'requested' ELSE 'dispatching' END
   ) RETURNING id INTO v_ride_id;
 
   IF v_is_tenth_ride THEN
@@ -228,9 +229,9 @@ BEGIN
   INSERT INTO public.go_ride_events(ride_id,actor_user_id,actor_role,event_type,new_status,note,metadata)
   VALUES (
     v_ride_id,v_uid,'passenger',
-    CASE WHEN p_payment_method IN ('tbc_card','bog_card') THEN 'ride.payment_pending' ELSE 'ride.requested' END,
-    CASE WHEN p_payment_method IN ('tbc_card','bog_card') THEN 'requested' ELSE 'dispatching' END,
-    CASE WHEN p_payment_method IN ('tbc_card','bog_card')
+    CASE WHEN p_payment_method IN ('tbc_card','bog_card') AND v_final_fare>0 THEN 'ride.payment_pending' ELSE 'ride.requested' END,
+    CASE WHEN p_payment_method IN ('tbc_card','bog_card') AND v_final_fare>0 THEN 'requested' ELSE 'dispatching' END,
+    CASE WHEN p_payment_method IN ('tbc_card','bog_card') AND v_final_fare>0
       THEN 'Ride created; awaiting verified bank payment'
       ELSE 'Passenger confirmed a priced GO quote' END,
     jsonb_build_object('payment_method',p_payment_method,'original_fare',v_item.total_fare,
@@ -238,7 +239,7 @@ BEGIN
       'loyalty_reward_id',v_reward_id)
   );
 
-  IF p_payment_method IN ('cash','wallet') THEN
+  IF p_payment_method IN ('cash','wallet') OR v_final_fare=0 THEN
     INSERT INTO public.go_driver_offers(ride_id,driver_user_id,vehicle_id,status,offered_at,expires_at)
     SELECT v_ride_id,dp.user_id,av.id,'sent',now(),now()+interval '45 seconds'
     FROM public.driver_live_locations ll
@@ -272,7 +273,7 @@ BEGIN
 
   RETURN jsonb_build_object(
     'ride_id',v_ride_id,
-    'status',CASE WHEN p_payment_method IN ('tbc_card','bog_card') THEN 'pending_payment' ELSE 'dispatching' END,
+    'status',CASE WHEN p_payment_method IN ('tbc_card','bog_card') AND v_final_fare>0 THEN 'pending_payment' ELSE 'dispatching' END,
     'offers_sent',v_offers,
     'payment_method',p_payment_method,'fare_amount',v_final_fare,
     'original_fare_amount',v_item.total_fare,'discount_amount',v_discount_total,
