@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:moonride_core/moonride_core.dart';
+import 'package:moonride_core/moonride_payment_service.dart';
 import 'package:moonride_core/moonride_support_sos.dart';
 import 'package:moonride_maps/moonride_yandex_map.dart';
 import 'package:yandex_maps_mapkit/init.dart' as yandex_init;
@@ -1660,26 +1661,34 @@ class _PassengerHomeState extends State<PassengerHome> {
                 } : null,
               ),
               ListTile(
-                enabled: false,
-                leading: const Icon(Icons.credit_card, color: MoonrideColors.muted),
-                title: const Text('TBC ბარათი'),
+                enabled: canDispatch && _tbcPaymentEnabled,
+                leading: const Icon(Icons.credit_card, color: _yellow),
+                title: const Text('TBC • ონლაინ გადახდა'),
                 subtitle: Text(_tbcPaymentEnabled
-                    ? 'პროვაიდერის ანგარიშის/Webhook-ის დაყენება დარჩა'
-                    : 'TBC ჯერ არ არის გააქტიურებული'),
+                    ? 'უსაფრთხო ონლაინ გადახდა'
+                    : 'TBC ონლაინ გადახდა ჯერ არ არის გააქტიურებული'),
+                onTap: canDispatch && _tbcPaymentEnabled ? () {
+                  Navigator.of(sheetContext).pop();
+                  _createRide(fare, 'tbc_card');
+                } : null,
               ),
               ListTile(
-                enabled: false,
-                leading: const Icon(Icons.account_balance, color: MoonrideColors.muted),
-                title: const Text('Bank of Georgia ბარათი'),
+                enabled: canDispatch && _bogPaymentEnabled,
+                leading: const Icon(Icons.account_balance, color: _yellow),
+                title: const Text('BOG • ონლაინ გადახდა'),
                 subtitle: Text(_bogPaymentEnabled
-                    ? 'პროვაიდერის ანგარიშის/Webhook-ის დაყენება დარჩა'
-                    : 'Bank of Georgia ჯერ არ არის გააქტიურებული'),
+                    ? 'უსაფრთხო ონლაინ საბარათე გადახდა'
+                    : 'BOG ონლაინ გადახდა ჯერ არ არის გააქტიურებული'),
+                onTap: canDispatch && _bogPaymentEnabled ? () {
+                  Navigator.of(sheetContext).pop();
+                  _createRide(fare, 'bog_card');
+                } : null,
               ),
               const Divider(height: 20),
               Text(
                 !canDispatch
                     ? 'შეკვეთა ვერ გაიგზავნება: ხელმისაწვდომი ონლაინ მძღოლები: $_availableDriversCount.'
-                    : (!cashEnabled && !walletEnabled)
+                    : (!cashEnabled && !walletEnabled && !_tbcPaymentEnabled && !_bogPaymentEnabled)
                         ? 'გადახდის ხელმისაწვდომი მეთოდი ჯერ არ არის გააქტიურებული.'
                         : 'ვაუჩერის კოდი მოწმდება შეკვეთის დადასტურებისას.',
                 style: const TextStyle(color: MoonrideColors.ice, fontSize: 12, height: 1.4),
@@ -1693,12 +1702,95 @@ class _PassengerHomeState extends State<PassengerHome> {
     );
   }
 
+  Future<void> _showCardPaymentDialog(MoonridePaymentIntent intent) async {
+    var checking = false;
+    var statusMessage = 'ბანკის გვერდზე დაასრულე გადახდა, შემდეგ შეამოწმე სტატუსი.';
+    await showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (dialogContext, setDialogState) => AlertDialog(
+          title: const Text('უსაფრთხო საბანკო გადახდა'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(intent.provider == MoonrideBankProvider.bog
+                  ? 'Bank of Georgia'
+                  : 'TBC Bank'),
+              const SizedBox(height: 8),
+              Text(statusMessage, style: const TextStyle(color: MoonrideColors.muted)),
+              const SizedBox(height: 8),
+              const Text('მძღოლების გამოძახება დაიწყება მხოლოდ ბანკის მიერ გადახდის დადასტურების შემდეგ.',
+                  style: TextStyle(fontSize: 12)),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: checking ? null : () => Navigator.of(dialogContext).pop(),
+              child: const Text('დახურვა'),
+            ),
+            OutlinedButton(
+              onPressed: checking ? null : () async {
+                final opened = await launchUrl(
+                  intent.checkoutUrl,
+                  mode: LaunchMode.externalApplication,
+                );
+                if (!opened) {
+                  setDialogState(() => statusMessage = 'ბანკის გადახდის გვერდი ვერ გაიხსნა. სცადე ხელახლა.');
+                }
+              },
+              child: const Text('ბანკის გვერდის გახსნა'),
+            ),
+            FilledButton(
+              onPressed: checking ? null : () async {
+                setDialogState(() {
+                  checking = true;
+                  statusMessage = 'ბანკისგან პასუხს ვამოწმებთ…';
+                });
+                try {
+                  final status = await MoonridePaymentService.verifyPayment(intent.id);
+                  if (status == 'succeeded') {
+                    if (dialogContext.mounted) Navigator.of(dialogContext).pop();
+                    if (mounted) setState(() {
+                      _quoteMessage = 'გადახდა დადასტურდა. შეკვეთა მძღოლებთან გაიგზავნა.';
+                      _tab = 1;
+                    });
+                  } else {
+                    setDialogState(() {
+                      statusMessage = status == 'failed' || status == 'expired'
+                          ? 'გადახდა ვერ დადასტურდა. თანხის ჩამოჭრა არ ჩაითვალა.'
+                          : 'ბანკის საბოლოო დადასტურებას ჯერ ველოდებით. სცადე ხელახლა.';
+                      checking = false;
+                    });
+                  }
+                } catch (_) {
+                  setDialogState(() {
+                    statusMessage = 'სტატუსის გადამოწმება ვერ მოხერხდა. რამდენიმე წამში სცადე თავიდან.';
+                    checking = false;
+                  });
+                }
+              },
+              child: checking
+                  ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                  : const Text('გადახდის შემოწმება'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Future<void> _createRide(_QuoteFare fare, String paymentMethod) async {
     final quoteId = _quoteId;
     if (quoteId == null || _bookingInProgress) return;
-    final paymentAllowed = paymentMethod == 'cash'
-        ? _cashPaymentEnabled
-        : paymentMethod == 'wallet' && _walletPaymentEnabled;
+    final paymentAllowed = switch (paymentMethod) {
+      'cash' => _cashPaymentEnabled,
+      'wallet' => _walletPaymentEnabled,
+      'tbc_card' => _tbcPaymentEnabled,
+      'bog_card' => _bogPaymentEnabled,
+      _ => false,
+    };
     if (!_bookingEnabled || !paymentAllowed || _availableDriversCount < 1) {
       setState(() => _quoteMessage =
           'შეკვეთა ვერ გაიგზავნა: შეკვეთის სისტემა, გადახდა ან ონლაინ მძღოლი ხელმისაწვდომი არ არის.');
@@ -1729,6 +1821,28 @@ class _PassengerHomeState extends State<PassengerHome> {
       if (!mounted) return;
       final discount = (data['discount_amount'] as num?)?.toDouble() ?? 0;
       final finalFare = (data['fare_amount'] as num?)?.toDouble() ?? fare.totalFare;
+      if (paymentMethod == 'tbc_card' || paymentMethod == 'bog_card') {
+        setState(() {
+          _quoteMessage = 'შეკვეთა შეიქმნა. გადახდის დადასტურებამდე მძღოლებთან არ გაიგზავნება.';
+          _tab = 1;
+        });
+        try {
+          final intent = await MoonridePaymentService.createRidePayment(
+            rideId: data['ride_id'].toString(),
+            provider: paymentMethod == 'bog_card'
+                ? MoonrideBankProvider.bog
+                : MoonrideBankProvider.tbc,
+          );
+          if (!mounted) return;
+          await _showCardPaymentDialog(intent);
+        } catch (_) {
+          if (mounted) {
+            setState(() => _quoteMessage =
+                'შეკვეთა ელოდება გადახდას. საბანკო გადახდის გვერდის გახსნა ვერ მოხერხდა. სცადე მოგვიანებით ან დაუკავშირდი მხარდაჭერას.');
+          }
+        }
+        return;
+      }
       setState(() {
         _quoteMessage = 'შეკვეთა შეიქმნა. საბოლოო ფასი: ' +
           finalFare.toStringAsFixed(2) + ' ' + fare.currency +
@@ -2528,6 +2642,51 @@ class _PassengerHomeState extends State<PassengerHome> {
     }
   }
 
+  Future<void> _resumeCardPayment(String rideId, String paymentMethod) async {
+    final provider = paymentMethod == 'bog_card'
+        ? MoonrideBankProvider.bog
+        : MoonrideBankProvider.tbc;
+    try {
+      final rows = await Supabase.instance.client.from('go_payment_intents')
+          .select('id,provider,checkout_url,status')
+          .eq('ride_id', rideId)
+          .order('created_at', ascending: false)
+          .limit(1);
+      MoonridePaymentIntent? intent;
+      if (rows is List && rows.isNotEmpty) {
+        final row = Map<String, dynamic>.from(rows.first as Map);
+        final status = (row['status'] ?? '').toString();
+        if (status == 'succeeded') {
+          final verified = await MoonridePaymentService.verifyPayment(row['id'].toString());
+          if (mounted && verified == 'succeeded') {
+            setState(() => _quoteMessage = 'გადახდა დადასტურდა. შეკვეთა მძღოლებთან გაიგზავნა.');
+          }
+          return;
+        }
+        final checkout = row['checkout_url']?.toString() ?? '';
+        final uri = Uri.tryParse(checkout);
+        if (status == 'pending' && uri != null && uri.scheme == 'https') {
+          intent = MoonridePaymentIntent(
+            id: row['id'].toString(),
+            checkoutUrl: uri,
+            provider: provider,
+            status: status,
+          );
+        }
+      }
+      intent ??= await MoonridePaymentService.createRidePayment(
+        rideId: rideId,
+        provider: provider,
+      );
+      if (!mounted) return;
+      await _showCardPaymentDialog(intent);
+    } catch (_) {
+      if (mounted) {
+        _profileNotice('გადახდის გაგრძელება ვერ მოხერხდა. სცადე ხელახლა ან დაუკავშირდი მხარდაჭერას.');
+      }
+    }
+  }
+
   Widget _ordersTab() {
     return StreamBuilder<List<Map<String, dynamic>>>(
       stream: _ridesStream,
@@ -2635,6 +2794,36 @@ class _PassengerHomeState extends State<PassengerHome> {
                           ),
                         ],
                       ),
+                      if (row['payment_status'] == 'pending' &&
+                          (row['payment_method'] == 'tbc_card' || row['payment_method'] == 'bog_card')) ...[
+                        const SizedBox(height: 10),
+                        Container(
+                          padding: const EdgeInsets.all(11),
+                          decoration: BoxDecoration(
+                            color: MoonrideColors.warning.withValues(alpha: 0.10),
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(color: MoonrideColors.warning.withValues(alpha: 0.35)),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Text('გადახდა მოლოდინშია', style: TextStyle(fontWeight: FontWeight.w800, color: MoonrideColors.warning)),
+                              const SizedBox(height: 4),
+                              const Text('მძღოლების გამოძახება დაიწყება მხოლოდ ბანკის მიერ გადახდის დადასტურების შემდეგ.',
+                                  style: TextStyle(fontSize: 11, color: MoonrideColors.muted)),
+                              const SizedBox(height: 7),
+                              SizedBox(
+                                width: double.infinity,
+                                child: FilledButton.icon(
+                                  onPressed: () => _resumeCardPayment(id, (row['payment_method'] ?? 'tbc_card').toString()),
+                                  icon: const Icon(Icons.lock_outline),
+                                  label: const Text('გადახდის გაგრძელება / შემოწმება'),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
                       if (active && row['driver_user_id'] != null) ...[
                         const SizedBox(height: 10),
                         Container(
