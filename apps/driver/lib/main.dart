@@ -93,7 +93,7 @@ class _DriverHomeState extends State<DriverHome> {
       final offerRides = offerRideIds.isEmpty
           ? <Map<String, dynamic>>[]
           : _asMaps(await _db.from('go_rides')
-              .select('id,pickup_address,dropoff_address,fare_amount,currency_code,category_code,payment_method')
+              .select('id,pickup_address,dropoff_address,fare_amount,currency_code,category_code,payment_method,payment_status')
               .inFilter('id', offerRideIds));
 
       var activeRouteLines = <List<LatLng>>[];
@@ -665,9 +665,12 @@ class _DriverHomeState extends State<DriverHome> {
           'სისტემის ფასი: ' + _money(ride['fare_amount']) + ' ' + (ride['currency_code'] ?? 'GEL').toString(),
           style: const TextStyle(fontWeight: FontWeight.w900, color: MoonrideColors.blueBright, fontSize: 18),
         ),
-        Text('კატეგორია: ' + (ride['category_code'] ?? '—').toString() +
-          ' • გადახდა: ' + (ride['payment_method'] ?? '—').toString(),
+        Text('კატეგორია: ' + (ride['category_code'] ?? '—').toString(),
           style: const TextStyle(color: MoonrideColors.muted, fontSize: 11)),
+        Text(
+          _driverPaymentLabel(ride),
+          style: const TextStyle(color: MoonrideColors.success, fontSize: 11, fontWeight: FontWeight.w700),
+        ),
       ] else
         const Padding(
           padding: EdgeInsets.only(top: 8),
@@ -803,6 +806,17 @@ class _DriverHomeState extends State<DriverHome> {
     title: Text(title, style: const TextStyle(fontSize: 12, color: MoonrideColors.muted)),
     subtitle: Text((value ?? '—').toString()),
   );
+
+  String _driverPaymentLabel(Map<String, dynamic> ride) {
+    final method = (ride['payment_method'] ?? '').toString();
+    final status = (ride['payment_status'] ?? '').toString();
+    if (method == 'cash') return 'გადახდა: ნაღდი ფული მძღოლთან';
+    if (method == 'wallet' && status == 'paid') return 'გადახდა: MOONRIDE Wallet-ით შესრულებულია';
+    if ((method == 'bog_card' || method == 'tbc_card') && status == 'paid') {
+      return 'გადახდა: ბარათით შესრულებულია';
+    }
+    return 'გადახდის სტატუსი მოწმდება';
+  }
 
   Widget _rideCard(Map<String, dynamic> ride, {bool action = false}) {
     final label = switch (ride['status']) {
