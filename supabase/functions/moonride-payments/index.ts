@@ -28,9 +28,11 @@ PwIDAQAB
 -----END PUBLIC KEY-----`;
 
 function requiredReturnUrl(): string {
-  const value = env("MOONRIDE_PAYMENT_RETURN_URL");
-  if (!value.startsWith("https://")) throw new Error("PAYMENT_RETURN_URL_NOT_CONFIGURED");
-  return value;
+  const configured = env("MOONRIDE_PAYMENT_RETURN_URL");
+  if (configured.startsWith("https://")) return configured;
+  const base = env("SUPABASE_URL").replace(/\\/$/, "");
+  if (!base.startsWith("https://")) throw new Error("PAYMENT_RETURN_URL_NOT_CONFIGURED");
+  return `${base}/functions/v1/moonride-payments?return=1`;
 }
 function callbackUrl(provider: Provider): string {
   const base = env("SUPABASE_URL").replace(/\/$/, "");
@@ -310,6 +312,21 @@ async function verifyAndApply(
 
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+  const requestUrl = new URL(req.url);
+  if (req.method === "GET" && requestUrl.searchParams.get("return") === "1") {
+    const html = `<!doctype html><html lang="ka"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="refresh" content="1;url=ge.moonride.passenger://payment-return">
+<title>MOONRIDE GO</title></head><body style="font-family:Arial,sans-serif;background:#071b34;color:#eaf4ff;text-align:center;padding:48px 20px">
+<h2>MOONRIDE GO</h2><p>გადახდის გვერდიდან დაბრუნდი აპლიკაციაში და შეამოწმე გადახდის სტატუსი.</p>
+<p><a style="color:#4b9bff" href="ge.moonride.passenger://payment-return">აპლიკაციაში დაბრუნება</a></p>
+</body></html>`;
+    return new Response(html, { status: 200, headers: {
+      "Content-Type": "text/html; charset=utf-8",
+      "Cache-Control": "no-store",
+      "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'",
+    }});
+  }
   if (req.method !== "POST") return respond(405, { error: "Method not allowed." });
 
   const url = env("SUPABASE_URL");
@@ -317,7 +334,6 @@ Deno.serve(async (req: Request) => {
   const service = env("SUPABASE_SERVICE_ROLE_KEY");
   if (!url || !anon || !service) return respond(503, { error: "Payment service is not configured." });
   const admin = createClient(url, service, { auth: { persistSession: false, autoRefreshToken: false } });
-  const requestUrl = new URL(req.url);
   const providerQuery = requestUrl.searchParams.get("provider");
   const authorization = req.headers.get("Authorization");
   const isBankCallback = providerQuery === "bog" || providerQuery === "tbc";
