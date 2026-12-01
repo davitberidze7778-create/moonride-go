@@ -306,7 +306,7 @@ async function applyVerifiedStatus(
 }
 
 async function verifyAndApply(
-  admin: ReturnType<typeof createClient>,
+  admin: AdminClient,
   provider: Provider,
   intent: Record<string, any>,
   providerPaymentId: string,
