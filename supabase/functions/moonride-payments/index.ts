@@ -439,12 +439,12 @@ Deno.serve(async (req: Request) => {
       const idem = typeof body.idempotencyKey === "string" && body.idempotencyKey.length >= 16
         ? body.idempotencyKey.slice(0, 100) : crypto.randomUUID();
       const { data: prior } = await admin.from("go_payment_intents")
-        .select("id,checkout_url,status,expires_at,merchant_order_reference")
+        .select("id,provider,checkout_url,status,expires_at,merchant_order_reference")
         .eq("idempotency_key", idem)
         .eq("ride_id", ride.id).eq("provider", provider).eq("passenger_id", userId).maybeSingle();
       if (prior?.checkout_url && prior.status === "pending" &&
           (!prior.expires_at || new Date(prior.expires_at).getTime() > Date.now())) {
-        return respond(200, { paymentIntentId: prior.id, checkoutUrl: prior.checkout_url, status: prior.status });
+        return respond(200, { paymentIntentId: prior.id, checkoutUrl: prior.checkout_url, provider: prior.provider, status: prior.status });
       }
 
       const minor = amountMinor(ride.fare_amount);
