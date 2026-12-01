@@ -76,6 +76,7 @@ async function createBogOrder(intent: Record<string, any>, ride: Record<string, 
   const token = await bogToken();
   const amount = Number(ride.fare_amount);
   const body = {
+    application_type: "mobile",
     callback_url: callbackUrl("bog"),
     external_order_id: intent.merchant_order_reference,
     capture: "automatic",
@@ -347,12 +348,10 @@ Deno.serve(async (req: Request) => {
       let bogSignatureVerified = false;
       if (provider === "bog") {
         const signature = req.headers.get("Callback-Signature");
-        if (signature) {
-          bogSignatureVerified = await verifyBogCallbackSignature(rawBody, signature);
-          if (!bogSignatureVerified) return respond(401, { error: "Invalid bank callback signature." });
-        }
-        // BOG documents the signature header as optional. Whether present or not,
-        // callback data is only a lookup hint; final status is fetched from BOG.
+        if (!signature) return respond(401, { error: "BOG callback signature is missing." });
+        bogSignatureVerified = await verifyBogCallbackSignature(rawBody, signature);
+        if (!bogSignatureVerified) return respond(401, { error: "Invalid bank callback signature." });
+        // Validate the signature against the exact raw request body before parsing.
         body = json(JSON.parse(rawBody));
       } else {
         body = json(JSON.parse(rawBody));
