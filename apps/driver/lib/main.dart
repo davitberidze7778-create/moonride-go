@@ -138,7 +138,7 @@ class _DriverHomeState extends State<DriverHome> {
         _payoutRequests = _asMaps(r[10]);
         _loading = false;
       });
-    } catch (e) {
+    } catch (_) {
       if (mounted) setState(() { _error = 'მონაცემების ჩატვირთვა ვერ მოხერხდა. სცადე ხელახლა.'; _loading = false; });
     }
   }
@@ -221,7 +221,7 @@ class _DriverHomeState extends State<DriverHome> {
         _message('ონლაინ რეჟიმი ჩაირთო. GPS მუშაობს ფონშიც აქტიური შეტყობინებით.');
       }
       await _load();
-    } catch (e) {
+    } catch (_) {
       _message('ონლაინ რეჟიმის შეცვლა ვერ მოხერხდა. შეამოწმე კავშირი და სცადე თავიდან.', error: true);
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -275,7 +275,7 @@ class _DriverHomeState extends State<DriverHome> {
       });
       _message('გატანის მოთხოვნა გაიგზავნა MASTER ADMIN-თან.');
       await _load();
-    } catch (e) {
+    } catch (_) {
       _message('გატანის მოთხოვნა ვერ გაიგზავნა. სცადე მოგვიანებით.', error: true);
     } finally {
       amount.dispose();
@@ -336,7 +336,7 @@ class _DriverHomeState extends State<DriverHome> {
       documentRegistered = true;
       _message('დოკუმენტი უსაფრთხოდ აიტვირთა და შემოწმებას ელოდება.');
       await _load();
-    } catch (e) {
+    } catch (_) {
       if (uploadedPath != null && !documentRegistered) {
         try {
           await _db.storage.from('driver-documents').remove([uploadedPath]);
@@ -386,7 +386,7 @@ class _DriverHomeState extends State<DriverHome> {
       if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
         throw Exception('ნავიგაციის გახსნა ვერ მოხერხდა.');
       }
-    } catch (e) {
+    } catch (_) {
       _message('ნავიგაცია დროებით მიუწვდომელია. სცადე ხელახლა.', error: true);
     }
   }
@@ -396,7 +396,7 @@ class _DriverHomeState extends State<DriverHome> {
       await _db.rpc('go_respond_driver_offer', params: {'p_offer_id': id, 'p_accept': accept});
       _message(accept ? 'შეთავაზებაზე თანხმობა გაიგზავნა.' : 'შეთავაზება უარყოფილია.');
       await _load();
-    } catch (e) {
+    } catch (_) {
       _message('შეთავაზებაზე პასუხი ვერ შესრულდა. სცადე ხელახლა.', error: true);
     }
   }
@@ -422,7 +422,7 @@ class _DriverHomeState extends State<DriverHome> {
         _ => 'მგზავრობის სტატუსი განახლდა.',
       });
       await _load();
-    } catch (e) {
+    } catch (_) {
       _message('მგზავრობის სტატუსი ვერ განახლდა. სცადე ხელახლა.', error: true);
     }
   }
@@ -897,7 +897,7 @@ class _DriverApplicationFormState extends State<_DriverApplicationForm> {
       });
       await widget.onSubmitted();
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('მძღოლის განაცხადი გაიგზავნა.')));
-    } catch (e) {
+    } catch (_) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('განაცხადის გაგზავნა ვერ მოხერხდა. გადაამოწმე ინფორმაცია და სცადე თავიდან.')));
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -973,7 +973,7 @@ class _VehicleApplicationFormState extends State<_VehicleApplicationForm> {
       });
       await widget.onSubmitted();
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('ავტომობილის განაცხადი გაიგზავნა.')));
-    } catch (e) {
+    } catch (_) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('განაცხადის გაგზავნა ვერ მოხერხდა. გადაამოწმე ინფორმაცია და სცადე თავიდან.')));
     } finally {
       if (mounted) setState(() => _busy = false);
