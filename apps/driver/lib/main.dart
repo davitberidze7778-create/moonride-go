@@ -276,7 +276,7 @@ class _DriverHomeState extends State<DriverHome> {
       _message('გატანის მოთხოვნა გაიგზავნა MASTER ADMIN-თან.');
       await _load();
     } catch (e) {
-      _message('გატანის მოთხოვნა ვერ გაიგზავნა: $e', error: true);
+      _message('გატანის მოთხოვნა ვერ გაიგზავნა. სცადე მოგვიანებით.', error: true);
     } finally {
       amount.dispose();
       holder.dispose();
@@ -342,7 +342,7 @@ class _DriverHomeState extends State<DriverHome> {
           await _db.storage.from('driver-documents').remove([uploadedPath]);
         } catch (_) {}
       }
-      _message('დოკუმენტის ატვირთვა ვერ მოხერხდა: $e', error: true);
+      _message('დოკუმენტის ატვირთვა ვერ მოხერხდა. შეამოწმე ფაილი და სცადე ხელახლა.', error: true);
     } finally {
       if (mounted) setState(() => _uploadingDocument = false);
     }
@@ -414,7 +414,13 @@ class _DriverHomeState extends State<DriverHome> {
       await _db.rpc('go_update_ride_status', params: {
         'p_ride_id': ride['id'], 'p_new_status': next, 'p_note': null,
       });
-      _message('მგზავრობის სტატუსი განახლდა: ' + next);
+      _message(switch (next) {
+        'driver_arriving' => 'მძღოლი შენკენ მოემართება.',
+        'arrived' => 'მძღოლი ადგილზეა.',
+        'in_progress' => 'მგზავრობა დაიწყო.',
+        'completed' => 'მგზავრობა დასრულდა.',
+        _ => 'მგზავრობის სტატუსი განახლდა.',
+      });
       await _load();
     } catch (e) {
       _message('მგზავრობის სტატუსი ვერ განახლდა. სცადე ხელახლა.', error: true);
@@ -968,7 +974,7 @@ class _VehicleApplicationFormState extends State<_VehicleApplicationForm> {
       await widget.onSubmitted();
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('ავტომობილის განაცხადი გაიგზავნა.')));
     } catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('შეცდომა: ' + e.toString())));
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('განაცხადის გაგზავნა ვერ მოხერხდა. გადაამოწმე ინფორმაცია და სცადე თავიდან.')));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
