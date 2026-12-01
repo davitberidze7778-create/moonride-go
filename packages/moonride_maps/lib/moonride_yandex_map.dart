@@ -4,6 +4,8 @@ import 'package:yandex_maps_mapkit/mapkit.dart' as yandex;
 import 'package:yandex_maps_mapkit/mapkit_factory.dart' as mapkit_factory;
 import 'package:yandex_maps_mapkit/yandex_map.dart';
 
+const _yandexMapKitApiKey = String.fromEnvironment('YANDEX_MAPKIT_API_KEY');
+
 /// Shared native Yandex MapKit surface used by Passenger and Driver.
 /// Search, pricing and trip data stay in their existing app/backend flows.
 class MoonrideYandexMap extends StatefulWidget {
@@ -55,9 +57,11 @@ class _MoonrideYandexMapState extends State<MoonrideYandexMap> {
   void didUpdateWidget(covariant MoonrideYandexMap oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.onTap != widget.onTap) {
-      _mapWindow?.map
-        ..removeInputListener(_inputListener)
-        ..addInputListener(_inputListener);
+      final map = _mapWindow?.map;
+      if (map != null) {
+        map.removeInputListener(_inputListener);
+        map.addInputListener(_inputListener);
+      }
     }
     _renderMapObjects();
     if (!_initialCameraSet && widget.center != null) {
@@ -67,7 +71,7 @@ class _MoonrideYandexMapState extends State<MoonrideYandexMap> {
   }
 
   void _startMapKit() {
-    if (!_mapKitStarted) {
+    if (_yandexMapKitApiKey.isNotEmpty && !_mapKitStarted) {
       _mapKitStarted = true;
       mapkit_factory.mapkit.onStart();
     }
@@ -144,6 +148,21 @@ class _MoonrideYandexMapState extends State<MoonrideYandexMap> {
 
   @override
   Widget build(BuildContext context) {
+    if (_yandexMapKitApiKey.isEmpty) {
+      return ColoredBox(
+        color: Theme.of(context).colorScheme.surface,
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(20),
+            child: Text(
+              'Yandex MapKit-ის API გასაღები ჯერ არ არის დამატებული.',
+              textAlign: TextAlign.center,
+            ),
+          ),
+        ),
+      );
+    }
+
     if (widget.center == null && widget.pickup == null) {
       return ColoredBox(
         color: Theme.of(context).colorScheme.surface,
