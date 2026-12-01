@@ -75,7 +75,7 @@ ThemeData get moonrideTheme {
     scaffoldBackgroundColor: MoonrideColors.navyDeep,
     colorScheme: ColorScheme.fromSeed(
       seedColor: MoonrideColors.blue,
-      brightness: Brightness.light,
+      brightness: Brightness.dark,
       surface: MoonrideColors.panel,
     ),
     appBarTheme: const AppBarTheme(
