@@ -109,7 +109,7 @@ class _DriverStaffGoPageState extends State<DriverStaffGoPage> {
         _loading = false;
       });
     } catch (e) {
-      if (mounted) setState(() { _error = e.toString(); _loading = false; });
+      if (mounted) setState(() { _error = 'STAFF GO მონაცემები დროებით მიუწვდომელია. სცადე ხელახლა.'; _loading = false; });
     }
   }
 
@@ -180,7 +180,7 @@ class _DriverStaffGoPageState extends State<DriverStaffGoPage> {
       _message(enabled ? 'STAFF GO ჩართულია. შეთავაზებებს მიიღებ მხოლოდ დამტკიცებული კატეგორიებით.' : 'STAFF GO გამორთულია.');
       await _load();
     } catch (e) {
-      _message('STAFF GO-ის სტატუსი ვერ შეიცვალა: $e', error: true);
+      _message('STAFF GO-ის სტატუსი ვერ შეიცვალა. სცადე ხელახლა.', error: true);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -192,7 +192,7 @@ class _DriverStaffGoPageState extends State<DriverStaffGoPage> {
       _message('აქტიური ავტომობილი შეირჩა.');
       await _load();
     } catch (e) {
-      _message('ავტომობილის არჩევა ვერ მოხერხდა: $e', error: true);
+      _message('ავტომობილის არჩევა ვერ მოხერხდა. სცადე ხელახლა.', error: true);
     }
   }
 
@@ -228,13 +228,13 @@ class _DriverStaffGoPageState extends State<DriverStaffGoPage> {
       });
       final data = result is Map<String, dynamic> ? result : <String, dynamic>{};
       if (data['success'] == false) {
-        _message('შეთავაზება ვეღარ მიიღება: ' + (data['reason'] ?? 'eligibility_changed').toString(), error: true);
+        _message('შეთავაზება აღარ არის ხელმისაწვდომი. განაახლე სია და სცადე სხვა შეთავაზება.', error: true);
       } else {
         _message(accept ? 'STAFF GO შეკვეთა მიღებულია.' : 'შეთავაზება უარყოფილია.');
       }
       await _load();
     } catch (e) {
-      _message('შეთავაზებაზე პასუხი ვერ შესრულდა: $e', error: true);
+      _message('შეთავაზებაზე პასუხი ვერ შესრულდა. სცადე ხელახლა.', error: true);
     }
   }
 
@@ -256,7 +256,7 @@ class _DriverStaffGoPageState extends State<DriverStaffGoPage> {
       _message('STAFF GO შეკვეთის სტატუსი განახლდა.');
       await _load();
     } catch (e) {
-      _message('სტატუსი ვერ განახლდა: $e', error: true);
+      _message('შეკვეთის სტატუსი ვერ განახლდა. სცადე ხელახლა.', error: true);
     }
   }
 
