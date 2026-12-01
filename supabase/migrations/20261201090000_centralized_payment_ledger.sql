@@ -28,6 +28,9 @@ CREATE INDEX IF NOT EXISTS go_payment_intents_ride_created_idx
   ON public.go_payment_intents(ride_id, created_at DESC);
 CREATE INDEX IF NOT EXISTS go_payment_intents_status_expiry_idx
   ON public.go_payment_intents(status, expires_at);
+CREATE UNIQUE INDEX IF NOT EXISTS go_payment_intents_one_open_per_ride_provider
+  ON public.go_payment_intents(ride_id, provider)
+  WHERE status IN ('created','pending','authorized');
 
 CREATE TABLE IF NOT EXISTS public.go_payment_provider_transactions (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
