@@ -1,0 +1,30 @@
+name: MOONRIDE payment function validation
+
+on:
+  push:
+    branches:
+      - work/centralized-payments-2026-12-01
+    paths:
+      - "supabase/functions/moonride-payments/**"
+      - "supabase/migrations/**"
+      - ".github/workflows/payment-function-check.yml"
+  pull_request:
+    branches:
+      - "work/centralized-payments-2026-12-01"
+    paths:
+      - "supabase/functions/moonride-payments/**"
+      - "supabase/migrations/**"
+
+permissions:
+  contents: read
+
+jobs:
+  typecheck-payment-function:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Type-check payment Edge Function
+        run: deno check supabase/functions/moonride-payments/index.ts
