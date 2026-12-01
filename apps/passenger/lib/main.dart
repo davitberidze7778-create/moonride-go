@@ -1663,7 +1663,7 @@ class _PassengerHomeState extends State<PassengerHome> {
               ListTile(
                 enabled: canDispatch && _tbcPaymentEnabled,
                 leading: const Icon(Icons.credit_card, color: _yellow),
-                title: const Text('TBC • ბარათი / ინტერნეტბანკი'),
+                title: const Text('TBC • ონლაინ გადახდა'),
                 subtitle: Text(_tbcPaymentEnabled
                     ? 'უსაფრთხო ონლაინ გადახდა'
                     : 'TBC ონლაინ გადახდა ჯერ არ არის გააქტიურებული'),
@@ -1675,7 +1675,7 @@ class _PassengerHomeState extends State<PassengerHome> {
               ListTile(
                 enabled: canDispatch && _bogPaymentEnabled,
                 leading: const Icon(Icons.account_balance, color: _yellow),
-                title: const Text('BOG • ბარათი / BOG App'),
+                title: const Text('BOG • ონლაინ გადახდა'),
                 subtitle: Text(_bogPaymentEnabled
                     ? 'უსაფრთხო ონლაინ საბარათე გადახდა'
                     : 'BOG ონლაინ გადახდა ჯერ არ არის გააქტიურებული'),
