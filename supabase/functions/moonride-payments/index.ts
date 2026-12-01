@@ -421,9 +421,16 @@ Deno.serve(async (req: Request) => {
         .select("is_enabled,is_available").eq("feature_key", flagKey).maybeSingle();
       if (!flag?.is_enabled || !flag?.is_available) return respond(409, { error: "This bank payment method is not enabled yet." });
 
+      const nowIso = new Date().toISOString();
+      await admin.from("go_payment_intents").update({
+        status: "expired", updated_at: nowIso,
+      }).eq("ride_id", ride.id).eq("provider", provider)
+        .in("status", ["created", "pending"]).lte("expires_at", nowIso);
+
       const { data: activeIntent } = await admin.from("go_payment_intents")
         .select("id,checkout_url,status,expires_at")
-        .eq("ride_id", ride.id).eq("provider", provider).eq("status", "pending")
+        .eq("ride_id", ride.id).eq("provider", provider)
+        .in("status", ["created", "pending", "authorized"])
         .order("created_at", { ascending: false }).limit(1).maybeSingle();
       if (activeIntent?.checkout_url &&
           (!activeIntent.expires_at || new Date(activeIntent.expires_at).getTime() > Date.now())) {
@@ -457,7 +464,20 @@ Deno.serve(async (req: Request) => {
         idempotency_key: idem, merchant_order_reference: merchantRef,
         expires_at: new Date(Date.now() + 12 * 60 * 1000).toISOString(),
       }).select("*").single();
-      if (intentError || !intent) return respond(409, { error: "Could not create a secure payment request." });
+      if (intentError || !intent) {
+        const { data: concurrent } = await admin.from("go_payment_intents")
+          .select("id,checkout_url,status,expires_at")
+          .eq("ride_id", ride.id).eq("provider", provider)
+          .in("status", ["created", "pending", "authorized"])
+          .order("created_at", { ascending: false }).limit(1).maybeSingle();
+        if (concurrent?.checkout_url) {
+          return respond(200, {
+            paymentIntentId: concurrent.id, checkoutUrl: concurrent.checkout_url,
+            provider, status: concurrent.status, expiresAt: concurrent.expires_at,
+          });
+        }
+        return respond(409, { error: "გადახდის მოთხოვნა უკვე მზადდება. რამდენიმე წამში სცადე ხელახლა." });
+      }
 
       try {
         const bankOrder = provider === "bog"
