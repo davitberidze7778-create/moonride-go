@@ -1,0 +1,13 @@
+name: moonride_maps
+description: Shared Yandex MapKit widgets for MOONRIDE Passenger and Driver.
+publish_to: "none"
+version: 0.1.0
+
+environment:
+  sdk: ">=3.9.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  latlong2: ^0.10.1
+  yandex_maps_mapkit: ^4.45.0
