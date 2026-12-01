@@ -108,7 +108,7 @@ class _DriverStaffGoPageState extends State<DriverStaffGoPage> {
         _loadedOrderDetails = orderDetails;
         _loading = false;
       });
-    } catch (e) {
+    } catch (_) {
       if (mounted) setState(() { _error = 'STAFF GO მონაცემები დროებით მიუწვდომელია. სცადე ხელახლა.'; _loading = false; });
     }
   }
@@ -179,7 +179,7 @@ class _DriverStaffGoPageState extends State<DriverStaffGoPage> {
       await _db.rpc('go_staff_go_set_driver_enabled', params: {'p_enabled': enabled});
       _message(enabled ? 'STAFF GO ჩართულია. შეთავაზებებს მიიღებ მხოლოდ დამტკიცებული კატეგორიებით.' : 'STAFF GO გამორთულია.');
       await _load();
-    } catch (e) {
+    } catch (_) {
       _message('STAFF GO-ის სტატუსი ვერ შეიცვალა. სცადე ხელახლა.', error: true);
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -191,7 +191,7 @@ class _DriverStaffGoPageState extends State<DriverStaffGoPage> {
       await _db.rpc('go_staff_go_set_active_vehicle', params: {'p_vehicle_id': vehicleId});
       _message('აქტიური ავტომობილი შეირჩა.');
       await _load();
-    } catch (e) {
+    } catch (_) {
       _message('ავტომობილის არჩევა ვერ მოხერხდა. სცადე ხელახლა.', error: true);
     }
   }
@@ -215,7 +215,7 @@ class _DriverStaffGoPageState extends State<DriverStaffGoPage> {
       }
       _message(enabled ? 'კატეგორია ჩართულია.' : 'კატეგორია გამორთულია.');
       await _load();
-    } catch (e) {
+    } catch (_) {
       _message('კატეგორიის შეცვლა ვერ მოხერხდა: $e', error: true);
     }
   }
@@ -233,7 +233,7 @@ class _DriverStaffGoPageState extends State<DriverStaffGoPage> {
         _message(accept ? 'STAFF GO შეკვეთა მიღებულია.' : 'შეთავაზება უარყოფილია.');
       }
       await _load();
-    } catch (e) {
+    } catch (_) {
       _message('შეთავაზებაზე პასუხი ვერ შესრულდა. სცადე ხელახლა.', error: true);
     }
   }
@@ -255,7 +255,7 @@ class _DriverStaffGoPageState extends State<DriverStaffGoPage> {
       });
       _message('STAFF GO შეკვეთის სტატუსი განახლდა.');
       await _load();
-    } catch (e) {
+    } catch (_) {
       _message('შეკვეთის სტატუსი ვერ განახლდა. სცადე ხელახლა.', error: true);
     }
   }
