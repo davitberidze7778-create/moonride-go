@@ -97,7 +97,8 @@ class _DriverHomeState extends State<DriverHome> {
               .inFilter('id', offerRideIds));
 
       var activeRouteLines = <List<LatLng>>[];
-      final activeRide = rides.where((ride) => _activeStatuses.contains(ride['status'])).firstOrNull;
+      final activeRides = rides.where((ride) => _activeStatuses.contains(ride['status']));
+      final activeRide = activeRides.isEmpty ? null : activeRides.first;
       final quoteId = activeRide?['quote_id']?.toString();
       if (quoteId != null && quoteId.isNotEmpty) {
         try {
