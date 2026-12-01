@@ -50,6 +50,7 @@ class _DriverHomeState extends State<DriverHome> {
   List<Map<String, dynamic>> _offers = [];
   List<Map<String, dynamic>> _offerRides = [];
   List<Map<String, dynamic>> _rides = [];
+  List<List<LatLng>> _activeRouteLines = [];
   List<Map<String, dynamic>> _documents = [];
   List<Map<String, dynamic>> _cities = [];
   List<Map<String, dynamic>> _categories = [];
@@ -87,19 +88,46 @@ class _DriverHomeState extends State<DriverHome> {
         _db.from('go_driver_payout_requests').select('id,amount,currency_code,bank_code,status,requested_at').eq('driver_user_id', widget.user.id).order('requested_at', ascending: false).limit(10),
       ]);
       final offers = _asMaps(r[2]);
+      final rides = _asMaps(r[3]);
       final offerRideIds = offers.map((row) => row['ride_id']).whereType<String>().toList();
       final offerRides = offerRideIds.isEmpty
           ? <Map<String, dynamic>>[]
           : _asMaps(await _db.from('go_rides')
               .select('id,pickup_address,dropoff_address,fare_amount,currency_code,category_code,payment_method')
               .inFilter('id', offerRideIds));
+
+      var activeRouteLines = <List<LatLng>>[];
+      final activeRide = rides.where((ride) => _activeStatuses.contains(ride['status'])).firstOrNull;
+      final quoteId = activeRide?['quote_id']?.toString();
+      if (quoteId != null && quoteId.isNotEmpty) {
+        try {
+          final routeLegs = _asMaps(await _db.from('ride_route_legs')
+              .select('route_geometry,sequence_number')
+              .eq('quote_id', quoteId)
+              .order('sequence_number'));
+          activeRouteLines = routeLegs.map((leg) {
+            final geometry = leg['route_geometry'];
+            if (geometry is! Map) return <LatLng>[];
+            final data = Map<String, dynamic>.from(geometry);
+            final coordinates = data['coordinates'];
+            if (coordinates is! List) return <LatLng>[];
+            return coordinates.whereType<List>().where((pair) => pair.length >= 2).map((pair) {
+              return LatLng((pair[1] as num).toDouble(), (pair[0] as num).toDouble());
+            }).toList();
+          }).where((line) => line.length >= 2).toList();
+        } catch (_) {
+          // Route geometry is optional for the live map; navigation can still use route points.
+        }
+      }
+
       if (!mounted) return;
       setState(() {
         _driver = r[0] as Map<String, dynamic>?;
         _vehicles = _asMaps(r[1]);
         _offers = offers;
         _offerRides = offerRides;
-        _rides = _asMaps(r[3]);
+        _rides = rides;
+        _activeRouteLines = activeRouteLines;
         _presence = r[4] as Map<String, dynamic>?;
         _documents = _asMaps(r[5]);
         _cities = _asMaps(r[6]);
@@ -506,6 +534,7 @@ class _DriverHomeState extends State<DriverHome> {
         center: current ?? pickup,
         pickup: pickup,
         destination: destination,
+        routeLines: _activeRouteLines,
         emptyMessage: 'მძღოლის რუკის საჩვენებლად ჩართე GPS და მიეცი მდებარეობის ნებართვა.',
       ),
     );
