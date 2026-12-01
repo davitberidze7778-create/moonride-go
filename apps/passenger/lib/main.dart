@@ -5,7 +5,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:moonride_core/moonride_core.dart';
 import 'package:moonride_core/moonride_support_sos.dart';
-import 'package:moonride_core/moonride_yandex_map.dart';
+import 'package:moonride_maps/moonride_yandex_map.dart';
 import 'package:yandex_maps_mapkit/init.dart' as yandex_init;
 import 'package:latlong2/latlong.dart';
 import 'package:geolocator/geolocator.dart';
