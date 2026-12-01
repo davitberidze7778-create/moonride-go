@@ -1,5 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.57.0";
+import { yandexGeocode, yandexRoute } from "../_shared/yandex_maps.ts";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -24,65 +25,6 @@ function validatePoints(input: unknown): Point[] {
   });
 }
 
-async function tomtomLeg(a: Point, b: Point, key: string) {
-  const url = new URL("https://api.tomtom.com/maps/orbis/routing/routes/calculate");
-  url.searchParams.set("apiVersion", "3");
-  const response = await fetch(url, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "TomTom-Api-Version": "3",
-      "TomTom-Api-Key": key,
-      "Attributes": "routes",
-    },
-    body: JSON.stringify({
-      routePlanningLocations: {
-        origin: {
-          type: "Point",
-          coordinates: [a.longitude, a.latitude],
-        },
-        destination: {
-          type: "Point",
-          coordinates: [b.longitude, b.latitude],
-        },
-      },
-      routeType: "fast",
-      traffic: "live",
-    }),
-    signal: AbortSignal.timeout(20000),
-  });
-  if (!response.ok) {
-    const detail = await response.text();
-    throw new Error(`TomTom Orbis Routing v3 error ${response.status}: ${detail.slice(0, 240)}`);
-  }
-  const json = await response.json();
-  const route = json?.routes?.[0];
-  const summary = route?.summary;
-  const legs = Array.isArray(route?.legs) ? route.legs : [];
-  const legCoordinates = legs.flatMap((item: any) =>
-    Array.isArray(item?.path?.coordinates) ? item.path.coordinates : []
-  );
-  const coordinates = legCoordinates.length >= 2
-    ? legCoordinates
-    : (Array.isArray(route?.path?.coordinates) ? route.path.coordinates : []);
-  if (!summary ||
-      !Number.isFinite(summary.lengthInMeters) ||
-      !Number.isFinite(summary.travelDurationInSeconds) ||
-      coordinates.length < 2) {
-    throw new Error("TomTom Orbis returned an incomplete route.");
-  }
-  return {
-    distance_km: Number((summary.lengthInMeters / 1000).toFixed(3)),
-    duration_minutes: Number((summary.travelDurationInSeconds / 60).toFixed(2)),
-    route_geometry: {
-      type: "LineString",
-      coordinates: coordinates.map((pair: number[]) => [
-        Number(pair[0]),
-        Number(pair[1]),
-      ]),
-    },
-  };
-}
 
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
@@ -113,6 +55,34 @@ Deno.serve(async (req: Request) => {
 
     const body = await req.json();
 
+    if (body?.action === "geocode" || body?.action === "reverse_geocode") {
+      const geocoderKey = Deno.env.get("YANDEX_GEOCODER_API_KEY");
+      if (!geocoderKey) {
+        return respond(503, { error: "Yandex Geocoder key missing. Add YANDEX_GEOCODER_API_KEY to Supabase Edge Function secrets." });
+      }
+
+      if (body.action === "geocode") {
+        const query = typeof body.query === "string" ? body.query.trim().slice(0, 200) : "";
+        if (query.length < 3) return respond(400, { error: "Enter at least 3 characters to search an address." });
+        const latitude = body.latitude;
+        const longitude = body.longitude;
+        const near = Number.isFinite(latitude) && Number.isFinite(longitude)
+          ? { latitude: Number(latitude), longitude: Number(longitude) }
+          : undefined;
+        const places = await yandexGeocode(query, geocoderKey, near, 6);
+        return respond(200, { places });
+      }
+
+      const latitude = body.latitude;
+      const longitude = body.longitude;
+      if (!Number.isFinite(latitude) || !Number.isFinite(longitude) ||
+          latitude < -90 || latitude > 90 || longitude < -180 || longitude > 180) {
+        return respond(400, { error: "Valid map coordinates are required for reverse geocoding." });
+      }
+      const places = await yandexGeocode(`${Number(longitude)},${Number(latitude)}`, geocoderKey, undefined, 1);
+      return respond(200, { places });
+    }
+
     if (body?.action === "select_category") {
       const quoteId = typeof body.quoteId === "string" ? body.quoteId : "";
       const code = typeof body.categoryCode === "string" ? body.categoryCode : "";
@@ -134,8 +104,8 @@ Deno.serve(async (req: Request) => {
       return respond(200, { quoteId, categoryCode: item.category_code, selectedFare: Number(item.total_fare), currencyCode: item.currency_code, expiresAt: quote.expires_at });
     }
 
-    const tomtomKey = Deno.env.get("TOMTOM_API_KEY") ?? Deno.env.get("VUE_APP_TOMTOM_API_KEY");
-    if (!tomtomKey) return respond(503, { error: "TomTom server key missing. Add TOMTOM_API_KEY to Supabase Edge Function secrets." });
+    const yandexRouterKey = Deno.env.get("YANDEX_ROUTER_API_KEY");
+    if (!yandexRouterKey) return respond(503, { error: "Yandex Router key missing. Add YANDEX_ROUTER_API_KEY to Supabase Edge Function secrets." });
     const cityId = typeof body?.cityId === "string" ? body.cityId : "";
     if (!cityId) return respond(400, { error: "City ID is required." });
     const points = validatePoints(body.points);
@@ -143,8 +113,7 @@ Deno.serve(async (req: Request) => {
       .select("id,is_active,service_enabled").eq("id", cityId).maybeSingle();
     if (cityError || !city || !city.is_active || !city.service_enabled) return respond(409, { error: "GO service is not active in this city." });
 
-    const segments = [];
-    for (let i = 0; i < points.length - 1; i++) segments.push(await tomtomLeg(points[i], points[i + 1], tomtomKey));
+    const segments = await yandexRoute(points, yandexRouterKey);
 
     const { data: quoteId, error: createErr } = await userClient.rpc("go_create_ride_quote", { p_city_id: cityId, p_points: points });
     if (createErr || !quoteId) return respond(409, { error: createErr?.message || "Could not create GO quote." });
@@ -163,7 +132,7 @@ Deno.serve(async (req: Request) => {
     const { error: legErr } = await adminClient.from("ride_route_legs").insert(rows);
     if (legErr) {
       await adminClient.from("ride_quotes").update({ status: "cancelled" }).eq("id", quoteId);
-      return respond(500, { error: "Could not save verified TomTom route." });
+      return respond(500, { error: "Could not save verified Yandex route." });
     }
 
     const { data: options, error: priceErr } = await userClient.rpc("go_calculate_ride_quote", { p_quote_id: quoteId, p_wait_minutes: 0 });
