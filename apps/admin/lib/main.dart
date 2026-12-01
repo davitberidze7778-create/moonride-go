@@ -54,6 +54,10 @@ class _AdminHomeState extends State<AdminHome> {
   List<Map<String, dynamic>> _waitingRules = [];
   List<Map<String, dynamic>> _vouchers = [];
   List<Map<String, dynamic>> _payouts = [];
+  List<Map<String, dynamic>> _paymentIntents = [];
+  List<Map<String, dynamic>> _providerTransactions = [];
+  List<Map<String, dynamic>> _financialJournals = [];
+  List<Map<String, dynamic>> _bankTransfers = [];
   Timer? _onlineRefreshTimer;
   final _passengerSearch = TextEditingController();
   final _driverSearch = TextEditingController();
@@ -119,6 +123,32 @@ class _AdminHomeState extends State<AdminHome> {
       final documents = await _db.from('driver_documents').select('*').eq('is_current', true).order('submitted_at', ascending: false).limit(200);
       final vouchers = await _db.from('go_vouchers').select('*').order('created_at', ascending: false).limit(100);
       final payouts = await _db.rpc('go_admin_get_driver_payout_queue');
+      var paymentIntents = <Map<String, dynamic>>[];
+      var providerTransactions = <Map<String, dynamic>>[];
+      var financialJournals = <Map<String, dynamic>>[];
+      var bankTransfers = <Map<String, dynamic>>[];
+      // These tables arrive through the staged additive finance migration.
+      // Keep the rest of the Admin console usable until that migration is applied.
+      try {
+        paymentIntents = _asMaps(await _db.from('go_payment_intents')
+            .select('id,ride_id,passenger_id,provider,amount_minor,currency_code,status,created_at,verified_at')
+            .order('created_at', ascending: false).limit(100));
+      } catch (_) {}
+      try {
+        providerTransactions = _asMaps(await _db.from('go_payment_provider_transactions')
+            .select('id,payment_intent_id,provider,provider_payment_id,amount_minor,currency_code,status,verified_at,created_at')
+            .order('created_at', ascending: false).limit(100));
+      } catch (_) {}
+      try {
+        financialJournals = _asMaps(await _db.from('go_financial_journals')
+            .select('id,source_type,source_id,currency_code,status,description,created_at,posted_at')
+            .order('created_at', ascending: false).limit(100));
+      } catch (_) {}
+      try {
+        bankTransfers = _asMaps(await _db.from('go_bank_transfer_reconciliations')
+            .select('id,bank_code,account_alias,statement_transaction_id,payment_reference,amount_minor,currency_code,status,imported_at')
+            .order('imported_at', ascending: false).limit(100));
+      } catch (_) {}
       final cutoff = DateTime.now().toUtc().subtract(const Duration(days: 30)).toIso8601String();
       final totalPassengerCount = await _db.from('profiles').select('id')
           .eq('role', 'passenger').count(CountOption.exact);
@@ -153,6 +183,10 @@ class _AdminHomeState extends State<AdminHome> {
         _documents = _asMaps(documents);
         _vouchers = _asMaps(vouchers);
         _payouts = _asMaps(payouts);
+        _paymentIntents = paymentIntents;
+        _providerTransactions = providerTransactions;
+        _financialJournals = financialJournals;
+        _bankTransfers = bankTransfers;
         _totalPassengers = totalPassengerCount.count ?? 0;
         _activePassengers = activePassengerCount.count ?? 0;
         _newPassengers = newPassengerCount.count ?? 0;
@@ -658,7 +692,7 @@ class _AdminHomeState extends State<AdminHome> {
 
   @override
   Widget build(BuildContext context) {
-    final pages = [_dashboardPage(), _passengersPage(), _driversPage(), _ridesPage(), StaffGoAdminPage(userId: widget.user.id), _settingsPage()];
+    final pages = [_dashboardPage(), _passengersPage(), _driversPage(), _ridesPage(), _paymentsPage(), StaffGoAdminPage(userId: widget.user.id), _settingsPage()];
     return Scaffold(
       appBar: AppBar(
         title: Row(children: [
@@ -696,6 +730,7 @@ class _AdminHomeState extends State<AdminHome> {
           NavigationDestination(icon: Icon(Icons.people_outline), selectedIcon: Icon(Icons.people), label: 'მგზავრები'),
           NavigationDestination(icon: Icon(Icons.directions_car_outlined), selectedIcon: Icon(Icons.directions_car), label: 'მძღოლები'),
           NavigationDestination(icon: Icon(Icons.route_outlined), selectedIcon: Icon(Icons.route), label: 'შეკვეთები'),
+          NavigationDestination(icon: Icon(Icons.account_balance_wallet_outlined), selectedIcon: Icon(Icons.account_balance_wallet), label: 'ფინანსები'),
           NavigationDestination(icon: Icon(Icons.groups_2_outlined), selectedIcon: Icon(Icons.groups_2), label: 'STAFF GO'),
           NavigationDestination(icon: Icon(Icons.tune_outlined), selectedIcon: Icon(Icons.tune), label: 'მართვა'),
         ],
@@ -950,6 +985,82 @@ class _AdminHomeState extends State<AdminHome> {
         subtitle: Text('კოორდინატები: ' + (d['latitude'] ?? '—').toString() + ', ' + (d['longitude'] ?? '—').toString()),
         trailing: Text((d['updated_at'] ?? '').toString().split('T').first, style: const TextStyle(fontSize: 10, color: MoonrideColors.muted)),
       ))),
+    ]),
+  );
+
+  Widget _paymentsPage() => RefreshIndicator(
+    onRefresh: _load,
+    child: ListView(padding: const EdgeInsets.all(16), children: [
+      _heading('ცენტრალიზებული გადახდები', subtitle: 'BOG და TBC გადახდები, საბანკო დადასტურება და ფინანსური ჟურნალი'),
+      Card(child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const Text('საბანკო პროვაიდერები', style: TextStyle(fontWeight: FontWeight.w800)),
+          const SizedBox(height: 8),
+          for (final item in [
+            ('payment.bog', 'Bank of Georgia'),
+            ('payment.tbc', 'TBC Bank'),
+          ])
+            Builder(builder: (context) {
+              final matching = _flags.where((f) => f['feature_key'] == item.$1).toList();
+              final flag = matching.isEmpty ? null : matching.first;
+              final available = flag?['is_available'] == true;
+              final enabled = flag?['is_enabled'] == true;
+              return ListTile(
+                dense: true,
+                contentPadding: EdgeInsets.zero,
+                leading: Icon(Icons.account_balance, color: enabled && available ? MoonrideColors.success : MoonrideColors.warning),
+                title: Text(item.$2),
+                subtitle: Text(!available ? 'Merchant/API კონფიგურაცია საჭიროებს დასრულებას' : enabled ? 'ჩართულია' : 'გამორთულია'),
+                trailing: Icon(enabled && available ? Icons.check_circle : Icons.lock_outline,
+                    color: enabled && available ? MoonrideColors.success : MoonrideColors.muted),
+              );
+            }),
+          const SizedBox(height: 4),
+          const Text('ბარათის მონაცემები აპლიკაციაში არ ინახება. გადახდა სრულდება ბანკის დაცულ გვერდზე; საბოლოო სტატუსი მოწმდება სერვერიდან.',
+            style: TextStyle(color: MoonrideColors.muted, fontSize: 11)),
+        ]),
+      )),
+      _heading('გადახდის მოთხოვნები (${_paymentIntents.length})'),
+      if (_paymentIntents.isEmpty) const _InfoCard(text: 'გადახდის მოთხოვნები ჯერ არ არის ან ფინანსური მიგრაცია ჯერ არ არის გამოყენებული.'),
+      ..._paymentIntents.map((p) => Card(child: ListTile(
+        leading: Icon(
+          p['status'] == 'succeeded' ? Icons.check_circle : p['status'] == 'failed' ? Icons.error_outline : Icons.pending_outlined,
+          color: p['status'] == 'succeeded' ? MoonrideColors.success : MoonrideColors.warning,
+        ),
+        title: Text((p['provider'] ?? '').toString().toUpperCase() + ' • ' +
+          ((((p['amount_minor'] as num?)?.toDouble() ?? 0) / 100).toStringAsFixed(2)) + ' ' + (p['currency_code'] ?? '').toString()),
+        subtitle: Text('Ride: ' + (p['ride_id'] ?? '').toString().substring(0, 8) +
+          ' • ' + (p['status'] ?? '').toString() +
+          ' • ' + (p['created_at'] ?? '').toString().split('T').first),
+      ))),
+      _heading('საბანკო ტრანზაქციები (${_providerTransactions.length})'),
+      if (_providerTransactions.isEmpty) const _InfoCard(text: 'ბანკის ტრანზაქციები ჯერ არ ფიქსირდება.'),
+      ..._providerTransactions.map((t) => Card(child: ListTile(
+        leading: const Icon(Icons.receipt_long_outlined, color: MoonrideColors.blueBright),
+        title: Text((t['provider'] ?? '').toString().toUpperCase() + ' • ' + (t['status'] ?? '').toString()),
+        subtitle: Text('ბანკის ID: ' + (t['provider_payment_id'] ?? '—').toString() +
+          ' • ' + ((((t['amount_minor'] as num?)?.toDouble() ?? 0) / 100).toStringAsFixed(2)) + ' ' + (t['currency_code'] ?? '').toString()),
+      ))),
+      _heading('ანგარიშსწორების ჟურნალი (${_financialJournals.length})'),
+      if (_financialJournals.isEmpty) const _InfoCard(text: 'ფინანსური გატარებები ჯერ არ არის.'),
+      ..._financialJournals.map((j) => Card(child: ListTile(
+        leading: Icon(j['status'] == 'posted' ? Icons.verified_outlined : Icons.pending_actions,
+          color: j['status'] == 'posted' ? MoonrideColors.success : MoonrideColors.warning),
+        title: Text((j['description'] ?? j['source_type'] ?? 'ფინანსური გატარება').toString()),
+        subtitle: Text((j['status'] ?? '').toString() + ' • ' + (j['currency_code'] ?? '').toString() +
+          ' • ' + (j['created_at'] ?? '').toString().split('T').first),
+      ))),
+      _heading('საბანკო გადარიცხვების შეჯერება (${_bankTransfers.length})'),
+      if (_bankTransfers.isEmpty) const _InfoCard(text: 'გადარიცხვების ამონაწერი ჯერ არ შემოტანილა.'),
+      ..._bankTransfers.map((t) => Card(child: ListTile(
+        leading: const Icon(Icons.sync_alt, color: MoonrideColors.blueBright),
+        title: Text((t['bank_code'] ?? '').toString().toUpperCase() + ' • ' + (t['payment_reference'] ?? '').toString()),
+        subtitle: Text((((t['amount_minor'] as num?)?.toDouble() ?? 0) / 100).toStringAsFixed(2) + ' ' +
+          (t['currency_code'] ?? '').toString() + ' • ' + (t['status'] ?? '').toString()),
+      ))),
+      const SizedBox(height: 12),
+      const _InfoCard(text: 'ამ გვერდზე ფინანსური მონაცემები მხოლოდ Master Admin-ისთვის იკითხება. საბანკო გადარიცხვები და მძღოლის payout არ ინიშნება ავტომატურად, სანამ ბანკის ნებართვა და ანგარიშსწორების წესი არ დადასტურდება.'),
     ]),
   );
 
