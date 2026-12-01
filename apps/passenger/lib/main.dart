@@ -30,12 +30,27 @@ class AppConfig {
   static const tomtomApiKey = String.fromEnvironment('TOMTOM_API_KEY');
   static const googleServerClientId = String.fromEnvironment('GOOGLE_SERVER_CLIENT_ID');
   static bool get hasTomtomKey => tomtomApiKey.isNotEmpty;
-  static bool get supabaseConfigured =>
-      supabaseUrl.startsWith('https://') &&
-      isSupportedSupabaseApiKey(supabasePublishableKey);
+  static bool get supabaseConfigured {
+    final uri = Uri.tryParse(supabaseUrl);
+    final host = uri?.host ?? '';
+    const suffix = '.supabase.co';
+    final projectRef = host.endsWith(suffix)
+        ? host.substring(0, host.length - suffix.length)
+        : '';
+    return uri?.scheme == 'https' &&
+        projectRef.isNotEmpty &&
+        isSupportedSupabaseApiKey(
+          supabasePublishableKey,
+          expectedProjectRef: projectRef,
+        );
+  }
 }
 
-bool isSupportedSupabaseApiKey(String value) {
+bool isSupportedSupabaseApiKey(
+  String value, {
+  String? expectedProjectRef,
+  int? nowEpochSeconds,
+}) {
   final key = value.trim();
   const publishablePrefix = 'sb_publishable_';
   if (key.startsWith(publishablePrefix)) {
@@ -55,11 +70,19 @@ bool isSupportedSupabaseApiKey(String value) {
     final claims = jsonDecode(
       utf8.decode(base64Url.decode(base64Url.normalize(segments[1]))),
     );
+    final now = nowEpochSeconds ??
+        DateTime.now().millisecondsSinceEpoch ~/ 1000;
+    final expiresAt = claims is Map ? claims['exp'] : null;
     return header is Map &&
         header['alg'] == 'HS256' &&
         claims is Map &&
         claims['iss'] == 'supabase' &&
-        claims['role'] == 'anon';
+        claims['role'] == 'anon' &&
+        expectedProjectRef != null &&
+        expectedProjectRef.isNotEmpty &&
+        claims['ref'] == expectedProjectRef &&
+        expiresAt is num &&
+        expiresAt > now;
   } catch (_) {
     return false;
   }
