@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:convert';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -3091,37 +3090,6 @@ class _Tariff {
   final int seats;
   final double rate;
   final int order;
-}
-
-class _MapSetupCard extends StatelessWidget {
-  const _MapSetupCard({this.message});
-
-  final String? message;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      color: _panel,
-      padding: const EdgeInsets.all(22),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          const Icon(Icons.map_outlined, color: _yellow, size: 45),
-          const SizedBox(height: 12),
-          const Text(
-            'MOONRIDE რუკა',
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            message ?? 'რუკის მონაცემები ამჟამად მიუწვდომელია.',
-            textAlign: TextAlign.center,
-            style: const TextStyle(color: MoonrideColors.ice, fontSize: 12),
-          ),
-        ],
-      ),
-    );
-  }
 }
 
 class _InfoCard extends StatelessWidget {
