@@ -1663,9 +1663,9 @@ class _PassengerHomeState extends State<PassengerHome> {
               ListTile(
                 enabled: canDispatch && _tbcPaymentEnabled,
                 leading: const Icon(Icons.credit_card, color: _yellow),
-                title: const Text('TBC • Visa / Mastercard'),
+                title: const Text('TBC • ბარათი / ინტერნეტბანკი'),
                 subtitle: Text(_tbcPaymentEnabled
-                    ? 'უსაფრთხო ონლაინ საბარათე გადახდა'
+                    ? 'უსაფრთხო ონლაინ გადახდა'
                     : 'TBC ონლაინ გადახდა ჯერ არ არის გააქტიურებული'),
                 onTap: canDispatch && _tbcPaymentEnabled ? () {
                   Navigator.of(sheetContext).pop();
@@ -1675,7 +1675,7 @@ class _PassengerHomeState extends State<PassengerHome> {
               ListTile(
                 enabled: canDispatch && _bogPaymentEnabled,
                 leading: const Icon(Icons.account_balance, color: _yellow),
-                title: const Text('Bank of Georgia • Visa / Mastercard'),
+                title: const Text('BOG • ბარათი / BOG App'),
                 subtitle: Text(_bogPaymentEnabled
                     ? 'უსაფრთხო ონლაინ საბარათე გადახდა'
                     : 'BOG ონლაინ გადახდა ჯერ არ არის გააქტიურებული'),
