@@ -230,7 +230,8 @@ async function applyVerifiedStatus(
   }
   const now = new Date().toISOString();
   const txStatus = status === "partially_refunded" ? "succeeded" :
-    status === "refunded" ? "reversed" : status;
+    status === "refunded" ? "reversed" :
+    status === "expired" ? "failed" : status;
   await admin.from("go_payment_provider_transactions")
     .update({ status: txStatus, verified_at: now, sanitized_metadata: {
       providerStatus: provider === "bog" ? details.order_status?.key : details.status,
@@ -269,7 +270,7 @@ async function applyVerifiedStatus(
           currency_code: intent.currency_code,
           description: `Verified ${provider.toUpperCase()} collection for ride ${intent.ride_id}`,
           status: "draft",
-        }).select("id").single();
+        }).select("id,status").single();
       if (journalError || !journal) throw new Error("FINANCIAL_JOURNAL_CREATE_FAILED");
       const { error: linesError } = await admin.from("go_financial_journal_lines").insert([
         { journal_id: journal.id, account_code: `bank_clearing.${provider}`, direction: "debit", amount_minor: intent.amount_minor, currency_code: intent.currency_code },
@@ -278,6 +279,15 @@ async function applyVerifiedStatus(
       if (linesError) throw new Error("FINANCIAL_JOURNAL_LINES_FAILED");
       const { error: postError } = await admin.from("go_financial_journals")
         .update({ status: "posted" }).eq("id", journal.id);
+      if (postError) throw new Error("FINANCIAL_JOURNAL_POST_FAILED");
+    } else if (existing.status === "draft") {
+      const { error: linesError } = await admin.from("go_financial_journal_lines").insert([
+        { journal_id: existing.id, account_code: `bank_clearing.${provider}`, direction: "debit", amount_minor: intent.amount_minor, currency_code: intent.currency_code },
+        { journal_id: existing.id, account_code: "ride_collections.unallocated", direction: "credit", amount_minor: intent.amount_minor, currency_code: intent.currency_code },
+      ]);
+      if (linesError) throw new Error("FINANCIAL_JOURNAL_LINES_FAILED");
+      const { error: postError } = await admin.from("go_financial_journals")
+        .update({ status: "posted" }).eq("id", existing.id);
       if (postError) throw new Error("FINANCIAL_JOURNAL_POST_FAILED");
     }
   }
