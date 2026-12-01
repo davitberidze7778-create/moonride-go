@@ -31,8 +31,9 @@ Set these in Supabase Dashboard → Edge Functions → Secrets. Do not place the
 The Edge Function also uses the standard Supabase environment values `SUPABASE_URL`, `SUPABASE_ANON_KEY`, and `SUPABASE_SERVICE_ROLE_KEY`, supplied by Supabase.
 
 Optional provider method configuration:
-- `BOG_PAYMENT_METHODS=card` by default. Add `bog_p2p` only if BOG activates that method for the Merchant.
-- `TBC_PAYMENT_METHODS=5` by default (card). Add method `7` only if TBC activates Internet Bank for the Merchant.
+- `BOG_PAYMENT_METHODS=card` by default. Add `bog_p2p` only if BOG activates that method for the Merchant; this is a BOG Internet/Mobile Bank checkout method.
+- `TBC_PAYMENT_METHODS=5` by default (card). Add method `7` only if TBC activates Internet Bank for the Merchant; this is a bank-login checkout method, not an arbitrary account-to-account transfer.
+- These hosted bank methods let a passenger authorize payment from their own bank account. They are distinct from manually transferring money to a personal IBAN, which requires separate bank approval and statement reconciliation.
 
 ## Callback URLs to register with the banks
 
