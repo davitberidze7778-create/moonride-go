@@ -1190,6 +1190,7 @@ class _PassengerHomeState extends State<PassengerHome> {
     }
   }
 
+  // Place lookup is provider-neutral at the app boundary; the server owns provider selection.
   Future<List<_PlaceResult>> _searchPlaces(String query) async {
     final response = await Supabase.instance.client.functions.invoke(
       'quote-route',
