@@ -79,6 +79,7 @@ async function createBogOrder(intent: Record<string, any>, ride: Record<string, 
     callback_url: callbackUrl("bog"),
     external_order_id: intent.merchant_order_reference,
     capture: "automatic",
+    ttl: 12,
     purchase_units: {
       currency: intent.currency_code,
       total_amount: amount,
