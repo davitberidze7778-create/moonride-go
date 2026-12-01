@@ -15,6 +15,7 @@ on:
     paths:
       - "apps/passenger/**"
       - "packages/moonride_core/**"
+      - "packages/moonride_maps/**"
       - "supabase/functions/**"
       - ".github/workflows/passenger-android-apk.yml"
   pull_request:
