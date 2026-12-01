@@ -1,5 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.57.0";
+import { yandexRoute } from "../_shared/yandex_maps.ts";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -12,54 +13,6 @@ const respond = (status: number, body: Record<string, unknown>) =>
 
 type Point = { latitude: number; longitude: number; address: string };
 
-async function tomtomLeg(a: Point, b: Point, key: string) {
-  const url = new URL("https://api.tomtom.com/maps/orbis/routing/routes/calculate");
-  url.searchParams.set("apiVersion", "3");
-  const response = await fetch(url, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "TomTom-Api-Version": "3",
-      "TomTom-Api-Key": key,
-      "Attributes": "routes",
-    },
-    body: JSON.stringify({
-      routePlanningLocations: {
-        origin: { type: "Point", coordinates: [a.longitude, a.latitude] },
-        destination: { type: "Point", coordinates: [b.longitude, b.latitude] },
-      },
-      routeType: "fast",
-      traffic: "live",
-    }),
-    signal: AbortSignal.timeout(20000),
-  });
-  if (!response.ok) {
-    const detail = await response.text();
-    throw new Error(`TomTom Orbis Routing v3 error ${response.status}: ${detail.slice(0, 220)}`);
-  }
-  const json = await response.json();
-  const route = json?.routes?.[0];
-  const summary = route?.summary;
-  const legs = Array.isArray(route?.legs) ? route.legs : [];
-  const legCoordinates = legs.flatMap((item: any) =>
-    Array.isArray(item?.path?.coordinates) ? item.path.coordinates : []
-  );
-  const coordinates = legCoordinates.length >= 2
-    ? legCoordinates
-    : (Array.isArray(route?.path?.coordinates) ? route.path.coordinates : []);
-  if (!summary || !Number.isFinite(summary.lengthInMeters) ||
-      !Number.isFinite(summary.travelDurationInSeconds) || coordinates.length < 2) {
-    throw new Error("TomTom returned an incomplete route.");
-  }
-  return {
-    distance_km: Number((summary.lengthInMeters / 1000).toFixed(3)),
-    duration_minutes: Number((summary.travelDurationInSeconds / 60).toFixed(2)),
-    route_geometry: {
-      type: "LineString",
-      coordinates: coordinates.map((pair: number[]) => [Number(pair[0]), Number(pair[1])]),
-    },
-  };
-}
 
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
@@ -70,9 +23,9 @@ Deno.serve(async (req: Request) => {
   const url = Deno.env.get("SUPABASE_URL");
   const anon = Deno.env.get("SUPABASE_ANON_KEY");
   const service = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-  const tomtomKey = Deno.env.get("TOMTOM_API_KEY") ?? Deno.env.get("VUE_APP_TOMTOM_API_KEY");
+  const yandexRouterKey = Deno.env.get("YANDEX_ROUTER_API_KEY");
   if (!url || !anon || !service) return respond(503, { error: "Supabase server environment is incomplete." });
-  if (!tomtomKey) return respond(503, { error: "TomTom server key missing. Add TOMTOM_API_KEY to Supabase Edge Function secrets." });
+  if (!yandexRouterKey) return respond(503, { error: "Yandex Router key missing. Add YANDEX_ROUTER_API_KEY to Supabase Edge Function secrets." });
 
   const userClient = createClient(url, anon, {
     auth: { persistSession: false, autoRefreshToken: false },
@@ -143,10 +96,7 @@ Deno.serve(async (req: Request) => {
 
     if (request.request_mode === "single_vehicle_route") {
       const routePoints = [pickup, ...destinations];
-      const legs = [];
-      for (let i = 0; i < routePoints.length - 1; i++) {
-        legs.push(await tomtomLeg(routePoints[i], routePoints[i + 1], tomtomKey));
-      }
+      const legs = await yandexRoute(routePoints, yandexRouterKey);
       const distance = Number(legs.reduce((sum, leg) => sum + leg.distance_km, 0).toFixed(3));
       const duration = Number(legs.reduce((sum, leg) => sum + leg.duration_minutes, 0).toFixed(2));
       totalDistance = distance;
@@ -159,7 +109,7 @@ Deno.serve(async (req: Request) => {
       });
     } else if (request.request_mode === "separate_vehicle_per_address") {
       for (let i = 0; i < addresses.length; i++) {
-        const leg = await tomtomLeg(pickup, destinations[i], tomtomKey);
+        const [leg] = await yandexRoute([pickup, destinations[i]], yandexRouterKey);
         totalDistance += leg.distance_km;
         totalDuration += leg.duration_minutes;
         items.push({
@@ -184,8 +134,8 @@ Deno.serve(async (req: Request) => {
     const { data: quoteResult, error: quoteError } = await adminClient.rpc("go_staff_go_create_quote", {
       p_request_id: requestId,
       p_items: items,
-      p_route_snapshot: { provider: "tomtom_orbis_v3", mode: request.request_mode, routes: routeSnapshot },
-      p_route_provider: "tomtom",
+      p_route_snapshot: { provider: "yandex_router_v2", mode: request.request_mode, routes: routeSnapshot },
+      p_route_provider: "yandex",
     });
     if (quoteError || !quoteResult?.quote_id) {
       return respond(409, { error: quoteError?.message ?? "Could not create STAFF GO price quote." });
