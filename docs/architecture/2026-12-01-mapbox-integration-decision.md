@@ -54,6 +54,7 @@ Standard MAU/API usage estimates do not replace the CAL requirement. Treat this 
 
 ## Official references
 
+- Maps Flutter stable v2.31.3: https://pub.dev/packages/mapbox_maps_flutter/versions/2.31.3
 - Maps Flutter API: https://docs.mapbox.com/flutter/maps/api/latest/
 - Flutter Maps install: https://docs.mapbox.com/flutter/maps/guides/install/
 - Android Navigation SDK v3: https://docs.mapbox.com/android/navigation/guides/
