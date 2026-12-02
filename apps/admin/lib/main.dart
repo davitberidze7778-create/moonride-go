@@ -20,7 +20,7 @@ class MoonrideAdminApp extends StatelessWidget {
   const MoonrideAdminApp({super.key});
   @override
   Widget build(BuildContext context) => MoonrideApp(
-    appName: 'MOONRIDE MASTER',
+    appName: 'MOONRIDE',
     expectedRole: 'master_admin',
     homeBuilder: (context, user, profile) => AdminHome(user: user, profile: profile),
   );
