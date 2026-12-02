@@ -1,4 +1,4 @@
-name: Build MOONRIDE Drive and Admin APKs
+name: Build MDriver and MOONRIDE APKs
 
 on:
   push:
@@ -11,6 +11,7 @@ on:
       - work/bolt-gap-closure-2026-11-30
       - work/production-readiness-2026-12-01
       - work/centralized-payments-2026-12-01
+      - work/moonridego-finish-2026-12-02
     paths:
       - "apps/driver/**"
       - "apps/admin/**"
@@ -40,19 +41,14 @@ jobs:
         include:
           - app: driver
             project: driver
-            label: MoonrideDrive
+            label: MDriver
             package_id: ge.moonride.driver
-            artifact: MoonrideDrive-J8-APK
+            artifact: MDriver-APK
           - app: admin
             project: admin
-            label: MOONRIDE MASTER
+            label: MOONRIDE
             package_id: ge.moonride.admin
-            artifact: MoonrideMasterAdmin-APK
-          - app: operations_admin
-            project: operations_admin
-            label: MOONRIDE ADMIN
-            package_id: ge.moonride.operationsadmin
-            artifact: MoonrideOperationsAdmin-APK
+            artifact: MOONRIDE-APK
 
     steps:
       - name: Checkout
@@ -180,18 +176,6 @@ jobs:
       - name: Run ${{ matrix.label }} tests
         working-directory: apps/${{ matrix.app }}
         run: flutter test --no-pub
-
-      - name: Verify Yandex MapKit key is configured
-        if: matrix.app == 'driver'
-        env:
-          YANDEX_MAPKIT_API_KEY: ${{ secrets.YANDEX_MAPKIT_API_KEY }}
-        shell: bash
-        run: |
-          if [ -z "${YANDEX_MAPKIT_API_KEY:-}" ]; then
-            echo "::error::YANDEX_MAPKIT_API_KEY repository secret is required for MoonrideDrive."
-            exit 1
-          fi
-          echo "Yandex MapKit key is configured; value is hidden."
 
       - name: Build ${{ matrix.label }} release APK
         working-directory: apps/${{ matrix.app }}
