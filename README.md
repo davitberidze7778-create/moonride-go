@@ -7,16 +7,16 @@ MOONRIDE GO is a Flutter ride-platform project with passenger, driver and admini
 | App | Purpose | Android application ID | Build workflow |
 |---|---|---|---|
 | **MoonrideGo** | Passenger registration/login, TomTom ride planning, quotes, fare selection, booking, Wallet and ride history | `ge.moonride.passenger` | `.github/workflows/passenger-android-apk.yml` |
-| **MoonrideDrive** | Driver account gate, driver/vehicle application, documents, offers, ride lifecycle, GPS presence and payout requests | `ge.moonride.driver` | `.github/workflows/moonride-role-apps-apk.yml` |
-| **MOONRIDE MASTER** | Master-admin management of passengers, drivers, vehicles, rides, tariffs, feature flags, vouchers, Wallet credits and driver payouts | `ge.moonride.admin` | `.github/workflows/moonride-role-apps-apk.yml` |
-| **MOONRIDE Operations Admin** | Scoped city/region/country operations dashboard with read-only operational views | `ge.moonride.operationsadmin` | `.github/workflows/moonride-role-apps-apk.yml` |
+| **MDriver** | Driver account gate, driver/vehicle application, documents, offers, ride lifecycle, GPS presence and payout requests | `ge.moonride.driver` | `.github/workflows/moonride-role-apps-apk.yml` |
+| **MOONRIDE** | Master-admin management of passengers, drivers, vehicles, rides, tariffs, feature flags, vouchers, Wallet credits and driver payouts | `ge.moonride.admin` | `.github/workflows/moonride-role-apps-apk.yml` |
+| **Operations Admin (internal)** | Scoped city/region/country operations dashboard with read-only operational views | `ge.moonride.operationsadmin` | `.github/workflows/moonride-role-apps-apk.yml` |
 
-The four Android targets should not be confused with the three core product roles. Operations Admin is an additional, scoped staff client; it is not a replacement for MOONRIDE MASTER.
+The three customer-facing Android targets are MoonrideGo, MDriver and MOONRIDE. Operations Admin remains an internal scoped staff client and is not included in the three-app release APK set.
 
 ## Source layout
 
 - `apps/passenger` — MoonrideGo passenger application.
-- `apps/driver` — MoonrideDrive driver application.
+- `apps/driver` — MDriver driver application.
 - `apps/admin` — Master Admin application.
 - `apps/operations_admin` — scoped operations dashboard.
 - `packages/moonride_core` — shared Classic Blue theme, brand mark, Supabase initialization, account role gate and shared safety/support components.
