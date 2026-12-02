@@ -23,7 +23,7 @@ class MoonrideDriveApp extends StatelessWidget {
   const MoonrideDriveApp({super.key});
   @override
   Widget build(BuildContext context) => MoonrideApp(
-    appName: 'MoonrideDrive',
+    appName: 'MDriver',
     expectedRole: 'driver',
     allowGoogleAuth: true,
     homeBuilder: (context, user, profile) => DriverHome(user: user, profile: profile),
