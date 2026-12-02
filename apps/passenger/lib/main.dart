@@ -73,6 +73,7 @@ bool isSupportedSupabaseApiKey(
     final now = nowEpochSeconds ??
         DateTime.now().millisecondsSinceEpoch ~/ 1000;
     final expiresAt = claims is Map ? claims['exp'] : null;
+    final signature = base64Url.decode(base64Url.normalize(segments[2]));
     return header is Map &&
         header['alg'] == 'HS256' &&
         claims is Map &&
@@ -82,7 +83,8 @@ bool isSupportedSupabaseApiKey(
         expectedProjectRef.isNotEmpty &&
         claims['ref'] == expectedProjectRef &&
         expiresAt is num &&
-        expiresAt > now;
+        expiresAt > now &&
+        signature.length == 32;
   } catch (_) {
     return false;
   }
