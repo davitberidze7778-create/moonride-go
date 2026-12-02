@@ -22,7 +22,8 @@ void main() {
       'iat': now - 60,
       'exp': now + 3600,
     });
-    final validJwt = '$header.$validClaims.signature';
+    final signature = base64Url.encode(List<int>.filled(32, 7)).replaceAll('=', '');
+    final validJwt = '$header.$validClaims.$signature';
     expect(
       isSupportedSupabaseApiKey(
         validJwt,
@@ -72,7 +73,15 @@ void main() {
     );
     expect(isSupportedSupabaseApiKey('eyJ-not-a-valid-jwt'), isFalse);
     expect(
-      isSupportedSupabaseApiKey('$header..signature', expectedProjectRef: projectRef, nowEpochSeconds: now),
+      isSupportedSupabaseApiKey('$header.$validClaims.c2hvcnQ', expectedProjectRef: projectRef, nowEpochSeconds: now),
+      isFalse,
+    );
+    expect(
+      isSupportedSupabaseApiKey('$header.$validClaims.***', expectedProjectRef: projectRef, nowEpochSeconds: now),
+      isFalse,
+    );
+    expect(
+      isSupportedSupabaseApiKey('$header..$signature', expectedProjectRef: projectRef, nowEpochSeconds: now),
       isFalse,
     );
   });
