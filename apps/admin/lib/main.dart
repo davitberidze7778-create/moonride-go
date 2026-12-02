@@ -1,18 +1,18 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
-import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:moonride_core/moonride_core.dart';
 import 'package:moonride_core/moonride_support_sos.dart';
+import 'package:moonride_maps/moonride_mapbox_map.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'staff_go_admin_page.dart';
 import 'admin_scope_management_page.dart';
 
-const _adminTomTomApiKey = String.fromEnvironment('TOMTOM_API_KEY');
 
 Future<void> main() async {
   await initializeMoonride();
+  initializeMoonrideMapbox();
   runApp(const MoonrideAdminApp());
 }
 
@@ -37,7 +37,6 @@ class AdminHome extends StatefulWidget {
 class _AdminHomeState extends State<AdminHome> {
   final _db = Supabase.instance.client;
   int _tab = 0;
-  String _mapProvider = _adminTomTomApiKey.isNotEmpty ? 'tomtom' : 'osm';
   bool _loading = true;
   String? _error;
   List<Map<String, dynamic>> _passengers = [];
@@ -539,62 +538,24 @@ class _AdminHomeState extends State<AdminHome> {
   }
 
   Widget _liveDriverMap() {
-    final points = _online.where((d) => d['latitude'] is num && d['longitude'] is num).toList();
-    final center = points.isEmpty
-        ? const LatLng(41.6168, 41.6367)
-        : LatLng((points.first['latitude'] as num).toDouble(), (points.first['longitude'] as num).toDouble());
+    final points = _online
+        .where((d) => d['latitude'] is num && d['longitude'] is num)
+        .map((d) => LatLng(
+              (d['latitude'] as num).toDouble(),
+              (d['longitude'] as num).toDouble(),
+            ))
+        .toList(growable: false);
+    final center = points.isEmpty ? null : points.first;
     return SizedBox(
       height: 290,
       child: ClipRRect(
         borderRadius: BorderRadius.circular(14),
-        child: Stack(children: [
-          FlutterMap(
-            options: MapOptions(initialCenter: center, initialZoom: 12),
-            children: [
-              TileLayer(
-                urlTemplate: _mapProvider == 'tomtom'
-                    ? 'https://api.tomtom.com/map/1/tile/basic/main/{z}/{x}/{y}.png?key=$moonrideTomTomApiKey'
-                    : _mapProvider == 'mapbox'
-                        ? 'https://api.mapbox.com/styles/v1/mapbox/streets-v12/tiles/256/{z}/{x}/{y}?access_token=$moonrideMapboxAccessToken'
-                        : 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                maxNativeZoom: 19, userAgentPackageName: 'ge.moonride.admin'),
-              RichAttributionWidget(attributions: [TextSourceAttribution(
-                _mapProvider == 'tomtom'
-                    ? '© TomTom'
-                    : _mapProvider == 'mapbox'
-                        ? '© Mapbox © OpenStreetMap'
-                        : '© OpenStreetMap contributors',
-              )]),
-              MarkerLayer(markers: points.map((d) => Marker(
-                point: LatLng((d['latitude'] as num).toDouble(), (d['longitude'] as num).toDouble()),
-                width: 42,
-                height: 46,
-                child: const Icon(Icons.local_taxi, size: 35, color: MoonrideColors.blueBright),
-              )).toList()),
-            ],
-          ),
-          Positioned(
-            right: 6,
-            top: 6,
-            child: Material(
-              color: MoonrideColors.panel,
-              borderRadius: BorderRadius.circular(12),
-              child: PopupMenuButton<String>(
-                tooltip: 'რუკის პროვაიდერი',
-                initialValue: _mapProvider,
-                onSelected: (value) => setState(() => _mapProvider = value),
-                itemBuilder: (context) => [
-                  const PopupMenuItem(value: 'osm', child: Text('OpenStreetMap')),
-                  if (moonrideTomTomApiKey.isNotEmpty)
-                    const PopupMenuItem(value: 'tomtom', child: Text('TomTom')),
-                  if (moonrideMapboxAccessToken.isNotEmpty)
-                    const PopupMenuItem(value: 'mapbox', child: Text('Mapbox')),
-                ],
-                icon: const Icon(Icons.layers, color: Colors.white),
-              ),
-            ),
-          ),
-        ]),
+        child: MoonrideMapboxMap(
+          center: center,
+          markers: points,
+          zoom: 12,
+          emptyMessage: 'მძღოლების მდებარეობა გამოჩნდება GPS მონაცემების მიღების შემდეგ.',
+        ),
       ),
     );
   }
