@@ -375,10 +375,15 @@ class _DriverHomeState extends State<DriverHome> {
         query['lon_to'] = (pickup['longitude'] as num).toString();
       }
 
+      final destination = points.last;
+      final latitude = (destination['latitude'] as num).toString();
+      final longitude = (destination['longitude'] as num).toString();
+      // Keep navigation external as previously selected, but do not force
+      // Yandex. Android opens the user's chosen geo/map handler.
       final uri = Uri(
-        scheme: 'yandexnavi',
-        host: 'build_route_on_map',
-        queryParameters: query,
+        scheme: 'geo',
+        path: '$latitude,$longitude',
+        queryParameters: {'q': '$latitude,$longitude'},
       );
       if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
         throw Exception('ნავიგაციის გახსნა ვერ მოხერხდა.');
