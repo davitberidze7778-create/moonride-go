@@ -59,7 +59,7 @@ class MoonridePassengerApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'MOONRIDE GO',
+      title: 'MoonrideGo',
       debugShowCheckedModeBanner: false,
       theme: moonrideTheme,
       home: const LaunchGate(),
