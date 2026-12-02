@@ -1,5 +1,5 @@
 name: moonride_maps
-description: Shared Yandex MapKit widgets for MOONRIDE Passenger and Driver.
+description: Provider-neutral map contracts and adapters for MOONRIDE apps.
 publish_to: "none"
 version: 0.1.0
 
