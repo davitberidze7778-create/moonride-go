@@ -10,7 +10,8 @@ dependencies:
   moonride_core:
     path: ../../packages/moonride_core
   supabase_flutter: ^2.18.3
-  flutter_map: ^8.3.2
+  moonride_maps:
+    path: ../../packages/moonride_maps
   latlong2: ^0.10.1
   url_launcher: ^6.3.2
 dev_dependencies:
