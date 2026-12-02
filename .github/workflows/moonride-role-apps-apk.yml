@@ -150,12 +150,6 @@ jobs:
                           source += "\n\ndependencies {\n" + dependency + "\n}\n"
               gradle.write_text(source, encoding="utf-8")
 
-              queries = '''    <queries>
-                  <package android:name="ru.yandex.yandexnavi" />
-              </queries>
-              '''
-              if "ru.yandex.yandexnavi" not in text:
-                  text = text.replace("<application", queries + "\n    <application", 1)
           manifest.write_text(text, encoding="utf-8")
           PY
           python3 scripts/android/apply_moonride_branding.py \
