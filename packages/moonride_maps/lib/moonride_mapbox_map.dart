@@ -98,12 +98,12 @@ class _MoonrideMapboxMapState extends State<MoonrideMapboxMap> {
       ));
     }
 
-    addPoint(widget.center, const Color(0xFF4B9BFF).value, 7);
-    addPoint(widget.pickup, const Color(0xFF32C987).value, 9);
-    addPoint(widget.destination, const Color(0xFFFFC45C).value, 9);
-    addPoint(widget.driverPosition, const Color(0xFF1769D2).value, 9);
+    addPoint(widget.center, Color(0xFF4B9BFF).value, 7);
+    addPoint(widget.pickup, Color(0xFF32C987).value, 9);
+    addPoint(widget.destination, Color(0xFFFFC45C).value, 9);
+    addPoint(widget.driverPosition, Color(0xFF1769D2).value, 9);
     for (final point in widget.markers) {
-      addPoint(point, const Color(0xFF4B9BFF).value, 8);
+      addPoint(point, Color(0xFF4B9BFF).value, 8);
     }
     if (circleOptions.isNotEmpty) {
       await circles.createMulti(circleOptions);
@@ -116,7 +116,7 @@ class _MoonrideMapboxMapState extends State<MoonrideMapboxMap> {
         geometry: mb.LineString(coordinates: route
             .map((point) => mb.Position(point.longitude, point.latitude))
             .toList(growable: false)),
-        lineColor: const Color(0xFF168BFF).value,
+        lineColor: Color(0xFF168BFF).value,
         lineWidth: 5,
       ));
     }
