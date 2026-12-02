@@ -1,8 +1,7 @@
 /// Provider-independent map and location contracts for MOONRIDE GO.
 ///
-/// This file deliberately has no Mapbox, Yandex, TomTom, Google Maps, or
-/// Flutter map SDK dependency. Business features can use these value objects
-/// before a concrete map provider is selected and integrated.
+/// Provider-neutral business contracts. App and backend features depend on
+/// these value objects, while the shared map renderer uses the Mapbox SDK.
 library;
 
 enum MoonrideMapProvider {
