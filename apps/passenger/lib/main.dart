@@ -2849,7 +2849,7 @@ class _PassengerHomeState extends State<PassengerHome> {
                             height: 190,
                             child: ClipRRect(
                               borderRadius: BorderRadius.circular(12),
-                              child: MoonrideYandexMap(
+                              child: MoonrideMapboxMap(
                                   center: _position == null ? null : LatLng(_position!.latitude, _position!.longitude),
                                   driverPosition: _driverPosition,
                                   emptyMessage: 'მძღოლის მდებარეობა დროებით მიუწვდომელია.',
