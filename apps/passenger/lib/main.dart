@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:http/http.dart' as http;
+import 'mapbox_service.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:google_sign_in/google_sign_in.dart';
@@ -27,9 +28,11 @@ class AppConfig {
     'SUPABASE_PUBLISHABLE_KEY',
     defaultValue: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV3ZGtoZWt6dGt6dWdybXNrbmF5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM2ODAxMjAsImV4cCI6MjEwOTI1NjEyMH0.prRX3qxBbXlnamKOCCdqA8tBPoKcMKfz6AaU0Cbr0Lg',
   );
-  static const tomtomApiKey = String.fromEnvironment('TOMTOM_API_KEY');
+  static const mapboxPublicToken = String.fromEnvironment('MAPBOX_PUBLIC_TOKEN');
   static const googleServerClientId = String.fromEnvironment('GOOGLE_SERVER_CLIENT_ID');
-  static bool get hasTomtomKey => tomtomApiKey.isNotEmpty;
+  static bool get hasMapboxToken => mapboxPublicToken.trim().isNotEmpty;
+  static MapboxGeocodingService get mapboxGeocoding =>
+      MapboxGeocodingService(accessToken: mapboxPublicToken);
   static bool get supabaseConfigured {
     final uri = Uri.tryParse(supabaseUrl);
     final host = uri?.host ?? '';
@@ -1131,8 +1134,8 @@ class _PassengerHomeState extends State<PassengerHome> {
       setState(() => _pickupError = 'შეიყვანე მინიმუმ 3 სიმბოლო.');
       return;
     }
-    if (!AppConfig.hasTomtomKey) {
-      setState(() => _pickupError = 'TomTom-ის გასაღები არ არის დაყენებული.');
+    if (!AppConfig.hasMapboxToken) {
+      setState(() => _pickupError = 'Mapbox Public Token ჯერ არ არის დაყენებული.');
       return;
     }
     setState(() {
@@ -1142,48 +1145,17 @@ class _PassengerHomeState extends State<PassengerHome> {
       _mapSelectionMode = 'pickup';
     });
     try {
-      final params = <String, String>{
-        'key': AppConfig.tomtomApiKey,
-        'limit': '6',
-        'language': 'ka',
-      };
-      if (_position != null) {
-        params['lat'] = _position!.latitude.toString();
-        params['lon'] = _position!.longitude.toString();
-        params['radius'] = '50000';
-      }
-      final uri = Uri.https('api.tomtom.com', '/search/2/search/$query.json', params);
-      final response = await http.get(uri).timeout(const Duration(seconds: 15));
-      if (response.statusCode != 200) {
-        throw Exception('აყვანის მისამართის ძებნა ვერ შესრულდა (${response.statusCode}).');
-      }
-      final decoded = jsonDecode(response.body) as Map<String, dynamic>;
-      final rawResults = decoded['results'] as List<dynamic>? ?? [];
-      final places = <_PlaceResult>[];
-      for (final raw in rawResults.take(6)) {
-        if (raw is! Map) continue;
-        final item = Map<String, dynamic>.from(raw);
-        final position = item['position'];
-        if (position is! Map) continue;
-        final coordinates = Map<String, dynamic>.from(position);
-        final addressValue = item['address'];
-        final address = addressValue is Map
-            ? Map<String, dynamic>.from(addressValue)
-            : <String, dynamic>{};
-        final poiValue = item['poi'];
-        final poi = poiValue is Map ? Map<String, dynamic>.from(poiValue) : <String, dynamic>{};
-        final title = (poi['name'] ?? address['freeformAddress'] ?? query).toString();
-        final subtitle = (address['freeformAddress'] ?? '').toString();
-        final lat = coordinates['lat'];
-        final lon = coordinates['lon'];
-        if (lat is! num || lon is! num) continue;
-        places.add(_PlaceResult(
-          title: title,
-          address: subtitle.isEmpty ? title : subtitle,
-          latitude: lat.toDouble(),
-          longitude: lon.toDouble(),
-        ));
-      }
+      final results = await AppConfig.mapboxGeocoding.search(
+        query,
+        proximityLatitude: _position?.latitude,
+        proximityLongitude: _position?.longitude,
+      );
+      final places = results.map((place) => _PlaceResult(
+        title: place.title,
+        address: place.address,
+        latitude: place.latitude,
+        longitude: place.longitude,
+      )).toList(growable: false);
       if (!mounted) return;
       setState(() {
         _pickupResults = places;
@@ -1220,9 +1192,8 @@ class _PassengerHomeState extends State<PassengerHome> {
       setState(() => _destinationError = 'შეიყვანე მინიმუმ 3 სიმბოლო.');
       return;
     }
-    if (!AppConfig.hasTomtomKey) {
-      setState(() => _destinationError =
-          'TomTom API key ჯერ არ არის დამატებული. რუკისა და მისამართების ძებნის გასააქტიურებლად საჭიროა TOMTOM_API_KEY.');
+    if (!AppConfig.hasMapboxToken) {
+      setState(() => _destinationError = 'Mapbox Public Token ჯერ არ არის დაყენებული.');
       return;
     }
 
@@ -1233,57 +1204,17 @@ class _PassengerHomeState extends State<PassengerHome> {
     });
 
     try {
-      final params = <String, String>{
-        'key': AppConfig.tomtomApiKey,
-        'limit': '6',
-        'language': 'ka',
-      };
-      if (_position != null) {
-        params['lat'] = _position!.latitude.toString();
-        params['lon'] = _position!.longitude.toString();
-        params['radius'] = '50000';
-      }
-      final uri = Uri.https(
-        'api.tomtom.com',
-        '/search/2/search/$query.json',
-        params,
+      final results = await AppConfig.mapboxGeocoding.search(
+        query,
+        proximityLatitude: _position?.latitude,
+        proximityLongitude: _position?.longitude,
       );
-      final response = await http.get(uri).timeout(const Duration(seconds: 15));
-      if (response.statusCode != 200) {
-        throw Exception('მისამართის ძებნის სერვისი მიუწვდომელია (${response.statusCode}).');
-      }
-
-      final decoded = jsonDecode(response.body) as Map<String, dynamic>;
-      final rawResults = decoded['results'] as List<dynamic>? ?? [];
-      final places = <_PlaceResult>[];
-      for (final raw in rawResults.take(6)) {
-        if (raw is! Map) continue;
-        final item = Map<String, dynamic>.from(raw);
-        final position = item['position'];
-        if (position is! Map) continue;
-        final coordinates = Map<String, dynamic>.from(position);
-        final addressValue = item['address'];
-        final address = addressValue is Map
-            ? Map<String, dynamic>.from(addressValue)
-            : <String, dynamic>{};
-        final poiValue = item['poi'];
-        final poi = poiValue is Map
-            ? Map<String, dynamic>.from(poiValue)
-            : <String, dynamic>{};
-        final title = (poi['name'] ?? address['freeformAddress'] ?? query)
-            .toString();
-        final subtitle = (address['freeformAddress'] ?? '').toString();
-        final lat = coordinates['lat'];
-        final lon = coordinates['lon'];
-        if (lat is! num || lon is! num) continue;
-        places.add(_PlaceResult(
-          title: title,
-          address: subtitle.isEmpty ? title : subtitle,
-          latitude: lat.toDouble(),
-          longitude: lon.toDouble(),
-        ));
-      }
-
+      final places = results.map((place) => _PlaceResult(
+        title: place.title,
+        address: place.address,
+        latitude: place.latitude,
+        longitude: place.longitude,
+      )).toList(growable: false);
       if (!mounted) return;
       setState(() {
         _destinationResults = places;
@@ -1307,8 +1238,8 @@ class _PassengerHomeState extends State<PassengerHome> {
       setState(() => _stopError = 'შეიყვანე მინიმუმ 3 სიმბოლო.');
       return;
     }
-    if (!AppConfig.hasTomtomKey) {
-      setState(() => _stopError = 'TomTom API key ჯერ არ არის დამატებული.');
+    if (!AppConfig.hasMapboxToken) {
+      setState(() => _stopError = 'Mapbox Public Token ჯერ არ არის დაყენებული.');
       return;
     }
     setState(() {
@@ -1317,54 +1248,17 @@ class _PassengerHomeState extends State<PassengerHome> {
       _stopResults = [];
     });
     try {
-      final params = <String, String>{
-        'key': AppConfig.tomtomApiKey,
-        'limit': '6',
-        'language': 'ka',
-      };
-      if (_position != null) {
-        params['lat'] = _position!.latitude.toString();
-        params['lon'] = _position!.longitude.toString();
-        params['radius'] = '50000';
-      }
-      final uri = Uri.https(
-        'api.tomtom.com',
-        '/search/2/search/$query.json',
-        params,
+      final results = await AppConfig.mapboxGeocoding.search(
+        query,
+        proximityLatitude: _position?.latitude,
+        proximityLongitude: _position?.longitude,
       );
-      final response = await http.get(uri).timeout(const Duration(seconds: 15));
-      if (response.statusCode != 200) {
-        throw Exception('გაჩერების ძებნის სერვისი მიუწვდომელია (${response.statusCode}).');
-      }
-      final decoded = jsonDecode(response.body) as Map<String, dynamic>;
-      final rawResults = decoded['results'] as List<dynamic>? ?? [];
-      final places = <_PlaceResult>[];
-      for (final raw in rawResults.take(6)) {
-        if (raw is! Map) continue;
-        final item = Map<String, dynamic>.from(raw);
-        final position = item['position'];
-        if (position is! Map) continue;
-        final coordinates = Map<String, dynamic>.from(position);
-        final addressValue = item['address'];
-        final address = addressValue is Map
-            ? Map<String, dynamic>.from(addressValue)
-            : <String, dynamic>{};
-        final poiValue = item['poi'];
-        final poi = poiValue is Map
-            ? Map<String, dynamic>.from(poiValue)
-            : <String, dynamic>{};
-        final title = (poi['name'] ?? address['freeformAddress'] ?? query).toString();
-        final subtitle = (address['freeformAddress'] ?? '').toString();
-        final lat = coordinates['lat'];
-        final lon = coordinates['lon'];
-        if (lat is! num || lon is! num) continue;
-        places.add(_PlaceResult(
-          title: title,
-          address: subtitle.isEmpty ? title : subtitle,
-          latitude: lat.toDouble(),
-          longitude: lon.toDouble(),
-        ));
-      }
+      final places = results.map((place) => _PlaceResult(
+        title: place.title,
+        address: place.address,
+        latitude: place.latitude,
+        longitude: place.longitude,
+      )).toList(growable: false);
       if (!mounted) return;
       setState(() {
         _stopResults = places;
@@ -1459,33 +1353,22 @@ class _PassengerHomeState extends State<PassengerHome> {
   }
 
   Future<void> _chooseMapPoint(LatLng point) async {
-    if (!AppConfig.hasTomtomKey) return;
+    if (!AppConfig.hasMapboxToken) {
+      setState(() => _quoteMessage = 'Mapbox Public Token ჯერ არ არის დაყენებული.');
+      return;
+    }
     setState(() {
       _resolvingMapPoint = true;
       _quoteMessage = null;
     });
     try {
-      final uri = Uri.https(
-        'api.tomtom.com',
-        '/search/2/reverseGeocode/${point.latitude},${point.longitude}.json',
-        {'key': AppConfig.tomtomApiKey, 'language': 'ka', 'radius': '100'},
+      final result = await AppConfig.mapboxGeocoding.reverseGeocode(
+        latitude: point.latitude,
+        longitude: point.longitude,
       );
-      final response = await http.get(uri).timeout(const Duration(seconds: 15));
-      if (response.statusCode != 200) {
-        throw Exception('არჩეული წერტილის მისამართის დადგენა ვერ მოხერხდა.');
-      }
-      final decoded = jsonDecode(response.body) as Map<String, dynamic>;
-      final addresses = decoded['addresses'] as List<dynamic>? ?? [];
-      final first = addresses.isNotEmpty && addresses.first is Map
-          ? Map<String, dynamic>.from(addresses.first as Map)
-          : <String, dynamic>{};
-      final addressValue = first['address'];
-      final addressData = addressValue is Map
-          ? Map<String, dynamic>.from(addressValue)
-          : <String, dynamic>{};
-      final address = (addressData['freeformAddress'] ?? 'რუკაზე არჩეული წერტილი').toString();
+      final address = result?.address ?? 'რუკაზე არჩეული წერტილი';
       final place = _PlaceResult(
-        title: address,
+        title: result?.title ?? address,
         address: address,
         latitude: point.latitude,
         longitude: point.longitude,
@@ -1528,11 +1411,6 @@ class _PassengerHomeState extends State<PassengerHome> {
       setState(() => _quoteMessage = 'ჯერ მოძებნე და აირჩიე დანიშნულების ადგილი.');
       return;
     }
-    if (!AppConfig.hasTomtomKey) {
-      setState(() => _quoteMessage = 'TomTom API key აკლია; მარშრუტის გამოთვლა ვერ შესრულდება.');
-      return;
-    }
-
     setState(() {
       _requestingQuote = true;
       _quoteMessage = null;
@@ -1623,7 +1501,7 @@ class _PassengerHomeState extends State<PassengerHome> {
         _tbcPaymentEnabled = paymentMethods['tbc'] == true;
         _bogPaymentEnabled = paymentMethods['bog'] == true;
         _availableDriversCount = (data['availableDriversCount'] as num?)?.toInt() ?? 0;
-        _quoteMessage = 'მარშრუტი დათვლილია TomTom-ის მიხედვით. შეთავაზება 5 წუთის განმავლობაში მოქმედებს.';
+        _quoteMessage = 'მარშრუტი დათვლილია. შეთავაზება 5 წუთის განმავლობაში მოქმედებს.';
       });
     } catch (error) {
       if (mounted) {
@@ -2082,7 +1960,7 @@ class _PassengerHomeState extends State<PassengerHome> {
     return Stack(
       children: [
         Positioned.fill(
-          child: TomTomMap(
+          child: MapboxMap(
             currentPosition: _position,
             recenterRequest: _mapRecenterRequest,
             pickup: _pickupPlace,
@@ -2334,7 +2212,7 @@ class _PassengerHomeState extends State<PassengerHome> {
                     const SizedBox(height: 6),
                     Text(_locationMessage, style: const TextStyle(color: Colors.white54, fontSize: 11, height: 1.3)),
                     const SizedBox(height: 4),
-                    Text('აირჩიე A და B მისამართი ძებნით ან პირდაპირ რუკაზე მონიშვნით. TomTom გამოთვლის გზას, დროს და ფასს. აქტიური ტარიფები: ${_tariffs.length}.', style: const TextStyle(color: Colors.white54, fontSize: 12, height: 1.35)),
+                    Text('აირჩიე A და B მისამართი ძებნით ან პირდაპირ რუკაზე მონიშვნით. Mapbox უზრუნველყოფს რუკისა და მისამართების მონაცემებს; მარშრუტი და ფასი ითვლება სერვერზე. აქტიური ტარიფები: ${_tariffs.length}.', style: const TextStyle(color: Colors.white54, fontSize: 12, height: 1.35)),
                   ],
                   const SizedBox(height: 10),
                   if (_quoteOptions.isEmpty)
@@ -2668,8 +2546,8 @@ class _Tariff {
   final int order;
 }
 
-class TomTomMap extends StatefulWidget {
-  const TomTomMap({
+class MapboxMap extends StatefulWidget {
+  const MapboxMap({
     super.key,
     required this.currentPosition,
     required this.recenterRequest,
@@ -2689,14 +2567,14 @@ class TomTomMap extends StatefulWidget {
   final String selectionMode;
 
   @override
-  State<TomTomMap> createState() => _TomTomMapState();
+  State<MapboxMap> createState() => _MapboxMapState();
 }
 
-class _TomTomMapState extends State<TomTomMap> {
+class _MapboxMapState extends State<MapboxMap> {
   final MapController _controller = MapController();
 
   @override
-  void didUpdateWidget(covariant TomTomMap oldWidget) {
+  void didUpdateWidget(covariant MapboxMap oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (widget.routeLines.isNotEmpty && widget.routeLines != oldWidget.routeLines) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -2735,9 +2613,9 @@ class _TomTomMapState extends State<TomTomMap> {
 
   @override
   Widget build(BuildContext context) {
-    if (!AppConfig.hasTomtomKey) {
+    if (!AppConfig.hasMapboxToken) {
       return const _MapSetupCard(
-        message: 'TomTom Map Display-ის გასააქტიურებლად დაამატე TOMTOM_API_KEY GitHub Actions secret-ში.',
+        message: 'Mapbox Public Token-ის დასამატებლად გამოიყენე GitHub Actions secret MAPBOX_PUBLIC_TOKEN.',
       );
     }
     final current = widget.currentPosition;
@@ -2783,8 +2661,8 @@ class _TomTomMapState extends State<TomTomMap> {
           ),
           children: [
             TileLayer(
-              urlTemplate: 'https://api.tomtom.com/maps/orbis/map-display/tile/{z}/{x}/{y}.png?apiVersion=1&style=street-dark&key={key}',
-              additionalOptions: {'key': AppConfig.tomtomApiKey},
+              urlTemplate: 'https://api.mapbox.com/styles/v1/mapbox/dark-v11/tiles/256/{z}/{x}/{y}?access_token={accessToken}',
+              additionalOptions: {'accessToken': AppConfig.mapboxPublicToken},
               tileDimension: 256,
               maxNativeZoom: 22,
               userAgentPackageName: 'ge.moonride.passenger',
@@ -2831,7 +2709,7 @@ class _TomTomMapState extends State<TomTomMap> {
             child: Padding(
               padding: EdgeInsets.symmetric(horizontal: 6, vertical: 3),
               child: Text(
-                '© TomTom · © OpenStreetMap',
+                '© Mapbox · © OpenStreetMap',
                 style: TextStyle(color: Colors.white70, fontSize: 9),
               ),
             ),
@@ -2858,12 +2736,12 @@ class _MapSetupCard extends StatelessWidget {
           const Icon(Icons.map_outlined, color: _yellow, size: 45),
           const SizedBox(height: 12),
           const Text(
-            'TomTom რუკა',
+            'Mapbox რუკა',
             style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900),
           ),
           const SizedBox(height: 8),
           Text(
-            message ?? 'TomTom რუკის მონაცემები ამჟამად მიუწვდომელია.',
+            message ?? 'Mapbox რუკის მონაცემები ამჟამად მიუწვდომელია.',
             textAlign: TextAlign.center,
             style: const TextStyle(color: Colors.white70, fontSize: 12),
           ),
