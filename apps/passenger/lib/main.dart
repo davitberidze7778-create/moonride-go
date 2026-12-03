@@ -65,38 +65,10 @@ class MoonridePassengerApp extends StatelessWidget {
 
 class BrandMark extends StatelessWidget {
   const BrandMark({super.key, this.size = 46});
-
   final double size;
 
   @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      width: size,
-      height: size,
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          Text(
-            'M',
-            style: TextStyle(
-              color: _silver,
-              fontWeight: FontWeight.w900,
-              fontSize: size * 0.83,
-              height: 1,
-            ),
-          ),
-          Positioned(
-            top: 0,
-            child: Icon(
-              Icons.location_pin,
-              color: _yellow,
-              size: size * 0.43,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) => MoonrideBrandMark(size: size);
 }
 
 class PasswordRecoveryLatch extends ValueNotifier<bool> {
@@ -144,7 +116,7 @@ class _LaunchGateState extends State<LaunchGate>
         _passwordRecovery.handle(state.event);
       });
     }
-    _splashTimer = Timer(const Duration(seconds: 5), () {
+    _splashTimer = Timer(const Duration(milliseconds: 1100), () {
       if (mounted) setState(() => _showAuth = true);
     });
   }
@@ -596,7 +568,7 @@ class _AuthScreenState extends State<AuthScreen> {
                   const Center(child: BrandMark(size: 82)),
                   const SizedBox(height: 12),
                   const Text(
-                    'MOONRIDE GO',
+                    'MoonrideGo',
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       color: _silver,
@@ -1089,7 +1061,7 @@ class _PassengerHomeState extends State<PassengerHome> {
 
       if (matchingCities.isEmpty ||
           (matchingCities.first['distance'] as double) > 60) {
-        throw Exception('MOONRIDE GO ჯერ არ მუშაობს ამ მდებარეობაზე.');
+        throw Exception('MoonrideGo ჯერ არ მუშაობს ამ მდებარეობაზე.');
       }
 
       final city = matchingCities.first['city'] as Map<String, dynamic>;
@@ -2014,7 +1986,7 @@ class _PassengerHomeState extends State<PassengerHome> {
                 children: [
                   const BrandMark(size: 34),
                   const SizedBox(width: 8),
-                  const Text('MOONRIDE GO', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w900, letterSpacing: 1)),
+                  const Text('MoonrideGo', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w900, letterSpacing: 1)),
                   const Spacer(),
                   IconButton(
                     tooltip: 'სასწრაფო დახმარება',
@@ -3206,8 +3178,8 @@ class _PassengerHomeState extends State<PassengerHome> {
               _profileMenuTile(
                 icon: Icons.directions_car_outlined,
                 title: 'გახდი Moonride მძღოლი',
-                subtitle: 'მძღოლის ცალკე აპლიკაცია: MoonrideDrive',
-                onTap: () => _profileNotice('მძღოლის პროფილისთვის გამოიყენე MoonrideDrive აპლიკაცია.'),
+                subtitle: 'მძღოლის ცალკე აპლიკაცია: MDriver',
+                onTap: () => _profileNotice('მძღოლის პროფილისთვის გამოიყენე MDriver აპლიკაცია.'),
               ),
             ],
           ),
