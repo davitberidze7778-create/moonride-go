@@ -1,6 +1,6 @@
 <template>
   <div class="driver-shell">
-    <header><img src="/g-o-mark.svg" alt="MOONRIDE GO"><div><strong>MOONRIDE GO</strong><small>DRIVER</small></div><button @click="$router.push({name:'driver-profile'})">პროფილი</button></header>
+    <header><img src="/g-o-mark.svg" alt="MOONRIDE DRIVE"><div><strong>MOONRIDE DRIVE</strong><small>DRIVER</small></div><button @click="$router.push({name:'driver-profile'})">პროფილი</button></header>
     <main><router-view/></main>
     <nav><button :class="{active:$route.name==='driver-home'}" @click="go('driver-home')">მთავარი</button><button :class="{active:$route.name==='driver-orders'}" @click="go('driver-orders')">შეკვეთები</button><button :class="{active:$route.name==='driver-profile'}" @click="go('driver-profile')">პროფილი</button></nav>
   </div>
