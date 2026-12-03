@@ -181,23 +181,36 @@ jobs:
           fi
           echo "Mapbox public token is configured; value is hidden."
 
+      - name: Cache Gradle dependencies
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('apps/**/android/gradle/wrapper/gradle-wrapper.properties') }}-${{ hashFiles('apps/**/pubspec.lock') }}
+          restore-keys: |
+            gradle-${{ runner.os }}-
       - name: Build ${{ matrix.label }} release APK
         working-directory: apps/${{ matrix.app }}
         env:
           MAPBOX_PUBLIC_TOKEN: ${{ secrets.MAPBOX_PUBLIC_TOKEN }}
           GOOGLE_SERVER_CLIENT_ID: ${{ matrix.app == 'driver' && secrets.GOOGLE_SERVER_CLIENT_ID || '' }}
         run: |
-          flutter build apk --release --target-platform android-arm \
-            --dart-define=SUPABASE_URL=https://ewdkhekztkzugrmsknay.supabase.co \
-            --dart-define=SUPABASE_PUBLISHABLE_KEY=sb_publishable_bshUTophPUo2GGLjJCpe7w_v_F_lzyol \
-            --dart-define=MAPBOX_PUBLIC_TOKEN="$MAPBOX_PUBLIC_TOKEN" \
-            --dart-define=GOOGLE_SERVER_CLIENT_ID="$GOOGLE_SERVER_CLIENT_ID"
+          set -euo pipefail
+          built=0
+          for attempt in 1 2 3 4 5; do
+            echo "Release build attempt ${attempt}/5"
+            if flutter build apk --release --target-platform android-arm \
+              --dart-define=SUPABASE_URL=https://ewdkhekztkzugrmsknay.supabase.co \
+              --dart-define=SUPABASE_PUBLISHABLE_KEY=sb_publishable_bshUTophPUo2GGLjJCpe7w_v_F_lzyol \
+              --dart-define=MAPBOX_PUBLIC_TOKEN="$MAPBOX_PUBLIC_TOKEN" \
+              --dart-define=GOOGLE_SERVER_CLIENT_ID="$GOOGLE_SERVER_CLIENT_ID"; then
+              built=1
+              break
+            fi
+            if [ "$attempt" -lt 5 ]; then
+              sleep $((attempt * 20))
+            fi
+          done
+          test "$built" -eq 1
           test -s build/app/outputs/flutter-apk/app-release.apk
-
-      - name: Upload ${{ matrix.label }} APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: ${{ matrix.artifact }}
-          path: apps/${{ matrix.app }}/build/app/outputs/flutter-apk/app-release.apk
-          if-no-files-found: error
-          retention-days: 14
