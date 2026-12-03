@@ -37,7 +37,7 @@ The current shared theme is a light Classic Blue palette (light-blue background,
 ## Existing backend and app functionality
 
 The audited code/database contains:
-- Passenger Mapbox Search Box location search and Mapbox Directions route quote flow, GPS, multiple stops, fare categories, booking and order history.
+- Passenger Mapbox permanent Geocoding address search and Mapbox Directions route quote flow (POI search awaits Mapbox data-storage approval), GPS, multiple stops, fare categories, booking and order history.
 - Driver application and vehicle submission, secure document upload/review, offer accept/reject, ride-status changes and a GPS stream configured with Android foreground-service notification settings.
 - Master Admin passenger/driver/vehicle review, ride operations, tariff editing, feature flags, voucher administration, Wallet credits and driver-payout queue handling.
 - GO tariff plans, category rates, waiting rules, immutable quote snapshots and city/region/country hierarchy.
