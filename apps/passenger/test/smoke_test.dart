@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -20,9 +21,10 @@ void main() {
     expect(app.theme?.scaffoldBackgroundColor, const Color(0xFF071B34));
   });
 
-  testWidgets('MOONRIDE GO brand mark renders', (tester) async {
+  testWidgets('MoonrideGo displays the approved logo', (tester) async {
     await tester.pumpWidget(const MaterialApp(home: BrandMark()));
-    expect(find.text('M'), findsOneWidget);
+    expect(find.byType(MoonrideBrandMark), findsOneWidget);
+    expect(find.byType(SvgPicture), findsOneWidget);
   });
 
   testWidgets('launch gate keeps the branded splash during its first seconds',
@@ -35,9 +37,9 @@ void main() {
       ),
     );
     expect(find.byType(BrandMark), findsOneWidget);
-    await tester.pump(const Duration(seconds: 4));
+    await tester.pump(const Duration(milliseconds: 1000));
     expect(find.byType(BrandMark), findsOneWidget);
-    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(milliseconds: 150));
     expect(find.byKey(const Key('auth-ready')), findsOneWidget);
   });
 
