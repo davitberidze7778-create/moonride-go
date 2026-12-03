@@ -1,5 +1,3 @@
-begin;
-
 alter table public.staff_go_quotes
   drop constraint if exists staff_go_quotes_route_provider_check;
 
@@ -39,4 +37,3 @@ begin
 end;
 $migration$;
 
-commit;
