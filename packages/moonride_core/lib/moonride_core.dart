@@ -439,7 +439,7 @@ class _MoonrideSignInState extends State<_MoonrideSignIn> {
 
   Future<void> _requestPhoneOtp() async {
     final phone = _normalizedPhone;
-    if (!RegExp(r'^\+[1-9]\d{7,14}.hasMatch(phone)) {
+    if (!RegExp(r'^\+[1-9]\d{7,14}$').hasMatch(phone)) {
       setState(() => _message = 'შეიყვანე ტელეფონის ნომერი საერთაშორისო ფორმატით.');
       return;
     }
