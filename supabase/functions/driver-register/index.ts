@@ -73,8 +73,8 @@ Deno.serve(async (req: Request) => {
       id: user.id,
       full_name: fullName,
       role: "driver",
-      email: user.email ?? null,
     };
+    if (user.email) profileValues.email = user.email;
     if (phoneConfirmed) profileValues.phone = user.phone;
 
     const { error: upsertError } = await adminClient
