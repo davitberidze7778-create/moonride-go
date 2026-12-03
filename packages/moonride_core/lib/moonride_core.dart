@@ -158,12 +158,14 @@ class MoonrideApp extends StatelessWidget {
     required this.expectedRole,
     required this.homeBuilder,
     this.allowGoogleAuth = false,
+    this.allowPhoneAuth = false,
   });
 
   final String appName;
   final String expectedRole;
   final MoonrideHomeBuilder homeBuilder;
   final bool allowGoogleAuth;
+  final bool allowPhoneAuth;
 
   @override
   Widget build(BuildContext context) {
@@ -177,6 +179,7 @@ class MoonrideApp extends StatelessWidget {
           expectedRole: expectedRole,
           homeBuilder: homeBuilder,
           allowGoogleAuth: allowGoogleAuth,
+          allowPhoneAuth: allowPhoneAuth,
         ),
       ),
     );
@@ -277,12 +280,14 @@ class _MoonrideRoleGate extends StatefulWidget {
     required this.expectedRole,
     required this.homeBuilder,
     required this.allowGoogleAuth,
+    required this.allowPhoneAuth,
   });
 
   final String appName;
   final String expectedRole;
   final MoonrideHomeBuilder homeBuilder;
   final bool allowGoogleAuth;
+  final bool allowPhoneAuth;
 
   @override
   State<_MoonrideRoleGate> createState() => _MoonrideRoleGateState();
@@ -368,7 +373,7 @@ class _MoonrideRoleGateState extends State<_MoonrideRoleGate> {
       );
     }
     if (user == null) {
-      return _MoonrideSignIn(appName: widget.appName, allowGoogleAuth: widget.allowGoogleAuth);
+      return _MoonrideSignIn(appName: widget.appName, allowGoogleAuth: widget.allowGoogleAuth, allowPhoneAuth: widget.allowPhoneAuth);
     }
     if (_profile == null ||
         _profile!['role'] != widget.expectedRole ||
@@ -388,9 +393,10 @@ class _MoonrideRoleGateState extends State<_MoonrideRoleGate> {
 }
 
 class _MoonrideSignIn extends StatefulWidget {
-  const _MoonrideSignIn({required this.appName, required this.allowGoogleAuth});
+  const _MoonrideSignIn({required this.appName, required this.allowGoogleAuth, required this.allowPhoneAuth});
   final String appName;
   final bool allowGoogleAuth;
+  final bool allowPhoneAuth;
 
   @override
   State<_MoonrideSignIn> createState() => _MoonrideSignInState();
@@ -399,15 +405,122 @@ class _MoonrideSignIn extends StatefulWidget {
 class _MoonrideSignInState extends State<_MoonrideSignIn> {
   final _email = TextEditingController();
   final _password = TextEditingController();
+  final _phone = TextEditingController();
+  final _otp = TextEditingController();
+  final _fullName = TextEditingController();
   bool _busy = false;
   bool _obscure = true;
+  bool _phoneMode = false;
+  bool _otpSent = false;
+  bool _registerPhone = false;
   String? _message;
 
   @override
   void dispose() {
     _email.dispose();
     _password.dispose();
+    _phone.dispose();
+    _otp.dispose();
+    _fullName.dispose();
     super.dispose();
+  }
+
+
+  String get _normalizedPhone => _phone.text.trim().replaceAll(RegExp(r'[\\s()-]'), '');
+
+  void _togglePhoneMode() {
+    setState(() {
+      _phoneMode = !_phoneMode;
+      _otpSent = false;
+      _otp.clear();
+      _message = null;
+    });
+  }
+
+  Future<void> _requestPhoneOtp() async {
+    final phone = _normalizedPhone;
+    if (!RegExp(r'^\\+[1-9]\\d{7,14}$').hasMatch(phone)) {
+      setState(() => _message = 'შეიყვანე ტელეფონის ნომერი საერთაშორისო ფორმატით.');
+      return;
+    }
+    if (_registerPhone && _fullName.text.trim().split(RegExp(r'\\s+')).length < 2) {
+      setState(() => _message = 'მძღოლის რეგისტრაციისთვის შეიყვანე სახელი და გვარი.');
+      return;
+    }
+    setState(() {
+      _busy = true;
+      _message = null;
+    });
+    try {
+      await Supabase.instance.client.auth.signInWithOtp(
+        phone: phone,
+        shouldCreateUser: _registerPhone,
+      );
+      if (mounted) {
+        setState(() {
+          _otpSent = true;
+          _message = 'SMS კოდი გაიგზავნა. შეიყვანე მიღებული კოდი.';
+        });
+      }
+    } on AuthException catch (error) {
+      if (mounted) setState(() => _message = error.message);
+    } catch (_) {
+      if (mounted) setState(() => _message = 'SMS კოდის გაგზავნა ვერ მოხერხდა. სცადე მოგვიანებით.');
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _verifyPhoneOtp() async {
+    final phone = _normalizedPhone;
+    final code = _otp.text.trim();
+    if (code.length < 4) {
+      setState(() => _message = 'შეიყვანე SMS-ით მიღებული კოდი.');
+      return;
+    }
+    setState(() {
+      _busy = true;
+      _message = null;
+    });
+    try {
+      await Supabase.instance.client.auth.verifyOTP(
+        phone: phone,
+        token: code,
+        type: OtpType.sms,
+      );
+      if (_registerPhone) {
+        final response = await Supabase.instance.client.functions.invoke(
+          'driver-register',
+          body: {'full_name': _fullName.text.trim()},
+        );
+        if (response.status < 200 || response.status >= 300) {
+          throw Exception('მძღოლის ანგარიშის შექმნა ვერ დასრულდა.');
+        }
+        await Supabase.instance.client.auth.refreshSession();
+      }
+    } on AuthException catch (error) {
+      if (mounted) setState(() => _message = error.message);
+    } catch (_) {
+      if (mounted) setState(() => _message = 'ტელეფონის დადასტურება ვერ მოხერხდა. გადაამოწმე ინფორმაცია და სცადე თავიდან.');
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _registerGoogleDriver() async {
+    final user = Supabase.instance.client.auth.currentUser;
+    if (user == null) throw Exception('Google ანგარიში ვერ დადასტურდა.');
+    final metadata = user.userMetadata ?? const <String, dynamic>{};
+    final fullName = (metadata['full_name'] ?? metadata['name'] ??
+        user.email?.split('@').first ?? 'MOONRIDE Driver').toString().trim();
+    final response = await Supabase.instance.client.functions.invoke(
+      'driver-register',
+      body: {'full_name': fullName},
+    );
+    if (response.status < 200 || response.status >= 300) {
+      throw Exception('მძღოლის ანგარიშის შექმნა ვერ დასრულდა.');
+    }
+    await Supabase.instance.client.auth.refreshSession();
   }
 
   Future<void> _signIn() async {
@@ -440,6 +553,7 @@ class _MoonrideSignInState extends State<_MoonrideSignIn> {
     });
     try {
       await MoonrideGoogleAuth.signIn();
+      if (widget.allowPhoneAuth) await _registerGoogleDriver();
     } on AuthException catch (error) {
       if (mounted) setState(() => _message = error.message);
     } catch (error) {
@@ -507,33 +621,104 @@ class _MoonrideSignInState extends State<_MoonrideSignIn> {
                         style: TextStyle(color: MoonrideColors.muted),
                       ),
                       const SizedBox(height: 22),
-                      TextField(
-                        controller: _email,
-                        keyboardType: TextInputType.emailAddress,
-                        autofillHints: const [AutofillHints.username],
-                        decoration: const InputDecoration(
-                          labelText: 'ელფოსტა',
-                          prefixIcon: Icon(Icons.mail_outline),
+
+                      if (!_phoneMode) ...[
+                        TextField(
+                          controller: _email,
+                          keyboardType: TextInputType.emailAddress,
+                          autofillHints: const [AutofillHints.username],
+                          decoration: const InputDecoration(
+                            labelText: 'ელფოსტა',
+                            prefixIcon: Icon(Icons.mail_outline),
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 12),
-                      TextField(
-                        controller: _password,
-                        obscureText: _obscure,
-                        autofillHints: const [AutofillHints.password],
-                        onSubmitted: (_) => _busy ? null : _signIn(),
-                        decoration: InputDecoration(
-                          labelText: 'პაროლი',
-                          prefixIcon: const Icon(Icons.lock_outline),
-                          suffixIcon: IconButton(
-                            onPressed: () =>
-                                setState(() => _obscure = !_obscure),
-                            icon: Icon(
-                              _obscure ? Icons.visibility : Icons.visibility_off,
+                        const SizedBox(height: 12),
+                        TextField(
+                          controller: _password,
+                          obscureText: _obscure,
+                          autofillHints: const [AutofillHints.password],
+                          onSubmitted: (_) => _busy ? null : _signIn(),
+                          decoration: InputDecoration(
+                            labelText: 'პაროლი',
+                            prefixIcon: const Icon(Icons.lock_outline),
+                            suffixIcon: IconButton(
+                              onPressed: () => setState(() => _obscure = !_obscure),
+                              icon: Icon(_obscure ? Icons.visibility : Icons.visibility_off),
                             ),
                           ),
                         ),
-                      ),
+                        const SizedBox(height: 18),
+                        FilledButton(
+                          onPressed: _busy ? null : _signIn,
+                          child: _busy
+                              ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
+                              : const Text('შესვლა'),
+                        ),
+                        TextButton(
+                          onPressed: _busy ? null : _resetPassword,
+                          child: const Text('პაროლის აღდგენა'),
+                        ),
+                      ],
+                      if (_phoneMode) ...[
+                        TextField(
+                          controller: _phone,
+                          keyboardType: TextInputType.phone,
+                          autofillHints: const [AutofillHints.telephoneNumber],
+                          decoration: const InputDecoration(
+                            labelText: 'ტელეფონი (+995…)',
+                            prefixIcon: Icon(Icons.phone_outlined),
+                          ),
+                        ),
+                        if (_registerPhone) ...[
+                          const SizedBox(height: 12),
+                          TextField(
+                            controller: _fullName,
+                            textCapitalization: TextCapitalization.words,
+                            decoration: const InputDecoration(
+                              labelText: 'მძღოლის სახელი და გვარი',
+                              prefixIcon: Icon(Icons.person_outline),
+                            ),
+                          ),
+                        ],
+                        if (_otpSent) ...[
+                          const SizedBox(height: 12),
+                          TextField(
+                            controller: _otp,
+                            keyboardType: TextInputType.number,
+                            autofillHints: const [AutofillHints.oneTimeCode],
+                            decoration: const InputDecoration(
+                              labelText: 'SMS კოდი',
+                              prefixIcon: Icon(Icons.sms_outlined),
+                            ),
+                          ),
+                        ],
+                        const SizedBox(height: 18),
+                        FilledButton(
+                          onPressed: _busy ? null : (_otpSent ? _verifyPhoneOtp : _requestPhoneOtp),
+                          child: _busy
+                              ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
+                              : Text(_otpSent ? 'კოდის დადასტურება' : 'SMS კოდის გაგზავნა'),
+                        ),
+                        TextButton(
+                          onPressed: _busy || _otpSent ? null : () => setState(() {
+                            _registerPhone = !_registerPhone;
+                            _message = null;
+                          }),
+                          child: Text(_registerPhone ? 'უკვე გაქვს ანგარიში? ტელეფონით შესვლა' : 'მძღოლის ახალი ანგარიშის შექმნა'),
+                        ),
+                        TextButton(
+                          onPressed: _busy ? null : _togglePhoneMode,
+                          child: const Text('ელფოსტით შესვლა'),
+                        ),
+                      ],
+                      if (widget.allowPhoneAuth && !_phoneMode) ...[
+                        const SizedBox(height: 6),
+                        OutlinedButton.icon(
+                          onPressed: _busy ? null : _togglePhoneMode,
+                          icon: const Icon(Icons.phone_android_outlined),
+                          label: const Text('ტელეფონით შესვლა / რეგისტრაცია'),
+                        ),
+                      ],
                       if (_message != null) ...[
                         const SizedBox(height: 12),
                         Text(
