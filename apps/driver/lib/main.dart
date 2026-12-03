@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:file_picker/file_picker.dart';
-import 'package:url_launcher/url_launcher.dart';
 import 'package:moonride_core/moonride_core.dart';
 import 'package:moonride_core/moonride_support_sos.dart';
 import 'package:moonride_maps/moonride_map.dart';
@@ -47,6 +46,8 @@ class _DriverHomeState extends State<DriverHome> {
   List<Map<String, dynamic>> _offerRides = [];
   List<Map<String, dynamic>> _rides = [];
   List<List<LatLng>> _activeRouteLines = [];
+  LatLng? _navigationPickup;
+  LatLng? _navigationDestination;
   List<Map<String, dynamic>> _documents = [];
   List<Map<String, dynamic>> _cities = [];
   List<Map<String, dynamic>> _categories = [];
@@ -352,38 +353,44 @@ class _DriverHomeState extends State<DriverHome> {
       }
       final points = _asMaps(await _db
           .from('ride_route_points')
-          .select('latitude,longitude,address,point_type,sequence_number')
+          .select('latitude,longitude,sequence_number')
           .eq('quote_id', quoteId)
           .order('sequence_number'));
       if (points.length < 2) throw Exception('მარშრუტის წერტილები არასრულია.');
 
-      final isInProgress = ride['status'] == 'in_progress';
-      final query = <String, String>{};
-      if (isInProgress) {
-        final destination = points.last;
-        query['lat_to'] = (destination['latitude'] as num).toString();
-        query['lon_to'] = (destination['longitude'] as num).toString();
-        final via = points.length > 2 ? points.sublist(1, points.length - 1) : <Map<String, dynamic>>[];
-        for (var i = 0; i < via.length; i++) {
-          query['lat_via_$i'] = (via[i]['latitude'] as num).toString();
-          query['lon_via_$i'] = (via[i]['longitude'] as num).toString();
-        }
-      } else {
-        final pickup = points.first;
-        query['lat_to'] = (pickup['latitude'] as num).toString();
-        query['lon_to'] = (pickup['longitude'] as num).toString();
-      }
+      final routeLegs = _asMaps(await _db
+          .from('ride_route_legs')
+          .select('route_geometry,sequence_number')
+          .eq('quote_id', quoteId)
+          .order('sequence_number'));
+      final routeLines = routeLegs.map((leg) {
+        final geometry = leg['route_geometry'];
+        if (geometry is! Map) return <LatLng>[];
+        final coordinates = Map<String, dynamic>.from(geometry)['coordinates'];
+        if (coordinates is! List) return <LatLng>[];
+        return coordinates.whereType<List>().where((pair) => pair.length >= 2).map((pair) {
+          return LatLng((pair[1] as num).toDouble(), (pair[0] as num).toDouble());
+        }).toList(growable: false);
+      }).where((line) => line.length >= 2).toList(growable: false);
+      if (routeLines.isEmpty) throw Exception('Mapbox მარშრუტის გეომეტრია ვერ მოიძებნა.');
 
-      final uri = Uri(
-        scheme: 'yandexnavi',
-        host: 'build_route_on_map',
-        queryParameters: query,
-      );
-      if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
-        throw Exception('ნავიგაციის გახსნა ვერ მოხერხდა.');
-      }
+      final first = points.first;
+      final last = points.last;
+      setState(() {
+        _navigationPickup = LatLng(
+          (first['latitude'] as num).toDouble(),
+          (first['longitude'] as num).toDouble(),
+        );
+        _navigationDestination = LatLng(
+          (last['latitude'] as num).toDouble(),
+          (last['longitude'] as num).toDouble(),
+        );
+        _activeRouteLines = routeLines;
+        _tab = 0;
+      });
+      _message('მარშრუტი Mapbox რუკაზე ნაჩვენებია.');
     } catch (_) {
-      _message('ნავიგაცია დროებით მიუწვდომელია. სცადე ხელახლა.', error: true);
+      _message('Mapbox მარშრუტის გახსნა ვერ მოხერხდა. სცადე ხელახლა.', error: true);
     }
   }
 
@@ -526,12 +533,12 @@ class _DriverHomeState extends State<DriverHome> {
     final dropLat = _rideNumber(ride, ['dropoff_latitude', 'destination_latitude', 'dropoff_lat']);
     final dropLon = _rideNumber(ride, ['dropoff_longitude', 'destination_longitude', 'dropoff_lng']);
     final current = lat != null && lon != null ? LatLng(lat, lon) : null;
-    final pickup = pickupLat != null && pickupLon != null
+    final pickup = _navigationPickup ?? (pickupLat != null && pickupLon != null
         ? LatLng(pickupLat, pickupLon)
-        : null;
-    final destination = dropLat != null && dropLon != null
+        : null);
+    final destination = _navigationDestination ?? (dropLat != null && dropLon != null
         ? LatLng(dropLat, dropLon)
-        : null;
+        : null);
     return SizedBox.expand(
       child: MoonrideMap(
         center: current ?? pickup,
@@ -843,7 +850,7 @@ class _DriverHomeState extends State<DriverHome> {
           SizedBox(width: double.infinity, child: OutlinedButton.icon(
             onPressed: () => _openNavigation(ride),
             icon: const Icon(Icons.navigation_outlined),
-            label: const Text('ნავიგაციის დაწყება'),
+            label: const Text('Mapbox მარშრუტის ჩვენება'),
           )),
           const SizedBox(height: 8),
           SizedBox(width: double.infinity, child: FilledButton(onPressed: () => _advance(ride), child: Text(label))),
