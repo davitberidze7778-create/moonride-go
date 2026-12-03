@@ -6,16 +6,12 @@ import 'package:file_picker/file_picker.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:moonride_core/moonride_core.dart';
 import 'package:moonride_core/moonride_support_sos.dart';
-import 'package:moonride_maps/moonride_yandex_map.dart';
-import 'package:yandex_maps_mapkit/init.dart' as yandex_init;
+import 'package:moonride_maps/moonride_map.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'staff_go_page.dart';
 
 Future<void> main() async {
   await initializeMoonride();
-  if (moonrideYandexMapKitApiKey.isNotEmpty) {
-    await yandex_init.initMapkit(apiKey: moonrideYandexMapKitApiKey);
-  }
   runApp(const MoonrideDriveApp());
 }
 
@@ -537,7 +533,7 @@ class _DriverHomeState extends State<DriverHome> {
         ? LatLng(dropLat, dropLon)
         : null;
     return SizedBox.expand(
-      child: MoonrideYandexMap(
+      child: MoonrideMap(
         center: current ?? pickup,
         pickup: pickup,
         destination: destination,
