@@ -43,6 +43,7 @@ MOONRIDE GO is a ride-hailing / vehicle-use application. Mapbox's Terms of Servi
 There are also data-use constraints that affect the current Supabase design:
 
 1. Mapbox Geocoding v6 does not return POIs. Search Box returns POIs, but its results are temporary and may not be stored. The current GO workflow persists selected route points in Supabase.
+2. Georgia is not listed in Mapbox's country-level Geocoding/Search coverage table. Some city-level data may exist, but Batumi and Tbilisi address/POI coverage must be tested before relying on it.
 2. Permanent Geocoding is the Mapbox product path for storing geocoded results; account access and permitted storage/use must be confirmed with Mapbox.
 3. The current GO database stores route-leg distance, duration and geometry. Mapbox Navigation API terms restrict storing/caching API results. The prepared Directions draft must not be deployed until Mapbox confirms the proposed storage and ride-hailing use in writing, or the quote architecture is redesigned to comply.
 
