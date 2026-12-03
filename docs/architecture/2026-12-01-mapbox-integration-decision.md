@@ -46,8 +46,8 @@ Standard MAU/API usage estimates do not replace the CAL requirement. Treat this 
 
 1. Pin Flutter/Dart and Mapbox SDK versions; make CI deterministic.
 2. Implement a provider-neutral shared map interface.
-3. Add Mapbox maps to Passenger and Admin/Operations Admin behind a feature flag.
-4. Add Mapbox Search/Geocoding and Directions on the server side; compare route distances/ETAs with current providers in shadow mode.
+3. Use the shared Mapbox Maps SDK in Passenger, Driver, Admin and Operations Admin; do not retain alternate map-provider selectors.
+4. Add Mapbox Search/Geocoding and Directions on the server side; validate Mapbox route distances/ETAs against known test routes and fare snapshots; do not call legacy providers in production.
 5. Add the native Android Navigation SDK v3 bridge to Driver after the CAL and Maven credential gates are met.
 6. Test Georgian/Russian/English/Turkish search, Batumi roads, route legs, traffic, GPS recovery, app backgrounding, navigation voice and rerouting on physical Android devices.
 7. Cut over configuration only after the full three-app end-to-end test passes. Keep rollback to the previous provider until the observation window ends.
