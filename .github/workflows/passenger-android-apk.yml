@@ -11,6 +11,7 @@ on:
       - work/auth-rebuild-2026-11-26
       - work/bolt-style-rework-2026-11-26
       - build/moonride-complete-classic-blue-2026-11-30
+      - work/mapbox-only-migration-2026-12-03
       - work/bolt-gap-closure-2026-11-30
       - work/production-readiness-2026-12-01
       - work/centralized-payments-2026-12-01
@@ -165,16 +166,16 @@ jobs:
         working-directory: apps/passenger
         run: flutter test --no-pub
 
-      - name: Verify Yandex MapKit key is configured
+      - name: Verify Mapbox public token is configured
         env:
-          YANDEX_MAPKIT_API_KEY: ${{ secrets.YANDEX_MAPKIT_API_KEY }}
+          MAPBOX_PUBLIC_TOKEN: ${{ secrets.MAPBOX_PUBLIC_TOKEN }}
         shell: bash
         run: |
-          if [ -z "${YANDEX_MAPKIT_API_KEY:-}" ]; then
-            echo "::error::YANDEX_MAPKIT_API_KEY repository secret is required for the embedded Yandex map."
+          if [ -z "${MAPBOX_PUBLIC_TOKEN:-}" ]; then
+            echo "::error::MAPBOX_PUBLIC_TOKEN repository secret is required for Mapbox Maps SDK."
             exit 1
           fi
-          echo "Yandex MapKit key is configured; value is hidden."
+          echo "Mapbox public token is configured; value is hidden."
 
       - name: Verify Google Web OAuth client ID is configured
         env:
@@ -190,13 +191,13 @@ jobs:
       - name: Build Passenger release APK
         working-directory: apps/passenger
         env:
-          YANDEX_MAPKIT_API_KEY: ${{ secrets.YANDEX_MAPKIT_API_KEY }}
+          MAPBOX_PUBLIC_TOKEN: ${{ secrets.MAPBOX_PUBLIC_TOKEN }}
           GOOGLE_SERVER_CLIENT_ID: ${{ secrets.GOOGLE_SERVER_CLIENT_ID }}
         run: |
           flutter build apk --release --target-platform android-arm \
             --dart-define=SUPABASE_URL=https://ewdkhekztkzugrmsknay.supabase.co \
             --dart-define=SUPABASE_PUBLISHABLE_KEY=sb_publishable_bshUTophPUo2GGLjJCpe7w_vF_lzyol \
-            --dart-define=YANDEX_MAPKIT_API_KEY="$YANDEX_MAPKIT_API_KEY" \
+            --dart-define=MAPBOX_PUBLIC_TOKEN="$MAPBOX_PUBLIC_TOKEN" \
             --dart-define=GOOGLE_SERVER_CLIENT_ID="$GOOGLE_SERVER_CLIENT_ID"
 
       - name: Upload APK

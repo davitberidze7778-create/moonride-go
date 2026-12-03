@@ -11,6 +11,7 @@ on:
       - work/bolt-gap-closure-2026-11-30
       - work/production-readiness-2026-12-01
       - work/centralized-payments-2026-12-01
+      - work/mapbox-only-migration-2026-12-03
     paths:
       - "apps/driver/**"
       - "apps/admin/**"
@@ -145,8 +146,6 @@ jobs:
           if package_id.endswith(".driver"):
               dependency_lines = (
                   '    implementation("com.google.android.gms:play-services-location:21.1.0")',
-                  '    implementation("com.yandex.mapkit.styling:automotivenavigation:4.45.0")',
-                  '    implementation("com.yandex.mapkit.styling:roadevents:4.45.0")',
               )
               for dependency in dependency_lines:
                   if dependency not in source:
@@ -156,12 +155,6 @@ jobs:
                           source += "\n\ndependencies {\n" + dependency + "\n}\n"
               gradle.write_text(source, encoding="utf-8")
 
-              queries = '''    <queries>
-                  <package android:name="ru.yandex.yandexnavi" />
-              </queries>
-              '''
-              if "ru.yandex.yandexnavi" not in text:
-                  text = text.replace("<application", queries + "\n    <application", 1)
           manifest.write_text(text, encoding="utf-8")
           PY
           python3 scripts/android/apply_moonride_branding.py \
@@ -181,28 +174,27 @@ jobs:
         working-directory: apps/${{ matrix.app }}
         run: flutter test --no-pub
 
-      - name: Verify Yandex MapKit key is configured
-        if: matrix.app == 'driver'
+      - name: Verify Mapbox public token is configured
         env:
-          YANDEX_MAPKIT_API_KEY: ${{ secrets.YANDEX_MAPKIT_API_KEY }}
+          MAPBOX_PUBLIC_TOKEN: ${{ secrets.MAPBOX_PUBLIC_TOKEN }}
         shell: bash
         run: |
-          if [ -z "${YANDEX_MAPKIT_API_KEY:-}" ]; then
-            echo "::error::YANDEX_MAPKIT_API_KEY repository secret is required for MoonrideDrive."
+          if [ -z "${MAPBOX_PUBLIC_TOKEN:-}" ]; then
+            echo "::error::MAPBOX_PUBLIC_TOKEN repository secret is required for Mapbox Maps SDK."
             exit 1
           fi
-          echo "Yandex MapKit key is configured; value is hidden."
+          echo "Mapbox public token is configured; value is hidden."
 
       - name: Build ${{ matrix.label }} release APK
         working-directory: apps/${{ matrix.app }}
         env:
-          YANDEX_MAPKIT_API_KEY: ${{ matrix.app == 'driver' && secrets.YANDEX_MAPKIT_API_KEY || '' }}
+          MAPBOX_PUBLIC_TOKEN: ${{ secrets.MAPBOX_PUBLIC_TOKEN }}
           GOOGLE_SERVER_CLIENT_ID: ${{ matrix.app == 'driver' && secrets.GOOGLE_SERVER_CLIENT_ID || '' }}
         run: |
           flutter build apk --release --target-platform android-arm \
             --dart-define=SUPABASE_URL=https://ewdkhekztkzugrmsknay.supabase.co \
             --dart-define=SUPABASE_PUBLISHABLE_KEY=sb_publishable_bshUTophPUo2GGLjJCpe7w_v_F_lzyol \
-            --dart-define=YANDEX_MAPKIT_API_KEY="$YANDEX_MAPKIT_API_KEY" \
+            --dart-define=MAPBOX_PUBLIC_TOKEN="$MAPBOX_PUBLIC_TOKEN" \
             --dart-define=GOOGLE_SERVER_CLIENT_ID="$GOOGLE_SERVER_CLIENT_ID"
           test -s build/app/outputs/flutter-apk/app-release.apk
 

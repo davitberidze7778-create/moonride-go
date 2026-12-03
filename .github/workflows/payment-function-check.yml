@@ -1,12 +1,15 @@
-name: MOONRIDE payment function validation
+name: MOONRIDE Edge Function validation
 
 on:
   push:
     branches:
       - work/centralized-payments-2026-12-01
+      - work/mapbox-only-migration-2026-12-03
     paths:
       - "supabase/functions/moonride-payments/**"
       - "supabase/functions/quote-route/**"
+      - "supabase/functions/staff-go-quote/**"
+      - "supabase/functions/_shared/mapbox.ts"
       - "supabase/migrations/**"
       - "deno.json"
       - ".github/workflows/payment-function-check.yml"
@@ -31,4 +34,4 @@ jobs:
         with:
           deno-version: v2.x
       - name: Type-check payment Edge Function
-        run: deno check supabase/functions/moonride-payments/index.ts supabase/functions/quote-route/index.ts
+        run: deno check supabase/functions/quote-route/index.ts supabase/functions/staff-go-quote/index.ts

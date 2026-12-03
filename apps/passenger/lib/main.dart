@@ -5,8 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:moonride_core/moonride_core.dart';
 import 'package:moonride_core/moonride_payment_service.dart';
 import 'package:moonride_core/moonride_support_sos.dart';
-import 'package:moonride_maps/moonride_yandex_map.dart';
-import 'package:yandex_maps_mapkit/init.dart' as yandex_init;
+import 'package:moonride_maps/moonride_map.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -29,7 +28,6 @@ class AppConfig {
     'SUPABASE_PUBLISHABLE_KEY',
     defaultValue: 'sb_publishable_bshUTophPUo2GGLjJCpe7w_vF_lzyol',
   );
-  static const yandexMapKitApiKey = String.fromEnvironment('YANDEX_MAPKIT_API_KEY');
   static const googleServerClientId = String.fromEnvironment('GOOGLE_SERVER_CLIENT_ID');
   static bool get supabaseConfigured =>
       supabaseUrl.startsWith('https://') &&
@@ -38,10 +36,6 @@ class AppConfig {
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-
-  if (AppConfig.yandexMapKitApiKey.isNotEmpty) {
-    await yandex_init.initMapkit(apiKey: AppConfig.yandexMapKitApiKey);
-  }
 
   if (AppConfig.supabaseConfigured) {
     await Supabase.initialize(
@@ -2094,7 +2088,7 @@ class _PassengerHomeState extends State<PassengerHome> {
     return Stack(
       children: [
         Positioned.fill(
-          child: MoonrideYandexMap(
+          child: MoonrideMap(
             center: _position == null
                 ? null
                 : LatLng(_position!.latitude, _position!.longitude),
@@ -2853,7 +2847,7 @@ class _PassengerHomeState extends State<PassengerHome> {
                             height: 190,
                             child: ClipRRect(
                               borderRadius: BorderRadius.circular(12),
-                              child: MoonrideYandexMap(
+                              child: MoonrideMap(
                                   center: _position == null ? null : LatLng(_position!.latitude, _position!.longitude),
                                   driverPosition: _driverPosition,
                                   emptyMessage: 'მძღოლის მდებარეობა დროებით მიუწვდომელია.',

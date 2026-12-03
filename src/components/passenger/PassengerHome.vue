@@ -8,7 +8,7 @@
       <button class="sos-mini" @click="callEmergency"><v-icon color="#fff" size="20">mdi-phone-alert</v-icon><span>SOS</span></button>
     </div>
 
-    <TomTomMap ref="tomtomMap" />
+    <MapboxMap ref="mapboxMap" />
 
     <v-card class="booking-card" elevation="0">
       <div class="booking-heading"><v-icon color="#742BFF">mdi-taxi</v-icon><span>მგზავრობის დაგეგმვა</span></div>
@@ -99,11 +99,11 @@
 <script>
 import { Geolocation } from '@capacitor/geolocation'
 import supabase from '@/services/supabase'
-import TomTomMap from '@/components/passenger/TomTomMap.vue'
+import MapboxMap from '@/components/passenger/MapboxMap.vue'
 
 export default {
   name: 'PassengerHome',
-  components: { TomTomMap },
+  components: { MapboxMap },
   data() {
     return {
       firstName: '',
@@ -338,9 +338,9 @@ export default {
         const lat = position.coords.latitude
         this.pickupCoordinates = [lng, lat]
         await this.loadCityAndCategories(lng, lat)
-        this.$refs.tomtomMap.setUserLocation(lng, lat)
+        this.$refs.mapboxMap.setUserLocation(lng, lat)
         try {
-          this.pickupText = await this.$refs.tomtomMap.reverseLookup(lng, lat)
+          this.pickupText = await this.$refs.mapboxMap.reverseLookup(lng, lat)
           this.locationMessage = 'შენი მიმდინარე მისამართი GPS-ით განისაზღვრა.'
         } catch (lookupError) {
           this.pickupText = lat.toFixed(6) + ', ' + lng.toFixed(6)
@@ -359,7 +359,7 @@ export default {
       this.locationMessage = ''
       this.locationError = false
       try {
-        const result = await this.$refs.tomtomMap.searchAddress(this.destinationQuery, this.pickupCoordinates)
+        const result = await this.$refs.mapboxMap.searchAddress(this.destinationQuery, this.pickupCoordinates)
         this.destinationCoordinates = result.coordinates
         this.destinationText = result.address
         this.destinationQuery = result.address
@@ -386,7 +386,7 @@ export default {
       if (!stop || !stop.query.trim()) return
       stop.searching = true
       try {
-        const result = await this.$refs.tomtomMap.searchAddress(stop.query, this.pickupCoordinates)
+        const result = await this.$refs.mapboxMap.searchAddress(stop.query, this.pickupCoordinates)
         this.$set(stop, 'coordinates', result.coordinates)
         this.$set(stop, 'address', result.address)
         this.routeSummary = null
@@ -473,7 +473,7 @@ export default {
           longitude: this.destinationCoordinates[0],
           address: this.destinationText
         })
-        this.routeSummary = await this.$refs.tomtomMap.routeBetween(routePoints)
+        this.routeSummary = await this.$refs.mapboxMap.routeBetween(routePoints)
         await this.createFareQuote(quotePoints)
       } catch (error) {
         this.locationError = true
