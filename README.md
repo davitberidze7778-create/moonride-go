@@ -6,7 +6,7 @@ MOONRIDE GO is a Flutter ride-platform project with passenger, driver and admini
 
 | App | Purpose | Android application ID | Build workflow |
 |---|---|---|---|
-| **MoonrideGo** | Passenger registration/login, TomTom ride planning, quotes, fare selection, booking, Wallet and ride history | `ge.moonride.passenger` | `.github/workflows/passenger-android-apk.yml` |
+| **MoonrideGo** | Passenger registration/login, Mapbox ride planning, quotes, fare selection, booking, Wallet and ride history | `ge.moonride.passenger` | `.github/workflows/passenger-android-apk.yml` |
 | **MoonrideDrive** | Driver account gate, driver/vehicle application, documents, offers, ride lifecycle, GPS presence and payout requests | `ge.moonride.driver` | `.github/workflows/moonride-role-apps-apk.yml` |
 | **MOONRIDE MASTER** | Master-admin management of passengers, drivers, vehicles, rides, tariffs, feature flags, vouchers, Wallet credits and driver payouts | `ge.moonride.admin` | `.github/workflows/moonride-role-apps-apk.yml` |
 | **MOONRIDE Operations Admin** | Scoped city/region/country operations dashboard with read-only operational views | `ge.moonride.operationsadmin` | `.github/workflows/moonride-role-apps-apk.yml` |
@@ -25,10 +25,19 @@ The four Android targets should not be confused with the three core product role
 
 The current shared theme is a light Classic Blue palette (light-blue background, white/light panels, bright-blue actions and dark-blue text). This README does not authorize a visual redesign.
 
+## Map provider architecture
+
+- Mapbox is the sole target provider for Passenger, Driver, Admin, Operations Admin and the legacy Vue web client.
+- Flutter apps share `packages/moonride_maps` and the official `mapbox_maps_flutter` SDK.
+- The Vue web client uses `mapbox-gl`; legacy Leaflet views request Mapbox dark-style tiles only.
+- Supabase `quote-route` uses Mapbox Search Box/Geocoding and Directions; `staff-go-quote` uses Mapbox Directions.
+- Public mobile/web token is injected as `MAPBOX_PUBLIC_TOKEN` / `VUE_APP_MAPBOX_PUBLIC_TOKEN`; Supabase routing uses a separate server-side `MAPBOX_ACCESS_TOKEN` secret.
+- TomTom, Yandex and 2GIS are not permitted as runtime fallbacks. Historical route snapshots may retain provider labels for audit only.
+
 ## Existing backend and app functionality
 
 The audited code/database contains:
-- Passenger TomTom location search and route quote flow, GPS, multiple stops, fare categories, booking and order history.
+- Passenger Mapbox Search Box location search and Mapbox Directions route quote flow, GPS, multiple stops, fare categories, booking and order history.
 - Driver application and vehicle submission, secure document upload/review, offer accept/reject, ride-status changes and a GPS stream configured with Android foreground-service notification settings.
 - Master Admin passenger/driver/vehicle review, ride operations, tariff editing, feature flags, voucher administration, Wallet credits and driver-payout queue handling.
 - GO tariff plans, category rates, waiting rules, immutable quote snapshots and city/region/country hierarchy.
@@ -42,7 +51,7 @@ These are source/backend findings, not a statement that every workflow has passe
 
 - TBC and Bank of Georgia card charging are disabled until official provider integration, signed webhooks, idempotency, refunds and reconciliation are implemented and tested.
 - Driver sign-in currently lacks the passenger app's phone OTP and full self-registration path.
-- Driver navigation opens external Google Maps; in-app TomTom turn-by-turn navigation is not yet implemented.
+- Driver route display is now Mapbox-only; full turn-by-turn voice navigation with Mapbox Navigation SDK remains a separate integration milestone.
 - Driver background GPS has foreground-notification support in source, but must pass real-device tests for screen lock, Doze, app process restart and network recovery.
 - Ride ratings/reviews, general push-notification delivery, saved places and persisted language/notification preferences are not present in the audited public schema.
 - Scheduled rides, Trip Share, Live Tracking, tips and add-on services have disabled feature flags and must remain unavailable until their end-to-end flows are complete.
