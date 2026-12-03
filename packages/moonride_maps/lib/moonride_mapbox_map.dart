@@ -3,13 +3,13 @@ import 'package:latlong2/latlong.dart';
 import 'package:mapbox_maps_flutter/mapbox_maps_flutter.dart' as mb;
 
 /// Shared Mapbox SDK bootstrap. The public token is injected at build time
-/// through MAPBOX_ACCESS_TOKEN and is never committed to the repository.
-const moonrideMapboxAccessToken =
-    String.fromEnvironment('MAPBOX_ACCESS_TOKEN');
+/// through MAPBOX_PUBLIC_TOKEN and is never committed to the repository.
+const moonrideMapboxPublicToken =
+    String.fromEnvironment('MAPBOX_PUBLIC_TOKEN');
 
 void initializeMoonrideMapbox() {
-  if (moonrideMapboxAccessToken.isNotEmpty) {
-    mb.MapboxOptions.setAccessToken(moonrideMapboxAccessToken);
+  if (moonrideMapboxPublicToken.isNotEmpty) {
+    mb.MapboxOptions.setAccessToken(moonrideMapboxPublicToken);
   }
 }
 
@@ -134,7 +134,7 @@ class _MoonrideMapboxMapState extends State<MoonrideMapboxMap> {
 
   @override
   Widget build(BuildContext context) {
-    if (moonrideMapboxAccessToken.isEmpty) {
+    if (moonrideMapboxPublicToken.isEmpty) {
       return ColoredBox(
         color: Theme.of(context).colorScheme.surface,
         child: Center(
