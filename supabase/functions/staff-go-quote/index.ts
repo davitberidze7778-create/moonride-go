@@ -1,6 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.57.0";
-import { yandexRoute } from "../_shared/yandex_maps.ts";
+import { mapboxRoute } from "../_shared/mapbox.ts";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -23,9 +23,9 @@ Deno.serve(async (req: Request) => {
   const url = Deno.env.get("SUPABASE_URL");
   const anon = Deno.env.get("SUPABASE_ANON_KEY");
   const service = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-  const yandexRouterKey = Deno.env.get("YANDEX_ROUTER_API_KEY");
+  const mapboxToken = Deno.env.get("MAPBOX_ACCESS_TOKEN");
   if (!url || !anon || !service) return respond(503, { error: "Supabase server environment is incomplete." });
-  if (!yandexRouterKey) return respond(503, { error: "Yandex Router key missing. Add YANDEX_ROUTER_API_KEY to Supabase Edge Function secrets." });
+  if (!mapboxToken) return respond(503, { error: "Mapbox server token is not configured." });
 
   const userClient = createClient(url, anon, {
     auth: { persistSession: false, autoRefreshToken: false },
@@ -96,7 +96,7 @@ Deno.serve(async (req: Request) => {
 
     if (request.request_mode === "single_vehicle_route") {
       const routePoints = [pickup, ...destinations];
-      const legs = await yandexRoute(routePoints, yandexRouterKey);
+      const legs = await mapboxRoute(routePoints, mapboxToken);
       const distance = Number(legs.reduce((sum, leg) => sum + leg.distance_km, 0).toFixed(3));
       const duration = Number(legs.reduce((sum, leg) => sum + leg.duration_minutes, 0).toFixed(2));
       totalDistance = distance;
@@ -109,7 +109,7 @@ Deno.serve(async (req: Request) => {
       });
     } else if (request.request_mode === "separate_vehicle_per_address") {
       for (let i = 0; i < addresses.length; i++) {
-        const [leg] = await yandexRoute([pickup, destinations[i]], yandexRouterKey);
+        const [leg] = await mapboxRoute([pickup, destinations[i]], mapboxToken);
         totalDistance += leg.distance_km;
         totalDuration += leg.duration_minutes;
         items.push({
@@ -134,8 +134,8 @@ Deno.serve(async (req: Request) => {
     const { data: quoteResult, error: quoteError } = await adminClient.rpc("go_staff_go_create_quote", {
       p_request_id: requestId,
       p_items: items,
-      p_route_snapshot: { provider: "yandex_router_v2", mode: request.request_mode, routes: routeSnapshot },
-      p_route_provider: "yandex",
+      p_route_snapshot: { provider: "mapbox_directions_v5", mode: request.request_mode, routes: routeSnapshot },
+      p_route_provider: "mapbox",
     });
     if (quoteError || !quoteResult?.quote_id) {
       return respond(409, { error: quoteError?.message ?? "Could not create STAFF GO price quote." });
