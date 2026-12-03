@@ -2,7 +2,7 @@
 
 **Working branch:** `work/moonridego-finish-2026-12-02`  
 **Base:** `work/centralized-payments-2026-12-01`  
-**Mapbox decision (updated 2026-12-02):** Mapbox is now the approved primary map SDK for Passenger, Driver, and Admin. Integrate the shared SDK and renderer now. The user does not yet have a Mapbox account/token, so map tiles and live SDK runtime verification remain gated until a public token is securely supplied.
+**Mapbox decision (updated 2026-12-03):** Mapbox is the selected primary map SDK for Passenger, Driver, and Admin. A shared Mapbox renderer is in the work branch. However, MOONRIDE GO is a vehicle-use application: Mapbox's published Terms of Service require a separate development license for non-production vehicle-app use and a separate commercial license for production use. Do not enable live Mapbox services or distribute a production Mapbox build until those licenses and the current Product Terms are confirmed in an active order. A free account/public token alone is not sufficient.
 
 ## Product decisions
 
@@ -58,8 +58,9 @@
 
 ## Immediate blockers
 
-- Mapbox account/token unavailable; create the account and supply a public token before real map runtime verification and final APK release.
-- Replace remaining legacy provider-specific map/navigation dependencies and wire Mapbox search, geocoding, routing and traffic services through secure configuration.
+- Mapbox vehicle-app development and commercial licenses have not been obtained. Contact Mapbox sales for a written order/confirmation before using the SDK in this ride-hailing app.
+- Public map token is not available, so no live map runtime test is possible.
+- Search/POI, geocoding, directions data-retention and Georgia traffic coverage need account-level testing and license review before wiring them into the persistent ride quote schema. Search Box results are temporary-use only; do not persist them as a MOONRIDE location database.
 - Driver cannot pass live dispatch testing until a valid approved test vehicle exists in an isolated environment.
 - Security findings, especially PostGIS system table access, require reviewed policies rather than blind changes.
 - Payment PR #7 must be reconciled with simulated-only trial requirements before deployment.
