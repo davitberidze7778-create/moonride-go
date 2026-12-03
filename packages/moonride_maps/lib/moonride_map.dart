@@ -89,7 +89,7 @@ class _MoonrideMapState extends State<MoonrideMap> {
   }
 
   CameraOptions _cameraFor(LatLng point) => CameraOptions(
-        center: Point(coordinates: Position(point.longitude, point.latitude)).toJson(),
+        center: Point(coordinates: Position(point.longitude, point.latitude)),
         zoom: widget.zoom,
       );
 
