@@ -167,6 +167,17 @@ jobs:
         working-directory: apps/passenger
         run: flutter test --no-pub
 
+      - name: Verify Mapbox public token is configured
+        env:
+          MAPBOX_PUBLIC_TOKEN: ${{ secrets.MAPBOX_PUBLIC_TOKEN }}
+        shell: bash
+        run: |
+          if [ -z "${MAPBOX_PUBLIC_TOKEN:-}" ]; then
+            echo "::error::MAPBOX_PUBLIC_TOKEN repository secret is required for the Mapbox mobile SDK."
+            exit 1
+          fi
+          echo "Mapbox public token is configured; value is hidden."
+
       - name: Build MoonrideGo release APK
         working-directory: apps/passenger
         env:
