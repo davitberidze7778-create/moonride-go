@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -24,7 +23,7 @@ void main() {
   testWidgets('MoonrideGo displays the approved logo', (tester) async {
     await tester.pumpWidget(const MaterialApp(home: BrandMark()));
     expect(find.byType(MoonrideBrandMark), findsOneWidget);
-    expect(find.byType(SvgPicture), findsOneWidget);
+    expect(find.bySemanticsLabel('MOONRIDE logo'), findsOneWidget);
   });
 
   testWidgets('launch gate keeps the branded splash during its first seconds',
