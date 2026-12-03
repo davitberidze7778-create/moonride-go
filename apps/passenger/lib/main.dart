@@ -100,7 +100,7 @@ bool isPassengerProfileEligibleForBooking(Object? role, Object? status) =>
     isPassengerAccountActive(status);
 
 bool isPasswordResetInputValid(String password, String confirmation) =>
-    password.length >= 8 && password == confirmation;
+    password.trim().length >= 8 && password == confirmation;
 
 // Public pilot defaults to simulation-only. Real dispatch must be explicitly
 // enabled in a separately approved production build.
