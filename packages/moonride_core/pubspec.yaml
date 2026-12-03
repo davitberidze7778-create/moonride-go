@@ -9,6 +9,7 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  flutter_svg: ^2.5.1
   supabase_flutter: ^2.18.3
   google_sign_in: ^6.3.0
   geolocator: ^14.0.2
@@ -16,3 +17,5 @@ dependencies:
 
 flutter:
   uses-material-design: true
+  assets:
+    - assets/moonride-app-icon.svg
