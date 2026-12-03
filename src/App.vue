@@ -1,15 +1,15 @@
 <template>
-  <v-app dark class="passenger-app">
+  <v-app dark class="driver-app">
     <transition name="splash-fade">
-      <div v-if="showSplash" class="splash-screen" aria-label="MoonrideGo loading">
+      <div v-if="showSplash" class="splash-screen" aria-label="MoonrideDrive loading">
         <div class="splash-glow"></div>
-        <img src="/g-o-mark.svg" class="splash-mark" alt="MoonrideGo emblem">
-        <div class="splash-brand">Moonride<span>Go</span></div>
+        <img src="/g-o-mark.svg" class="splash-mark" alt="MoonrideDrive emblem">
+        <div class="splash-brand">Moonride<span>Drive</span></div>
         <div class="splash-loading"><span class="loading-dot"></span> Loading...</div>
         <div class="splash-progress"><span></span></div>
       </div>
     </transition>
-    <div v-if="!showSplash" class="passenger-root">
+    <div v-if="!showSplash" class="driver-root">
       <router-view />
     </div>
   </v-app>
@@ -45,7 +45,7 @@ html, body, #app {
   min-height: 100%; width: 100%; margin: 0; background: var(--mr-bg);
 }
 body { overflow-x: hidden; }
-.passenger-app, .passenger-root {
+.driver-app, .driver-root {
   min-height: 100vh; background: var(--mr-bg) !important; color: var(--mr-silver);
 }
 .splash-screen {
