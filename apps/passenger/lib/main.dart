@@ -116,7 +116,7 @@ class _LaunchGateState extends State<LaunchGate>
         _passwordRecovery.handle(state.event);
       });
     }
-    _splashTimer = Timer(const Duration(milliseconds: 1100), () {
+    _splashTimer = Timer(const Duration(milliseconds: 1800), () {
       if (mounted) setState(() => _showAuth = true);
     });
   }
