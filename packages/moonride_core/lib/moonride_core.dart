@@ -9,7 +9,6 @@ const moonrideSupabaseUrl = String.fromEnvironment(
   defaultValue: 'https://ewdkhekztkzugrmsknay.supabase.co',
 );
 const moonrideGoogleServerClientId = String.fromEnvironment('GOOGLE_SERVER_CLIENT_ID');
-const moonrideMapboxAccessToken = String.fromEnvironment('MAPBOX_PUBLIC_TOKEN');
 const moonridePublishableKey = String.fromEnvironment(
   'SUPABASE_PUBLISHABLE_KEY',
   defaultValue: 'sb_publishable_bshUTophPUo2GGLjJCpe7w_v_F_lzyol',
