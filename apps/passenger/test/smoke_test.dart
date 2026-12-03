@@ -23,6 +23,7 @@ void main() {
   testWidgets('MoonrideGo displays the approved logo', (tester) async {
     await tester.pumpWidget(const MaterialApp(home: BrandMark()));
     expect(find.byType(MoonrideBrandMark), findsOneWidget);
+    await tester.pumpAndSettle();
     expect(find.bySemanticsLabel('MOONRIDE logo'), findsOneWidget);
   });
 
@@ -36,9 +37,9 @@ void main() {
       ),
     );
     expect(find.byType(BrandMark), findsOneWidget);
-    await tester.pump(const Duration(milliseconds: 1000));
+    await tester.pump(const Duration(milliseconds: 1600));
     expect(find.byType(BrandMark), findsOneWidget);
-    await tester.pump(const Duration(milliseconds: 150));
+    await tester.pump(const Duration(milliseconds: 250));
     expect(find.byKey(const Key('auth-ready')), findsOneWidget);
   });
 
