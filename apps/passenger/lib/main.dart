@@ -31,7 +31,7 @@ class AppConfig {
   static const mapboxPublicToken = String.fromEnvironment('MAPBOX_PUBLIC_TOKEN');
   static const googleServerClientId = String.fromEnvironment('GOOGLE_SERVER_CLIENT_ID');
   static bool get hasMapboxToken => mapboxPublicToken.trim().isNotEmpty;
-  static MapboxGeocodingService get mapboxGeocoding =>
+  static final MapboxGeocodingService mapboxGeocoding =
       MapboxGeocodingService(accessToken: mapboxPublicToken);
   static bool get supabaseConfigured {
     final uri = Uri.tryParse(supabaseUrl);
@@ -2212,7 +2212,7 @@ class _PassengerHomeState extends State<PassengerHome> {
                     const SizedBox(height: 6),
                     Text(_locationMessage, style: const TextStyle(color: Colors.white54, fontSize: 11, height: 1.3)),
                     const SizedBox(height: 4),
-                    Text('აირჩიე A და B მისამართი ძებნით ან პირდაპირ რუკაზე მონიშვნით. Mapbox უზრუნველყოფს რუკისა და მისამართების მონაცემებს; მარშრუტი და ფასი ითვლება სერვერზე. აქტიური ტარიფები: ${_tariffs.length}.', style: const TextStyle(color: Colors.white54, fontSize: 12, height: 1.35)),
+                    Text('აირჩიე A და B მისამართი ძებნით ან პირდაპირ რუკაზე მონიშვნით. აირჩიე აყვანისა და დანიშნულების ადგილი რუკაზე ან მისამართის ძებნით. მარშრუტი და ფასი ითვლება სერვერზე. აქტიური ტარიფები: ${_tariffs.length}.', style: const TextStyle(color: Colors.white54, fontSize: 12, height: 1.35)),
                   ],
                   const SizedBox(height: 10),
                   if (_quoteOptions.isEmpty)
