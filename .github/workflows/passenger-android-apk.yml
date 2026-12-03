@@ -211,3 +211,10 @@ jobs:
           done
           test "$built" -eq 1
           test -s build/app/outputs/flutter-apk/app-release.apk
+      - name: Upload MoonrideGo APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: MoonrideGo-APK
+          path: apps/passenger/build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
+          retention-days: 14
