@@ -25,7 +25,7 @@
 - Applied live migration `20261203170449` (`driver_application_role_and_category_guards`). Driver/vehicle application RPCs require an active `driver` profile; vehicle submissions are limited to the six approved categories. Passenger-role and prohibited-category negative tests passed.
 - Applied live migration `20261203181321` (`mapbox_only_route_provider_transitional`). The STAFF GO quote RPC now defaults to Mapbox and accepts Mapbox during the transition; TomTom remains temporarily accepted so the currently deployed function is not broken.
 - Verified there are currently 0 TomTom STAFF GO quote rows and 0 total STAFF GO quote rows.
-- Deployed `mapbox-provider-health` (JWT verification enabled). GitHub Actions preflight run [47172421527](https://github.com/davitberidze7778-create/moonride-go/actions/runs/47172421527) successfully reached the protected function and confirmed `serverTokenConfigured=false`, `serverTokenType=missing`, `routingDeploymentReady=false`. It never returns the token and makes no Mapbox API request.
+- Deployed `mapbox-provider-health` (JWT verification enabled). GitHub Actions preflight run [47172421527](https://github.com/davitberidze7778-create/moonride-go/actions/runs/47172421527) successfully reached the protected function and confirmed `serverTokenConfigured=false`, `serverTokenType=missing`, `routingDeploymentReady=false`. A mandatory gate now fails when this secret is missing: [run 47172912054](https://github.com/davitberidze7778-create/moonride-go/actions/runs/47172912054). The function never returns the token and makes no Mapbox API request.
 
 ## Required credentials and legal gate
 
