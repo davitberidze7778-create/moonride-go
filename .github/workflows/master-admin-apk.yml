@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - moonride-go-admin
+      - work/mapbox-admin-2026-12-04
   workflow_dispatch:
 
 permissions:
