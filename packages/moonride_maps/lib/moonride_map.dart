@@ -171,7 +171,7 @@ class _MoonrideMapState extends State<MoonrideMap> {
           widget.center?.longitude ?? 0,
           widget.center?.latitude ?? 0,
         )),
-        zoom: widget.zoom,
+        zoom: widget.center == null ? 1.8 : widget.zoom,
       ),
       onMapCreated: _onMapCreated,
     );
