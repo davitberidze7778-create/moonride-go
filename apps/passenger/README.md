@@ -1,17 +1,17 @@
 # MoonrideGo — Passenger Android
 
-Flutter passenger app using Supabase GO services and TomTom Orbis Map Display / Search / Routing APIs.
+Flutter passenger app using Supabase GO services and the shared Mapbox Maps SDK. Mapbox server-side search and route code is prepared in this branch but has not yet been deployed to live Supabase.
 
 ## Implemented in the passenger branch
 
 - Supabase email/password registration and sign-in, plus passenger-role validation.
 - Phone-number sign-in and registration through SMS OTP; phone signup writes the passenger name and verified number to the own profile after OTP verification.
-- Active-ride driver tracking uses a passenger-owned RPC that returns only the assigned driver's fresh GPS location; the app polls every 10 seconds and shows the driver marker on the TomTom map and active-order card.
+- Active-ride driver tracking uses a passenger-owned RPC that returns only the assigned driver's fresh GPS location; the app polls every 10 seconds and shows the driver marker on the Mapbox map and active-order card.
 - Google sign-in and email password recovery.
 - GPS permission request on first app screen and current-position capture.
-- TomTom Orbis raster map tiles; no 2GIS SDK dependency or 2GIS key.
-- Tap the map to set pickup or destination; TomTom reverse geocoding resolves the selected point to an address.
-- TomTom place search and up to four intermediate stops.
+- Mapbox Orbis raster map tiles; no 2GIS SDK dependency or 2GIS key.
+- Tap the map to set pickup or destination; Mapbox reverse geocoding resolves the selected point to an address.
+- Mapbox place search and up to four intermediate stops.
 - Automatic fastest-route quote after selecting a destination when GPS and city service are ready.
 - Route line, distance in kilometres, estimated minutes, and prices for passenger categories.
 - Passenger fare list excludes MINIVAN and GROUP RIDE; ECONOM, ECONOM+, COMFORT, COMFORT+, XL, and PREMIUM remain.
@@ -24,13 +24,13 @@ Flutter passenger app using Supabase GO services and TomTom Orbis Map Display / 
 
 Phone OTP requires Phone provider enabled in Supabase Auth and a configured SMS provider (for example Twilio, Vonage, or MessageBird). The Flutter flow is implemented, but it cannot be considered operational until a real SMS provider is configured and a real Georgian phone number completes send + verify on-device. Do not test by sending repeated OTPs to arbitrary numbers; Supabase rate limits and SMS charges may apply.
 
-## TomTom key setup
+## Mapbox key setup
 
-The mobile map and TomTom place search read `TOMTOM_API_KEY` from a Dart define. The GitHub Actions workflow passes the repository secret with that name into the APK build.
+The mobile map reads `MAPBOX_PUBLIC_TOKEN` from a Dart define. The GitHub Actions workflow passes the repository secret with that name into the APK build.
 
-The authenticated `quote-route` Supabase Edge Function separately reads `TOMTOM_API_KEY` from Supabase Edge Function secrets. The GitHub secret and the Supabase secret are separate settings; configure the same API key in both places. The Edge Function must have the server key to calculate server-verified route legs.
+The authenticated `quote-route` Supabase Edge Function uses a separate `MAPBOX_ACCESS_TOKEN` Supabase Edge Function secret. The GitHub public token and Supabase server token are separate settings. The Edge Function must have the server key to calculate server-verified route legs.
 
-TomTom Orbis map tiles are requested from the Orbis v2 Raster Tile endpoint. The map shows TomTom / OpenStreetMap attribution.
+Mapbox Maps SDK uses the dark vector style and includes the required Mapbox attribution. The map shows Mapbox / OpenStreetMap attribution.
 
 ## Booking and payments — blocked pending backend readiness
 
