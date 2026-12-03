@@ -5,8 +5,9 @@ import 'package:http/http.dart' as http;
 /// Mapbox Geocoding v6 client.
 ///
 /// Selected coordinates and addresses are stored with ride quotes, so this
-/// client requests permanent geocoding. Mapbox requires an eligible account
-/// with billing enabled for permanent geocoding.
+/// client requests permanent geocoding. Do not enable this in production until
+/// Mapbox has explicitly approved Permanent Geocoding access for this account
+/// and confirmed the intended ride-hailing use and storage rights.
 class MapboxGeocodingService {
   MapboxGeocodingService({
     required this.accessToken,
