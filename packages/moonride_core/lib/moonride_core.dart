@@ -204,7 +204,7 @@ class _MoonrideSplashGateState extends State<_MoonrideSplashGate>
   @override
   void initState() {
     super.initState();
-    Timer(const Duration(milliseconds: 1100), () {
+    Timer(const Duration(milliseconds: 1800), () {
       if (mounted) setState(() => _showApp = true);
     });
   }
