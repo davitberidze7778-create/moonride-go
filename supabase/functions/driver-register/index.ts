@@ -43,7 +43,7 @@ Deno.serve(async (req: Request) => {
 
     const body = await req.json().catch(() => ({}));
     const fullName = typeof body?.full_name === "string"
-      ? body.full_name.trim().replace(/\\s+/g, " ").slice(0, 120)
+      ? body.full_name.trim().replace(/\s+/g, " ").slice(0, 120)
       : "";
     if (fullName.length < 3 || fullName.split(" ").length < 2) {
       return respond(400, { error: "Enter the driver's first and last name." });
