@@ -15,7 +15,7 @@ Mapbox is the only map, search and road-routing provider for Passenger, Driver, 
 - Replaced Driver's Yandex Navigator deep link with an in-app Mapbox route display.
 - Replaced the legacy Vue Passenger TomTom map with Mapbox GL JS, Search Box and Directions calls.
 - Replaced legacy hardcoded Mapbox token in Leaflet-rendered admin/map pages with the CI-provided Mapbox public token and Mapbox dark tiles.
-- Reworked Supabase source for `quote-route` and `staff-go-quote` to use Mapbox Search Box/Geocoding and Directions.
+- Reworked Supabase source for `quote-route` and `staff-go-quote` to use Mapbox permanent Geocoding and Directions.
 - Added a database migration that restricts new STAFF GO route-provider values to `mapbox` or `admin_override`, and updates the quote RPC guard/default to Mapbox.
 - Added Android and Vue web build workflows that require `MAPBOX_PUBLIC_TOKEN`.
 
@@ -41,5 +41,7 @@ Never put the server-side token in a Flutter or browser build.
 - This branch is not yet deployed to the live Supabase Edge Functions.
 - The Mapbox server secret and GitHub Actions secret are not set by this branch.
 - Full turn-by-turn voice navigation with Mapbox Navigation SDK is not implemented; Driver currently renders the active Mapbox route in-app.
-- Mapbox Geocoding permanent-storage rights and vehicle-use Commercial Application License must be confirmed before production launch.
+- Permanent Geocoding (`permanent=true`) is required because ride pickup/dropoff coordinates are saved; this may require an active billing method on the Mapbox account.
+- Search Box POI data is temporary-only. Do not persist POI results unless Mapbox sales grants written storage rights for the ride-hailing use case.
+- Vehicle-use Commercial Application License must be confirmed before production launch.
 - No final APK or web release artifact is claimed until CI and device verification pass.
