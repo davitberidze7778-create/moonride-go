@@ -1,11 +1,11 @@
 {
-  "name": "moonridego-passenger",
+  "name": "moonridego-driver",
   "version": "0.1.0",
   "private": true,
   "scripts": {
     "serve": "vue-cli-service serve",
     "build": "vue-cli-service build",
-    "build:passenger": "vue-cli-service build"
+    "build:driver": "vue-cli-service build"
   },
   "dependencies": {
     "@google/maps": "^0.4.5",
