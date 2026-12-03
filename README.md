@@ -37,7 +37,7 @@ The shared product theme is dark Classic Blue: deep navy backgrounds, blue panel
 
 The audited code/database contains:
 - Passenger Mapbox location search and route quote flow, GPS, multiple stops, fare categories, booking and order history.
-- Driver application and vehicle submission, secure document upload/review, offer accept/reject, ride-status changes and a GPS stream configured with Android foreground-service notification settings.
+- Driver application and vehicle submission, secure document upload/review, offer accept/reject, ride-status changes, shared Mapbox map rendering and GPS presence source. Background GPS and navigation still require physical-device acceptance tests.
 - Master Admin passenger/driver/vehicle review, ride operations, tariff editing, feature flags, voucher administration, Wallet credits and driver-payout queue handling.
 - GO tariff plans, category rates, waiting rules, immutable quote snapshots and city/region/country hierarchy.
 - Passenger and driver Wallet ledger tables, ride-cancellation Wallet refund logic, voucher redemption history and tenth-ride loyalty logic.
@@ -49,7 +49,7 @@ These are source/backend findings, not a statement that every workflow has passe
 ## Known production gaps
 
 - TBC and Bank of Georgia card charging are disabled until official provider integration, signed webhooks, idempotency, refunds and reconciliation are implemented and tested.
-- Driver sign-in currently lacks the passenger app's phone OTP and full self-registration path.
+- Driver sign-in currently supports email/password and Google through the shared role gate; phone OTP and self-registration remain outstanding.
 - Driver routes are rendered with the shared Mapbox map layer. Full in-app turn-by-turn voice navigation is a separate licensed integration and is not yet enabled.
 - Driver background GPS has foreground-notification support in source, but must pass real-device tests for screen lock, Doze, app process restart and network recovery.
 - Ride ratings/reviews, general push-notification delivery, saved places and persisted language/notification preferences are not present in the audited public schema.
