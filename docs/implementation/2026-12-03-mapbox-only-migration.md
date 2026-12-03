@@ -25,7 +25,7 @@
 - Applied live migration `20261203170449` (`driver_application_role_and_category_guards`). Driver/vehicle application RPCs require an active `driver` profile; vehicle submissions are limited to the six approved categories. Passenger-role and prohibited-category negative tests passed.
 - Applied live migration `20261203181321` (`mapbox_only_route_provider_transitional`). The STAFF GO quote RPC now defaults to Mapbox and accepts Mapbox during the transition; TomTom remains temporarily accepted so the currently deployed function is not broken.
 - Verified there are currently 0 TomTom STAFF GO quote rows and 0 total STAFF GO quote rows.
-- Deployed `mapbox-provider-health` (JWT verification enabled). It reports only whether `MAPBOX_ACCESS_TOKEN` is configured as a secret-format token; it never returns the token and makes no Mapbox API request.
+- Deployed `mapbox-provider-health` (JWT verification enabled). GitHub Actions preflight run [47172421527](https://github.com/davitberidze7778-create/moonride-go/actions/runs/47172421527) successfully reached the protected function and confirmed `serverTokenConfigured=false`, `serverTokenType=missing`, `routingDeploymentReady=false`. It never returns the token and makes no Mapbox API request.
 
 ## Required credentials and legal gate
 
@@ -37,7 +37,7 @@
 ## Deployment order
 
 1. Confirm Mapbox's applicable vehicle-use development/commercial licence and active order.
-2. Set `MAPBOX_ACCESS_TOKEN` in Supabase Dashboard → Edge Functions → Secrets, using a least-privilege secret token.
+2. In Mapbox Console → Access Tokens, create a dedicated least-privilege secret token (`sk.`) for the MOONRIDE server workload. In Supabase Dashboard → Edge Functions → Secrets, add it as `MAPBOX_ACCESS_TOKEN`. Never use the mobile public `pk.` token as a substitute and never paste either token into source/chat.
 3. Verify the token with the protected `mapbox-provider-health` function.
 4. Deploy Mapbox versions of `quote-route` and `staff-go-quote` together.
 5. Test Georgian/fallback geocoding, multi-stop Directions legs, STAFF GO single/separate modes and fare snapshots with isolated fixtures.
