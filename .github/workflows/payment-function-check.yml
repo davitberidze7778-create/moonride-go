@@ -9,7 +9,6 @@ on:
     paths:
       - "supabase/functions/moonride-payments/**"
       - "supabase/functions/quote-route/**"
-      - "supabase/functions/moonride-payments/**"
       - "supabase/functions/staff-go-quote/**"
       - "supabase/functions/_shared/mapbox.ts"
       - "supabase/migrations/**"
@@ -23,6 +22,8 @@ on:
     paths:
       - "supabase/functions/moonride-payments/**"
       - "supabase/functions/quote-route/**"
+      - "supabase/functions/staff-go-quote/**"
+      - "supabase/functions/_shared/mapbox.ts"
       - "supabase/migrations/**"
       - "deno.json"
 
