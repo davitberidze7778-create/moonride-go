@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - go-passenger-flutter
+      - work/mapbox-migration-2026-12-04
   pull_request:
     branches:
       - "1.0"
@@ -75,18 +76,18 @@ jobs:
           manifest.write_text(content)
           PY
 
-      - name: Configure TomTom and native Google Sign-In
+      - name: Configure Mapbox and native Google Sign-In
         working-directory: apps/passenger
         env:
-          TOMTOM_API_KEY: ${{ secrets.TOMTOM_API_KEY || secrets.VUE_APP_TOMTOM_API_KEY }}
+          MAPBOX_PUBLIC_TOKEN: ${{ secrets.MAPBOX_PUBLIC_TOKEN }}
           GOOGLE_SERVER_CLIENT_ID: ${{ secrets.GOOGLE_SERVER_CLIENT_ID }}
         shell: bash
         run: |
           flutter pub get
           flutter analyze --no-pub --no-fatal-infos --no-fatal-warnings
           flutter test --no-pub
-          if [ -z "${TOMTOM_API_KEY:-}" ]; then
-            echo "::error::TOMTOM_API_KEY repository secret is required for the TomTom map."
+          if [ -z "${MAPBOX_PUBLIC_TOKEN:-}" ]; then
+            echo "::error::MAPBOX_PUBLIC_TOKEN repository secret is required for Mapbox maps and geocoding."
             exit 1
           fi
           if [ -z "${GOOGLE_SERVER_CLIENT_ID:-}" ]; then
@@ -96,7 +97,7 @@ jobs:
           flutter build apk --release \
             --dart-define=SUPABASE_URL=https://ewdkhekztkzugrmsknay.supabase.co \
             --dart-define=SUPABASE_PUBLISHABLE_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV3ZGtoZWt6dGt6dWdybXNrbmF5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM2ODAxMjAsImV4cCI6MjEwOTI1NjEyMH0.prRX3qxBbXlnamKOCCdqA8tBPoKcMKfz6AaU0Cbr0Lg \
-            --dart-define=TOMTOM_API_KEY="$TOMTOM_API_KEY" \
+            --dart-define=MAPBOX_PUBLIC_TOKEN="$MAPBOX_PUBLIC_TOKEN" \
             --dart-define=GOOGLE_SERVER_CLIENT_ID="$GOOGLE_SERVER_CLIENT_ID"
 
       - name: Upload APK
