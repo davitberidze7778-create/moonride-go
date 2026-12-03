@@ -8,7 +8,7 @@
       <button class="sos-mini" @click="callEmergency"><v-icon color="#fff" size="20">mdi-phone-alert</v-icon><span>SOS</span></button>
     </div>
 
-    <TomTomMap ref="tomtomMap" />
+    <MapboxMap ref="mapboxMap" />
 
     <v-card class="booking-card" elevation="0">
       <div class="booking-heading"><v-icon color="#742BFF">mdi-taxi</v-icon><span>მგზავრობის დაგეგმვა</span></div>
@@ -99,11 +99,11 @@
 <script>
 import { Geolocation } from '@capacitor/geolocation'
 import supabase from '@/services/supabase'
-import TomTomMap from '@/components/passenger/TomTomMap.vue'
+import MapboxMap from '@/components/passenger/MapboxMap.vue'
 
 export default {
   name: 'PassengerHome',
-  components: { TomTomMap },
+  components: { MapboxMap },
   data() {
     return {
       firstName: '',
@@ -338,7 +338,7 @@ export default {
         const lat = position.coords.latitude
         this.pickupCoordinates = [lng, lat]
         await this.loadCityAndCategories(lng, lat)
-        this.$refs.tomtomMap.setUserLocation(lng, lat)
+        this.$refs.mapboxMap.setUserLocation(lng, lat)
         try {
           this.pickupText = await this.$refs.tomtomMap.reverseLookup(lng, lat)
           this.locationMessage = 'შენი მიმდინარე მისამართი GPS-ით განისაზღვრა.'
