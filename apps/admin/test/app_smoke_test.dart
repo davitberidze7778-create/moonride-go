@@ -9,6 +9,7 @@ void main() {
       home: const Scaffold(body: Center(child: MoonrideBrandMark())),
     ));
     expect(find.byType(MoonrideBrandMark), findsOneWidget);
+    await tester.pumpAndSettle();
     expect(find.bySemanticsLabel('MOONRIDE logo'), findsOneWidget);
     expect(moonrideTheme.brightness, Brightness.dark);
     expect(moonrideTheme.scaffoldBackgroundColor, MoonrideColors.navyDeep);
