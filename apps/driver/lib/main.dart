@@ -209,7 +209,7 @@ class _DriverHomeState extends State<DriverHome> {
             distanceFilter: 15,
             intervalDuration: const Duration(seconds: 10),
             foregroundNotificationConfig: const ForegroundNotificationConfig(
-              notificationTitle: 'MOONRIDE Drive',
+              notificationTitle: 'MDriver',
               notificationText: 'მძღოლის GPS აქტიურია ონლაინ რეჟიმში',
               enableWakeLock: true,
             ),
