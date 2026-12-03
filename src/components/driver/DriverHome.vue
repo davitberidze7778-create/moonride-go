@@ -1,6 +1,7 @@
 <template>
   <section class="page">
     <div class="eyebrow">MOONRIDE GO · DRIVER</div><h1>მძღოლის მთავარი გვერდი</h1>
+    <mapbox-driver-map />
     <v-card class="status-card" elevation="0">
       <div class="status-title"><v-icon color="#48B7FF">mdi-shield-check</v-icon> ანგარიში ავტორიზებულია</div>
       <p>მძღოლის ანგარიში წარმატებით არის დაკავშირებული MOONRIDE GO-სთან.</p>
@@ -10,7 +11,8 @@
   </section>
 </template>
 <script>
-export default {name:'DriverHome'}
+import MapboxDriverMap from './MapboxDriverMap.vue'
+export default { name: 'DriverHome', components: { MapboxDriverMap } }
 </script>
 <style scoped>
 .page{color:#F2F7FF}.eyebrow{font-size:9px;letter-spacing:2px;color:#48B7FF;font-weight:800}h1{font-size:23px;margin:8px 0 18px;font-weight:900}
