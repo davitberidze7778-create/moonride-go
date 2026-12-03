@@ -35,7 +35,8 @@ jobs:
           if [ "$status" = "200" ]; then
             echo "Mapbox server token is configured as a secret token."
           elif [ "$status" = "503" ]; then
-            echo "::warning::Mapbox server token is missing or is not a secret token. Live Edge Function cutover must remain blocked."
+            echo "::error::Mapbox server token is missing or is not a secret token. Live Edge Function cutover is blocked."
+            exit 1
           else
             echo "::error::Mapbox readiness endpoint returned HTTP $status."
             exit 1
