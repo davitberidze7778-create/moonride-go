@@ -96,9 +96,11 @@ void main() {
     expect(isPassengerAccountActive('   '), isFalse);
   });
 
-  test('password recovery rejects short or mismatched passwords', () {
+  test('password recovery rejects short, blank, or mismatched passwords', () {
     expect(isPasswordResetInputValid('12345678', '12345678'), isTrue);
     expect(isPasswordResetInputValid('1234567', '1234567'), isFalse);
+    expect(isPasswordResetInputValid('        ', '        '), isFalse);
+    expect(isPasswordResetInputValid('  1234567 ', '  1234567 '), isFalse);
     expect(isPasswordResetInputValid('12345678', '87654321'), isFalse);
   });
 
