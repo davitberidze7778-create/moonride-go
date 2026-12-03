@@ -7,47 +7,42 @@
 
 - Shared Flutter Mapbox Maps SDK surface used by MoonrideGo, MDriver and MOONRIDE.
 - Mobile builds require the GitHub Actions secret `MAPBOX_PUBLIC_TOKEN`; the value is never committed.
-- Client map boot and the server-side map adapters are separated. Supabase uses a separate server token.
+- Client map boot and server-side map adapters are separated. Supabase uses a separate server token.
 - Supabase Edge Function source uses Mapbox Geocoding v6 and Directions v5 for `quote-route` and `staff-go-quote`.
-- Address lookup defaults to Georgian primary with English, Russian and Turkish translations (`ka,en,ru,tr`).
+- Address lookup uses Georgian primary with English, Russian and Turkish translations (`ka,en,ru,tr`).
 - Edge Function CI type-checks payment, passenger route, STAFF GO route and driver registration source.
 - Two-stage STAFF GO route-provider SQL migrations are staged. Final TomTom cleanup refuses to proceed if historical TomTom quote rows exist.
-- Provider config migration is staged separately so the active Yandex config is not switched before server functions are ready.
+- Android workflows verify token configuration, run Flutter analysis/tests, build release APKs and upload named artifacts with 14-day retention.
 
-## Live Supabase audit (2026-12-03)
+## Live Supabase audit and changes (2026-12-03)
 
 - Project is active and healthy.
-- `driver-register` is deployed at version 2 with JWT verification enabled.
-- Live `quote-route` still runs its TomTom implementation.
-- Live `staff-go-quote` still runs its TomTom implementation.
-- Active `go_map_provider_configs` remains `yandex`.
+- Live `quote-route` remains TomTom implementation (version 8).
+- Live `staff-go-quote` remains TomTom implementation (version 1).
+- Active `go_map_provider_configs` still points to `yandex`.
 - Current counts: 5 profiles, 1 driver profile, 0 vehicles, 0 GO rides, 0 driver offers, 0 GO quotes and 0 STAFF GO quotes.
 - Cash and Wallet remain enabled; TBC and BOG remain disabled; STAFF GO remains disabled.
-- Applied live migration `driver_application_role_and_category_guards` (version `20261203170449`). Driver and vehicle application RPCs now require an active `driver` profile; vehicle submissions are limited to the six approved categories.
-- Negative tests passed for passenger-role application submission and for the prohibited `GROUP_RIDE_GO` / `MINIVAN_GO` categories.
-- No business rows were created, deleted or modified by these negative tests.
+- Applied live migration `20261203170449` (`driver_application_role_and_category_guards`). Driver/vehicle application RPCs require an active `driver` profile; vehicle submissions are limited to the six approved categories. Passenger-role and prohibited-category negative tests passed.
+- Applied live migration `20261203181321` (`mapbox_only_route_provider_transitional`). The STAFF GO quote RPC now defaults to Mapbox and accepts Mapbox during the transition; TomTom remains temporarily accepted so the currently deployed function is not broken.
+- Verified there are currently 0 TomTom STAFF GO quote rows and 0 total STAFF GO quote rows.
+- Deployed `mapbox-provider-health` (JWT verification enabled). It reports only whether `MAPBOX_ACCESS_TOKEN` is configured as a secret-format token; it never returns the token and makes no Mapbox API request.
 
-## Required credentials
+## Required credentials and legal gate
 
-- GitHub Actions secret `MAPBOX_PUBLIC_TOKEN`: public client token for Flutter Maps SDK. The mobile CI guard confirms it is configured; the token value is hidden.
-- Supabase Edge Function secret `MAPBOX_ACCESS_TOKEN`: server-side least-privilege token for Directions and permanent Geocoding. It is a separate setting. The current Supabase integration does not expose a secret-write action, so this server secret has not been set or verified.
-- Never put a broad/secret token in an APK or browser bundle.
-
-## Legal and coverage gate
-
-MOONRIDE GO is a vehicle-use application. Mapbox's Terms require a separate development license for non-production use and a separate commercial license for production use under an active order. Live Mapbox vehicle-app usage must remain disabled until the required license is confirmed.
-
-Mapbox's current traffic coverage list includes Georgia, but real route accuracy, local traffic behavior, address-search coverage and user experience still require live account testing in Batumi. Geocoding v6 supports permanent address results when the request uses `permanent=true`; it does not provide a full POI catalogue. Search Box POI responses are temporary-use only and must not be saved as user favourites or durable place records without the corresponding licence/retention permission.
+- GitHub Actions `MAPBOX_PUBLIC_TOKEN`: configured and verified by CI. It is used only by mobile Maps SDK builds.
+- Supabase Edge Function `MAPBOX_ACCESS_TOKEN`: separate server-side secret for routing and permanent geocoding. The current Supabase integration exposes no secret inventory/write action, so its presence has not yet been verified or configured through this connection. Do not paste this token into chat or commit it.
+- MOONRIDE GO is a vehicle-use application. Mapbox's Terms require a separate development license for non-production vehicle-app use and a separate commercial license for production use under an active order. The current Mapbox pricing page also states that a Commercial Application License is required for vehicle-use services. Do not use live vehicle-app services until the applicable Mapbox order/licence is confirmed.
+- Georgia traffic and routing coverage, Batumi address lookup, traffic accuracy, and route behaviour still need live account testing after licensing and server credentials are ready. Permanent Geocoding is used for saved ride addresses; Search Box POI results are not saved as durable favourites.
 
 ## Deployment order
 
-1. Obtain Mapbox's required vehicle-use development/commercial licensing confirmation.
-2. Set and verify Supabase Edge Function secret `MAPBOX_ACCESS_TOKEN` using the Supabase project dashboard.
-3. Deploy Mapbox versions of `quote-route` and `staff-go-quote` together.
-4. Apply `20261203190000_mapbox_only_route_provider.sql` (transitional database guard).
-5. Test forward/reverse geocoding, Georgian and fallback language results, multi-stop route legs, STAFF GO single/separate modes and fare snapshots with isolated fixtures.
-6. Apply `20261203200000_remove_tomtom_route_provider.sql` (final database guard; it aborts if historical TomTom STAFF GO quote rows remain).
+1. Confirm Mapbox's applicable vehicle-use development/commercial licence and active order.
+2. Set `MAPBOX_ACCESS_TOKEN` in Supabase Dashboard → Edge Functions → Secrets, using a least-privilege secret token.
+3. Verify the token with the protected `mapbox-provider-health` function.
+4. Deploy Mapbox versions of `quote-route` and `staff-go-quote` together.
+5. Test Georgian/fallback geocoding, multi-stop Directions legs, STAFF GO single/separate modes and fare snapshots with isolated fixtures.
+6. Apply `20261203200000_remove_tomtom_route_provider.sql` only after route tests pass; it aborts if historical TomTom STAFF GO quote rows exist.
 7. Apply `20261203210000_mapbox_only_provider_config.sql` to switch active provider metadata from Yandex to Mapbox.
-8. Remove obsolete TomTom/Yandex secrets only after successful operation and confirmation no deployed function or client still reads them.
+8. Remove obsolete TomTom/Yandex secrets only after confirming no deployed function/client still reads them.
 
-The live Edge Functions and provider config have intentionally not been switched. Missing server token or licensing would make live quote/routing calls fail or create unlicensed Mapbox usage.
+**Current cutover status:** mobile app source and APK builds are ready; one safe transitional database step is live. Production server-side route functions and active provider metadata are intentionally not switched until the Supabase server token and Mapbox vehicle-use licence are verified.
