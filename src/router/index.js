@@ -11,6 +11,7 @@ import AdminVehicles from '@/components/AdminVehicles'
 import AdminBilling from '@/components/AdminBilling'
 import AdminSupport from '@/components/AdminSupport'
 import AdminSystemControls from '@/components/AdminSystemControls'
+import AdminLiveMap from '@/components/AdminLiveMap'
 
 Vue.use(Router)
 
@@ -28,6 +29,7 @@ const routes = [
   { path: '/adminBilling', component: AdminBilling, meta: { requiresMasterAdmin: true } },
   { path: '/adminSupport', component: AdminSupport, meta: { requiresMasterAdmin: true } },
   { path: '/adminControls', component: AdminSystemControls, meta: { requiresMasterAdmin: true } },
+  { path: '/adminLiveMap', component: AdminLiveMap, meta: { requiresMasterAdmin: true } },
   { path: '*', redirect: '/admin' }
 ]
 
