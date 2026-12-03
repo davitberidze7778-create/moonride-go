@@ -450,8 +450,7 @@ export default {
     L.tileLayer(
       `https://api.mapbox.com/styles/v1/mapbox/dark-v11/tiles/256/{z}/{x}/{y}?access_token=${process.env.VUE_APP_MAPBOX_PUBLIC_TOKEN || ''}`,
       {
-        attribution:
-          ''
+        attribution: '© Mapbox © OpenStreetMap'
       }
     ).addTo(map)
 
