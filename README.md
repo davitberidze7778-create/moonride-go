@@ -49,7 +49,7 @@ These are source/backend findings, not a statement that every workflow has passe
 ## Known production gaps
 
 - TBC and Bank of Georgia card charging are disabled until official provider integration, signed webhooks, idempotency, refunds and reconciliation are implemented and tested.
-- Driver sign-in currently supports email/password and Google through the shared role gate; phone OTP and self-registration remain outstanding.
+- MDriver now includes a phone OTP registration/sign-in flow and Google account registration through the server-verified `driver-register` function; SMS-provider delivery and real-device flow still require acceptance testing.
 - Driver routes are rendered with the shared Mapbox map layer. Full in-app turn-by-turn voice navigation is a separate licensed integration and is not yet enabled.
 - Driver background GPS has foreground-notification support in source, but must pass real-device tests for screen lock, Doze, app process restart and network recovery.
 - Ride ratings/reviews, general push-notification delivery, saved places and persisted language/notification preferences are not present in the audited public schema.
