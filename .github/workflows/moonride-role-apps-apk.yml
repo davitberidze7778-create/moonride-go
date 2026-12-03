@@ -11,6 +11,7 @@ on:
       - work/bolt-gap-closure-2026-11-30
       - work/production-readiness-2026-12-01
       - work/centralized-payments-2026-12-01
+      - work/mapbox-only-migration-2026-12-03
     paths:
       - "apps/driver/**"
       - "apps/admin/**"
