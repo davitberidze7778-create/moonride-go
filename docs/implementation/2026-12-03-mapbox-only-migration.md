@@ -29,12 +29,14 @@ Never put the server-side token in a Flutter or browser build.
 
 ## Deployment sequence
 
-1. Add and verify the GitHub public token secret and Supabase server token secret.
+1. Add and verify the GitHub public token secret and Supabase `MAPBOX_ACCESS_TOKEN` secret.
 2. Run Flutter analyze/tests and Vue build.
-3. Run the route-provider migration and deploy the Mapbox versions of `quote-route` and `staff-go-quote` together.
-4. Test forward/reverse search, multi-stop routes, traffic profile, STAFF GO single/separate modes, quote snapshots and fare calculations.
-5. Build and install Passenger, Driver and Admin APKs on a physical Android device.
-6. Remove old TomTom/Yandex secrets only after the Mapbox functions and apps have passed verification.
+3. Apply `20261203190000_mapbox_only_route_provider.sql` first. It allows both providers temporarily so the live TomTom function keeps working while Mapbox is deployed.
+4. Deploy the Mapbox versions of `quote-route` and `staff-go-quote` together.
+5. Test permanent forward/reverse geocoding, multi-stop routes, traffic profile, STAFF GO single/separate modes, quote snapshots and fare calculations.
+6. Apply `20261203200000_remove_tomtom_route_provider.sql` to remove TomTom from the database guard and constraint.
+7. Build and install Passenger, Driver and Admin APKs on a physical Android device.
+8. Remove old TomTom/Yandex secrets from GitHub and Supabase only after all Mapbox functions and apps have passed verification.
 
 ## Known remaining work
 
