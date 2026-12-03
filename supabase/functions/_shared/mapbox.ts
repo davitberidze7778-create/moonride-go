@@ -42,7 +42,7 @@ async function mapboxJson(url: URL, label: string): Promise<Record<string, any>>
   return data;
 }
 
-/** Search addresses and POIs using Mapbox Search Box's one-off forward endpoint. */
+/** Forward-geocode addresses with permanent storage rights for saved ride points. */
 export async function mapboxSearchPlaces(
   query: string,
   token: string,
@@ -53,11 +53,12 @@ export async function mapboxSearchPlaces(
   if (clean.length < 2) return [];
   if (near) assertCoordinate(near);
 
-  const url = new URL("https://api.mapbox.com/search/searchbox/v1/forward");
+  const url = new URL("https://api.mapbox.com/search/geocode/v6/forward");
   url.searchParams.set("q", clean);
   url.searchParams.set("access_token", token);
   url.searchParams.set("limit", String(Math.max(1, Math.min(limit, 10))));
-  url.searchParams.set("types", "poi,address,street,place,neighborhood,locality");
+  url.searchParams.set("types", "address,street,place,neighborhood,locality,postcode");
+  url.searchParams.set("permanent", "true");
   url.searchParams.set("language", "en");
   if (near) url.searchParams.set("proximity", `${near.longitude},${near.latitude}`);
 
@@ -82,7 +83,7 @@ export async function mapboxSearchPlaces(
   });
 }
 
-/** Reverse geocode a point using Mapbox Geocoding API v6. */
+/** Reverse geocode a point with permanent storage rights for saved ride points. */
 export async function mapboxReverseGeocode(
   longitude: number,
   latitude: number,
@@ -95,6 +96,7 @@ export async function mapboxReverseGeocode(
   url.searchParams.set("latitude", String(latitude));
   url.searchParams.set("limit", "1");
   url.searchParams.set("access_token", token);
+  url.searchParams.set("permanent", "true");
   const data = await mapboxJson(url, "reverse geocoding");
   const feature = Array.isArray(data.features) ? data.features[0] : undefined;
   if (!feature) return [];
