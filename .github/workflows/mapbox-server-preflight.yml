@@ -7,6 +7,11 @@ on:
       - work/moonridego-bolt-mapbox-integration-2026-12-03
     paths:
       - .github/workflows/mapbox-server-preflight.yml
+  pull_request:
+    branches:
+      - work/moonridego-finish-2026-12-02
+    paths:
+      - .github/workflows/mapbox-server-preflight.yml
 
 permissions:
   contents: read
