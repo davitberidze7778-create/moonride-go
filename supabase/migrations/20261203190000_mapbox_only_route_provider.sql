@@ -13,7 +13,7 @@ begin
     'public.go_staff_go_create_quote(uuid,jsonb,jsonb,text)'::regprocedure
   );
 
-  if position('p_route_provider not in (''tomtom'',''mapbox'',''admin_override'')' in v_definition) = 0 then
+  if position('p_route_provider not in (''tomtom'',''admin_override'')' in v_definition) = 0 then
     raise exception 'Expected legacy route-provider guard was not found; aborting migration safely.';
   end if;
 
@@ -25,15 +25,14 @@ begin
   v_definition := replace(
     v_definition,
     'p_route_provider not in (''tomtom'',''admin_override'')',
-    'p_route_provider not in (''mapbox'',''admin_override'')'
+    'p_route_provider not in (''tomtom'',''mapbox'',''admin_override'')'
   );
 
   if position('DEFAULT ''mapbox''::text' in v_definition) = 0
      or position('p_route_provider not in (''tomtom'',''mapbox'',''admin_override'')' in v_definition) = 0 then
-    raise exception 'Mapbox route-provider guard replacement failed; aborting migration safely.';
+    raise exception 'Mapbox transitional route-provider guard replacement failed; aborting migration safely.';
   end if;
 
   execute v_definition;
 end;
 $migration$;
-
