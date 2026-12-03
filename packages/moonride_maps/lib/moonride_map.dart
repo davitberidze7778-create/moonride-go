@@ -167,9 +167,10 @@ class _MoonrideMapState extends State<MoonrideMap> {
     return MapWidget(
       styleUri: MapboxStyles.DARK,
       viewport: CameraViewportState(
-        center: widget.center == null
-            ? null
-            : Point(coordinates: Position(widget.center!.longitude, widget.center!.latitude)),
+        center: Point(coordinates: Position(
+          widget.center?.longitude ?? 0,
+          widget.center?.latitude ?? 0,
+        )),
         zoom: widget.zoom,
       ),
       onMapCreated: _onMapCreated,
