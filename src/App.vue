@@ -59,7 +59,7 @@
         @click.stop="mobileDrawer = !mobileDrawer"
       />
       <div class="topbar-title">
-        <span>MOONRIDE GO</span>
+        <span>MOONRIDE ADMIN</span>
         <small> / MASTER ADMIN CONTROL CENTER</small>
       </div>
       <v-spacer />
