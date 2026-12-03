@@ -1,0 +1,47 @@
+name: MOONRIDE legacy web app build
+
+on:
+  push:
+    branches:
+      - work/mapbox-only-migration-2026-12-03
+    paths:
+      - "src/**"
+      - "public/**"
+      - "package.json"
+      - "vue.config.js"
+      - ".github/workflows/moonride-web-build.yml"
+  pull_request:
+    branches:
+      - "1.0"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-web:
+    name: Build Vue passenger/admin web app with Mapbox
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      VUE_APP_MAPBOX_PUBLIC_TOKEN: ${{ secrets.MAPBOX_PUBLIC_TOKEN }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+      - name: Verify Mapbox token
+        shell: bash
+        run: |
+          if [ -z "${VUE_APP_MAPBOX_PUBLIC_TOKEN:-}" ]; then
+            echo "::error::MAPBOX_PUBLIC_TOKEN repository secret is required for the web Mapbox client."
+            exit 1
+          fi
+          echo "Mapbox public token is configured; value is hidden."
+      - name: Install dependencies
+        run: npm install --legacy-peer-deps
+      - name: Build web app
+        run: npm run build
