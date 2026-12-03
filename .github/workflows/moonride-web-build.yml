@@ -43,5 +43,11 @@ jobs:
           echo "Mapbox public token is configured; value is hidden."
       - name: Install dependencies
         run: npm install --legacy-peer-deps
+      - name: Upload resolved npm lockfile
+        uses: actions/upload-artifact@v4
+        with:
+          name: moonride-web-package-lock
+          path: package-lock.json
+          retention-days: 3
       - name: Build web app
         run: npm run build
