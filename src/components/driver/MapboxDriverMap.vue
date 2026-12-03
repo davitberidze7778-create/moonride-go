@@ -119,10 +119,6 @@ export default {
 }
 </script>
 
-<style>
-@import "~maplibre-gl/dist/maplibre-gl.css";
-</style>
-
 <style scoped>
 .map-card{overflow:hidden;background:#102544;border:1px solid rgba(82,145,225,.2);border-radius:16px;margin-bottom:14px}
 .map-heading{height:58px;padding:0 12px 0 16px;display:flex;align-items:center;justify-content:space-between}
