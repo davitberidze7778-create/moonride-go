@@ -95,7 +95,7 @@ export default {
         { label: 'Rides & Quotes', to: '/adminActivity', icon: 'mdi-route' },
         { label: 'Tariffs & System Controls', to: '/adminControls', icon: 'mdi-cash-multiple' },
         { label: 'Cities & Zones', icon: 'mdi-map-marker-multiple-outline', disabled: true },
-        { label: 'Live Map', icon: 'mdi-map-outline', disabled: true },
+        { label: 'Live Map', to: '/adminLiveMap', icon: 'mdi-map-outline' },
         { label: 'Support', to: '/adminSupport', icon: 'mdi-headset' },
         { label: 'Finance', to: '/adminBilling', icon: 'mdi-wallet-outline' },
         { label: 'Reports', icon: 'mdi-chart-box-outline', disabled: true },
