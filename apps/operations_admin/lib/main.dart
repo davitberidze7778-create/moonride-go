@@ -1,9 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:moonride_core/moonride_core.dart';
+import 'package:moonride_maps/moonride_map.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 Future<void> main() async {
@@ -647,36 +647,17 @@ class _OperationsAdminHomeState extends State<OperationsAdminHome> {
           clipBehavior: Clip.antiAlias,
           child: SizedBox(
             height: 430,
-            child: FlutterMap(
-              options: MapOptions(initialCenter: LatLng(latitude, longitude), initialZoom: 12),
-              children: [
-                TileLayer(
-                  urlTemplate: moonrideTomTomApiKey.isNotEmpty
-                      ? 'https://api.tomtom.com/map/1/tile/basic/main/{z}/{x}/{y}.png?key=$moonrideTomTomApiKey'
-                      : 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                  maxNativeZoom: 19,
-                  userAgentPackageName: 'ge.moonride.operationsadmin',
+            child: MoonrideMap(
+              center: LatLng(latitude, longitude),
+              zoom: 12,
+              markers: points.map((driver) => MoonrideMapMarker(
+                point: LatLng(
+                  (driver['latitude'] as num).toDouble(),
+                  (driver['longitude'] as num).toDouble(),
                 ),
-                RichAttributionWidget(
-                  attributions: [
-                    TextSourceAttribution(moonrideTomTomApiKey.isNotEmpty ? '© TomTom' : '© OpenStreetMap contributors'),
-                  ],
-                ),
-                MarkerLayer(
-                  markers: points.map((driver) => Marker(
-                    point: LatLng(
-                      (driver['latitude'] as num).toDouble(),
-                      (driver['longitude'] as num).toDouble(),
-                    ),
-                    width: 44,
-                    height: 48,
-                    child: Container(
-                      decoration: const BoxDecoration(color: MoonrideColors.blue, shape: BoxShape.circle),
-                      child: const Icon(Icons.local_taxi, color: Colors.white, size: 25),
-                    ),
-                  )).toList(),
-                ),
-              ],
+                color: MoonrideColors.blue,
+                radius: 9,
+              )).toList(growable: false),
             ),
           ),
         ),
