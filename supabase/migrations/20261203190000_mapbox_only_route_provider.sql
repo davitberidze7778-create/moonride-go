@@ -3,7 +3,7 @@ alter table public.staff_go_quotes
 
 alter table public.staff_go_quotes
   add constraint staff_go_quotes_route_provider_check
-  check (route_provider = any (array['mapbox'::text, 'admin_override'::text]));
+  check (route_provider = any (array['tomtom'::text, 'mapbox'::text, 'admin_override'::text]));
 
 do $migration$
 declare
@@ -13,7 +13,7 @@ begin
     'public.go_staff_go_create_quote(uuid,jsonb,jsonb,text)'::regprocedure
   );
 
-  if position('p_route_provider not in (''tomtom'',''admin_override'')' in v_definition) = 0 then
+  if position('p_route_provider not in (''tomtom'',''mapbox'',''admin_override'')' in v_definition) = 0 then
     raise exception 'Expected legacy route-provider guard was not found; aborting migration safely.';
   end if;
 
@@ -29,7 +29,7 @@ begin
   );
 
   if position('DEFAULT ''mapbox''::text' in v_definition) = 0
-     or position('p_route_provider not in (''mapbox'',''admin_override'')' in v_definition) = 0 then
+     or position('p_route_provider not in (''tomtom'',''mapbox'',''admin_override'')' in v_definition) = 0 then
     raise exception 'Mapbox route-provider guard replacement failed; aborting migration safely.';
   end if;
 
