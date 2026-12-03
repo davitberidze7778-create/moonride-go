@@ -1,6 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2.57.0";
-import { yandexGeocode, yandexRoute } from "../_shared/yandex_maps.ts";
+import { mapboxReverseGeocode, mapboxRoute, mapboxSearchPlaces } from "../_shared/mapbox.ts";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -55,10 +55,10 @@ Deno.serve(async (req: Request) => {
 
     const body = await req.json();
 
+    const mapboxToken = Deno.env.get("MAPBOX_ACCESS_TOKEN");
     if (body?.action === "geocode" || body?.action === "reverse_geocode") {
-      const geocoderKey = Deno.env.get("YANDEX_GEOCODER_API_KEY");
-      if (!geocoderKey) {
-        return respond(503, { error: "Yandex Geocoder key missing. Add YANDEX_GEOCODER_API_KEY to Supabase Edge Function secrets." });
+      if (!mapboxToken) {
+        return respond(503, { error: "Mapbox server token is not configured." });
       }
 
       if (body.action === "geocode") {
@@ -69,7 +69,7 @@ Deno.serve(async (req: Request) => {
         const near = Number.isFinite(latitude) && Number.isFinite(longitude)
           ? { latitude: Number(latitude), longitude: Number(longitude) }
           : undefined;
-        const places = await yandexGeocode(query, geocoderKey, near, 6);
+        const places = await mapboxSearchPlaces(query, mapboxToken, near, 6);
         return respond(200, { places });
       }
 
@@ -79,7 +79,7 @@ Deno.serve(async (req: Request) => {
           latitude < -90 || latitude > 90 || longitude < -180 || longitude > 180) {
         return respond(400, { error: "Valid map coordinates are required for reverse geocoding." });
       }
-      const places = await yandexGeocode(`${Number(longitude)},${Number(latitude)}`, geocoderKey, undefined, 1);
+      const places = await mapboxReverseGeocode(Number(longitude), Number(latitude), mapboxToken);
       return respond(200, { places });
     }
 
@@ -104,8 +104,7 @@ Deno.serve(async (req: Request) => {
       return respond(200, { quoteId, categoryCode: item.category_code, selectedFare: Number(item.total_fare), currencyCode: item.currency_code, expiresAt: quote.expires_at });
     }
 
-    const yandexRouterKey = Deno.env.get("YANDEX_ROUTER_API_KEY");
-    if (!yandexRouterKey) return respond(503, { error: "Yandex Router key missing. Add YANDEX_ROUTER_API_KEY to Supabase Edge Function secrets." });
+    if (!mapboxToken) return respond(503, { error: "Mapbox server token is not configured." });
     const cityId = typeof body?.cityId === "string" ? body.cityId : "";
     if (!cityId) return respond(400, { error: "City ID is required." });
     const points = validatePoints(body.points);
@@ -113,7 +112,7 @@ Deno.serve(async (req: Request) => {
       .select("id,is_active,service_enabled").eq("id", cityId).maybeSingle();
     if (cityError || !city || !city.is_active || !city.service_enabled) return respond(409, { error: "GO service is not active in this city." });
 
-    const segments = await yandexRoute(points, yandexRouterKey);
+    const segments = await mapboxRoute(points, mapboxToken);
 
     const { data: quoteId, error: createErr } = await userClient.rpc("go_create_ride_quote", { p_city_id: cityId, p_points: points });
     if (createErr || !quoteId) return respond(409, { error: createErr?.message || "Could not create GO quote." });
@@ -132,7 +131,7 @@ Deno.serve(async (req: Request) => {
     const { error: legErr } = await adminClient.from("ride_route_legs").insert(rows);
     if (legErr) {
       await adminClient.from("ride_quotes").update({ status: "cancelled" }).eq("id", quoteId);
-      return respond(500, { error: "Could not save verified Yandex route." });
+      return respond(500, { error: "Could not save verified Mapbox route." });
     }
 
     const { data: options, error: priceErr } = await userClient.rpc("go_calculate_ride_quote", { p_quote_id: quoteId, p_wait_minutes: 0 });
