@@ -169,6 +169,7 @@ export default {
       url.searchParams.set('longitude', String(Number(longitude)))
       url.searchParams.set('latitude', String(Number(latitude)))
       url.searchParams.set('language', 'ka,en')
+      url.searchParams.set('permanent', 'true')
       url.searchParams.set('access_token', mapboxToken)
       const response = await fetch(url.toString())
       if (!response.ok) throw new Error('Mapbox მისამართის ამოცნობა ვერ მოხერხდა.')
