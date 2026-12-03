@@ -69,7 +69,7 @@ Deno.serve(async (req: Request) => {
         const near = Number.isFinite(latitude) && Number.isFinite(longitude)
           ? { latitude: Number(latitude), longitude: Number(longitude) }
           : undefined;
-        const places = await mapboxSearchPlaces(query, mapboxToken, near, 6);
+        const places = await mapboxSearchPlaces(query, mapboxToken, near, 6, 'ka,en,ru,tr');
         return respond(200, { places });
       }
 
@@ -79,7 +79,7 @@ Deno.serve(async (req: Request) => {
           latitude < -90 || latitude > 90 || longitude < -180 || longitude > 180) {
         return respond(400, { error: "Valid map coordinates are required for reverse geocoding." });
       }
-      const places = await mapboxReverseGeocode(Number(longitude), Number(latitude), mapboxToken);
+      const places = await mapboxReverseGeocode(Number(longitude), Number(latitude), mapboxToken, 'ka,en,ru,tr');
       return respond(200, { places });
     }
 
