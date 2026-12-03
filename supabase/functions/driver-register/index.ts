@@ -51,7 +51,7 @@ Deno.serve(async (req: Request) => {
 
     const provider = String(user.app_metadata?.provider ?? "");
     const phoneConfirmed = Boolean(user.phone && user.phone_confirmed_at);
-    if (provider === "phone" && !phoneConfirmed) {
+    if (user.phone && !phoneConfirmed) {
       return respond(403, { error: "Verify the phone number before registering as a driver." });
     }
 
@@ -62,8 +62,8 @@ Deno.serve(async (req: Request) => {
       .maybeSingle();
 
     if (profileReadError) return respond(500, { error: "Could not verify the account profile." });
-    if (existing?.account_status === "suspended") {
-      return respond(403, { error: "This account is suspended." });
+    if (existing && existing.account_status !== "active") {
+      return respond(403, { error: "This account is not active." });
     }
     if (existing && !["passenger", "driver"].includes(existing.role)) {
       return respond(403, { error: "This account cannot be registered as a driver." });
