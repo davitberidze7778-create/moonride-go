@@ -1,7 +1,7 @@
 name: moonride_drive
 description: MOONRIDE Drive Android app.
 publish_to: "none"
-version: 1.0.1+101
+version: 1.1.0+102
 environment:
   sdk: ">=3.9.0 <4.0.0"
 dependencies:
@@ -13,8 +13,6 @@ dependencies:
     path: ../../packages/moonride_maps
   supabase_flutter: ^2.18.3
   geolocator: ^14.0.2
-  yandex_maps_mapkit: ^4.45.0
-  yandex_maps_navikit: ^4.45.0
   latlong2: ^0.10.1
   file_picker: ^10.3.10
   url_launcher: ^6.3.2

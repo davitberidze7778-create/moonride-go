@@ -3,13 +3,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:moonride_core/moonride_core.dart';
 
 void main() {
-  testWidgets('Moonride Admin shared brand mark renders', (tester) async {
+  testWidgets('MOONRIDE shared logo renders', (tester) async {
     await tester.pumpWidget(MaterialApp(
       theme: moonrideTheme,
       home: const Scaffold(body: Center(child: MoonrideBrandMark())),
     ));
-    expect(find.text('M'), findsOneWidget);
-    expect(find.byIcon(Icons.location_pin), findsOneWidget);
+    expect(find.byType(MoonrideBrandMark), findsOneWidget);
+    await tester.pumpAndSettle();
+    expect(find.bySemanticsLabel('MOONRIDE logo'), findsOneWidget);
     expect(moonrideTheme.brightness, Brightness.dark);
     expect(moonrideTheme.scaffoldBackgroundColor, MoonrideColors.navyDeep);
     expect(MoonrideColors.blue, const Color(0xFF1769D2));

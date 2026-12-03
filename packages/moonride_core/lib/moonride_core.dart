@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
@@ -9,9 +10,6 @@ const moonrideSupabaseUrl = String.fromEnvironment(
   defaultValue: 'https://ewdkhekztkzugrmsknay.supabase.co',
 );
 const moonrideGoogleServerClientId = String.fromEnvironment('GOOGLE_SERVER_CLIENT_ID');
-const moonrideYandexMapKitApiKey = String.fromEnvironment('YANDEX_MAPKIT_API_KEY');
-const moonrideTomTomApiKey = String.fromEnvironment('TOMTOM_API_KEY');
-const moonrideMapboxAccessToken = String.fromEnvironment('MAPBOX_ACCESS_TOKEN');
 const moonridePublishableKey = String.fromEnvironment(
   'SUPABASE_PUBLISHABLE_KEY',
   defaultValue: 'sb_publishable_bshUTophPUo2GGLjJCpe7w_v_F_lzyol',
@@ -135,30 +133,13 @@ class MoonrideBrandMark extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: size,
-      height: size,
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          Text(
-            'M',
-            style: TextStyle(
-              color: MoonrideColors.ice,
-              fontSize: size * 0.82,
-              height: 1,
-              fontWeight: FontWeight.w900,
-            ),
-          ),
-          Positioned(
-            top: 0,
-            child: Icon(
-              Icons.location_pin,
-              color: MoonrideColors.blueBright,
-              size: size * 0.43,
-            ),
-          ),
-        ],
+    return SizedBox.square(
+      dimension: size,
+      child: SvgPicture.asset(
+        'assets/moonride-app-icon.svg',
+        package: 'moonride_core',
+        fit: BoxFit.contain,
+        semanticsLabel: 'MOONRIDE logo',
       ),
     );
   }
@@ -223,7 +204,7 @@ class _MoonrideSplashGateState extends State<_MoonrideSplashGate>
   @override
   void initState() {
     super.initState();
-    Timer(const Duration(seconds: 5), () {
+    Timer(const Duration(milliseconds: 1800), () {
       if (mounted) setState(() => _showApp = true);
     });
   }

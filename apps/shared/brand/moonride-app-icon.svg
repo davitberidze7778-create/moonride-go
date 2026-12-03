@@ -1,29 +1,27 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#092B5B"/>
-      <stop offset="0.55" stop-color="#061A3E"/>
-      <stop offset="1" stop-color="#020D26"/>
-    </linearGradient>
-    <linearGradient id="pinYellow" x1="0" y1="0" x2="0.9" y2="1">
-      <stop offset="0" stop-color="#FFF4A3"/>
-      <stop offset="0.45" stop-color="#FFD43B"/>
-      <stop offset="1" stop-color="#F0A900"/>
-    </linearGradient>
-    <linearGradient id="silver" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#FFFFFF"/>
-      <stop offset="0.55" stop-color="#DCEBFF"/>
-      <stop offset="1" stop-color="#8EAFE0"/>
-    </linearGradient>
-    <filter id="glow" x="-40%" y="-40%" width="180%" height="180%">
-      <feGaussianBlur stdDeviation="24" result="blur"/>
-      <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
-    </filter>
+    <linearGradient id="bg" x1="0" y1="0" x2="0.94" y2="1"><stop offset="0" stop-color="#071E55"/><stop offset="0.48" stop-color="#06163E"/><stop offset="1" stop-color="#02091F"/></linearGradient>
+    <linearGradient id="edge" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#68C4FF"/><stop offset="0.3" stop-color="#126BFF"/><stop offset="0.75" stop-color="#073EAC"/><stop offset="1" stop-color="#2FA8FF"/></linearGradient>
+    <linearGradient id="pin" x1="0.25" y1="0" x2="0.82" y2="1"><stop offset="0" stop-color="#FFF7B7"/><stop offset="0.22" stop-color="#FFE74E"/><stop offset="0.62" stop-color="#FFC900"/><stop offset="1" stop-color="#E99B00"/></linearGradient>
+    <linearGradient id="silver" x1="0.18" y1="0" x2="0.9" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="0.25" stop-color="#EAF1FF"/><stop offset="0.55" stop-color="#C6D4F0"/><stop offset="0.78" stop-color="#F8FBFF"/><stop offset="1" stop-color="#A7BCE5"/></linearGradient>
+    <linearGradient id="silverSide" x1="0" y1="0" x2="0.9" y2="1"><stop offset="0" stop-color="#94A9D0"/><stop offset="0.55" stop-color="#647EA9"/><stop offset="1" stop-color="#DDE8FF"/></linearGradient>
+    <radialGradient id="halo" cx="50%" cy="48%" r="55%"><stop offset="0" stop-color="#1B4FB8" stop-opacity="0.45"/><stop offset="1" stop-color="#07163D" stop-opacity="0"/></radialGradient>
+    <clipPath id="iconClip"><rect x="10" y="10" width="1004" height="1004" rx="224"/></clipPath>
   </defs>
-  <rect width="1024" height="1024" rx="225" fill="url(#bg)"/>
-  <path d="M-30 850 C220 730 385 795 575 690 S850 545 1080 520" fill="none" stroke="#1379FF" stroke-width="35" opacity=".28"/>
-  <path d="M-10 915 C225 800 390 850 590 745 S850 615 1070 595" fill="none" stroke="#42C7FF" stroke-width="16" opacity=".5"/>
-  <path d="M122 785 L220 390 Q232 345 282 345 L405 345 Q443 345 472 378 L512 425 L552 378 Q581 345 619 345 L742 345 Q792 345 804 390 L902 785 L727 785 L665 520 L512 735 L359 520 L297 785 Z" fill="url(#silver)" filter="url(#glow)"/>
-  <path d="M512 115 C408 115 323 199 323 303 C323 438 512 590 512 590 C512 590 701 438 701 303 C701 199 616 115 512 115 Z" fill="url(#pinYellow)" stroke="#FFF0A6" stroke-width="13" filter="url(#glow)"/>
-  <circle cx="512" cy="300" r="68" fill="#F6FBFF" stroke="#0B2B5A" stroke-width="26"/>
+  <g clip-path="url(#iconClip)">
+    <rect width="1024" height="1024" fill="url(#bg)"/>
+    <rect width="1024" height="1024" fill="url(#halo)"/>
+    <path d="M-70 215 C190 60 330 120 505 52 S850 16 1095 120" fill="none" stroke="#174FB6" stroke-width="46" opacity="0.11"/>
+    <path d="M-40 940 C220 815 380 865 565 780 S860 630 1080 665" fill="none" stroke="#155DCE" stroke-width="38" opacity="0.10"/>
+    <rect x="8" y="8" width="1008" height="1008" rx="226" fill="none" stroke="url(#edge)" stroke-width="16" opacity="0.96"/>
+    <rect x="24" y="24" width="976" height="976" rx="212" fill="none" stroke="#78BFFF" stroke-width="2" opacity="0.2"/>
+    <path d="M138 804 L256 427 C281 348 350 327 416 388 L512 492 L608 388 C674 327 743 348 768 427 L886 804 L714 804 L652 590 L512 748 L372 590 L310 804 Z" fill="url(#silverSide)" opacity="0.82" transform="translate(0 13)"/>
+    <path d="M142 792 L258 430 C282 356 348 338 410 394 L512 500 L614 394 C676 338 742 356 766 430 L882 792 L724 792 L656 584 L512 738 L368 584 L300 792 Z" fill="url(#silver)" stroke="#F8FBFF" stroke-width="5" stroke-linejoin="round"/>
+    <path d="M174 770 L278 450 C300 388 342 373 386 411 L512 538 L638 411 C682 373 724 388 746 450 L850 770" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" opacity="0.42"/>
+    <path d="M305 792 L372 594 L512 742 L652 594 L719 792" fill="none" stroke="#6E87B5" stroke-width="8" stroke-linejoin="round" opacity="0.26"/>
+    <path d="M512 112 C419 112 348 184 348 276 C348 394 512 548 512 548 C512 548 676 394 676 276 C676 184 605 112 512 112 Z" fill="url(#pin)" stroke="#FFE98A" stroke-width="8"/>
+    <path d="M390 265 C396 198 446 151 512 151" fill="none" stroke="#FFFBD1" stroke-width="13" stroke-linecap="round" opacity="0.52"/>
+    <circle cx="512" cy="274" r="62" fill="#03122F" stroke="#E7A900" stroke-width="11"/>
+    <circle cx="512" cy="274" r="49" fill="#06183A" opacity="0.95"/>
+  </g>
 </svg>

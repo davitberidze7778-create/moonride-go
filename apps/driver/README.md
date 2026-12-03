@@ -1,6 +1,6 @@
-# MoonrideDrive
+# MDriver
 
-Classic Blue Flutter Android driver app. Uses the shared `moonride_core` package and the authenticated `driver` profile role.
+Classic Blue Flutter Android driver app named MDriver. Uses the shared `moonride_core` package and the authenticated `driver` profile role.
 
 ## Currently connected
 - Supabase sign-in and role/suspended-account checks.

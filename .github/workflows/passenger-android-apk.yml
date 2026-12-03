@@ -1,4 +1,4 @@
-name: MOONRIDE GO Passenger Android APK
+name: MoonrideGo Android APK
 # Rebuild passenger on the unified STAFF GO three-app release commit.
 
 on:
@@ -13,6 +13,8 @@ on:
       - build/moonride-complete-classic-blue-2026-11-30
       - work/bolt-gap-closure-2026-11-30
       - work/production-readiness-2026-12-01
+      - work/centralized-payments-2026-12-01
+      - work/moonridego-finish-2026-12-02
     paths:
       - "apps/passenger/**"
       - "packages/moonride_core/**"
@@ -33,7 +35,7 @@ concurrency:
 
 jobs:
   build-passenger-apk:
-    name: Build Passenger APK
+    name: Build MoonrideGo APK
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
@@ -44,7 +46,7 @@ jobs:
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: "17"
+          java-version: "21"
 
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
@@ -124,6 +126,20 @@ jobs:
               if marker < 0:
                   raise SystemExit("MainActivity declaration not found in generated AndroidManifest.xml")
               content = content[:marker] + intent_filter + content[marker:]
+          # Return from the bank's hosted checkout to the passenger app.
+          if 'android:host="payment-return"' not in content:
+              payment_filter = """
+                  <intent-filter>
+                      <action android:name="android.intent.action.VIEW" />
+                      <category android:name="android.intent.category.DEFAULT" />
+                      <category android:name="android.intent.category.BROWSABLE" />
+                      <data android:scheme="ge.moonride.passenger" android:host="payment-return" />
+                  </intent-filter>
+              """
+              marker = content.rfind("</activity>")
+              if marker < 0:
+                  raise SystemExit("MainActivity declaration not found for payment return link")
+              content = content[:marker] + payment_filter + content[marker:]
           content = content.replace('android:label="passenger"', 'android:label="MoonrideGo"', 1)
           manifest.write_text(content)
           PY
@@ -142,52 +158,30 @@ jobs:
         working-directory: apps/passenger
         run: flutter pub get
 
-      - name: Analyze Passenger source
+      - name: Analyze MoonrideGo source
         working-directory: apps/passenger
         run: flutter analyze --no-pub --no-fatal-infos --no-fatal-warnings
 
-      - name: Run Passenger tests
+      - name: Run MoonrideGo tests
         working-directory: apps/passenger
         run: flutter test --no-pub
 
-      - name: Verify Yandex MapKit key is configured
-        env:
-          YANDEX_MAPKIT_API_KEY: ${{ secrets.YANDEX_MAPKIT_API_KEY }}
-        shell: bash
-        run: |
-          if [ -z "${YANDEX_MAPKIT_API_KEY:-}" ]; then
-            echo "::error::YANDEX_MAPKIT_API_KEY repository secret is required for the embedded Yandex map."
-            exit 1
-          fi
-          echo "Yandex MapKit key is configured; value is hidden."
-
-      - name: Verify Google Web OAuth client ID is configured
-        env:
-          GOOGLE_SERVER_CLIENT_ID: ${{ secrets.GOOGLE_SERVER_CLIENT_ID }}
-        shell: bash
-        run: |
-          if [ -z "${GOOGLE_SERVER_CLIENT_ID:-}" ]; then
-            echo "::error::GOOGLE_SERVER_CLIENT_ID repository secret is required for Android Google Sign-In."
-            exit 1
-          fi
-          echo "Google Web OAuth client ID is configured; value is hidden."
-
-      - name: Build Passenger release APK
+      - name: Build MoonrideGo release APK
         working-directory: apps/passenger
         env:
-          YANDEX_MAPKIT_API_KEY: ${{ secrets.YANDEX_MAPKIT_API_KEY }}
+          MAPBOX_ACCESS_TOKEN: ${{ secrets.MAPBOX_ACCESS_TOKEN }}
           GOOGLE_SERVER_CLIENT_ID: ${{ secrets.GOOGLE_SERVER_CLIENT_ID }}
         run: |
           flutter build apk --release --target-platform android-arm \
             --dart-define=SUPABASE_URL=https://ewdkhekztkzugrmsknay.supabase.co \
             --dart-define=SUPABASE_PUBLISHABLE_KEY=sb_publishable_bshUTophPUo2GGLjJCpe7w_vF_lzyol \
-            --dart-define=YANDEX_MAPKIT_API_KEY="$YANDEX_MAPKIT_API_KEY" \
+            --dart-define=MAPBOX_ACCESS_TOKEN="$MAPBOX_ACCESS_TOKEN" \
             --dart-define=GOOGLE_SERVER_CLIENT_ID="$GOOGLE_SERVER_CLIENT_ID"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: moonride-passenger-j8-apk
+          name: MoonrideGo-APK
           path: apps/passenger/build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error
           retention-days: 14

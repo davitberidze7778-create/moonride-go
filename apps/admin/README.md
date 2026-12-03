@@ -1,6 +1,6 @@
-# MOONRIDE MASTER
+# MOONRIDE
 
-Classic Blue Flutter Android global Master Admin app. The scoped city/region/country Operations Admin is a separate app under `apps/operations_admin`. Access is restricted by the shared role gate to active `master_admin` profiles.
+Classic Blue Flutter Android global Master Admin app named MOONRIDE. The scoped city/region/country Operations Admin is a separate app under `apps/operations_admin`. Access is restricted by the shared role gate to active `master_admin` profiles.
 
 ## Currently connected
 - Dashboard reads passenger, driver, vehicle, ride and online-driver data.

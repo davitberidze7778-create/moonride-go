@@ -1,0 +1,4 @@
+project_id = "ewdkhekztkzugrmsknay"
+
+[functions.moonride-payments]
+verify_jwt = false

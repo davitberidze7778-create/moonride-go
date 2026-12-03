@@ -1,4 +1,4 @@
-# MOONRIDE GO — Passenger Android
+# MoonrideGo — Passenger Android
 
 Flutter passenger app using Supabase GO services and TomTom Orbis Map Display / Search / Routing APIs.
 

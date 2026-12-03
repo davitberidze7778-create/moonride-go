@@ -20,9 +20,11 @@ void main() {
     expect(app.theme?.scaffoldBackgroundColor, const Color(0xFF071B34));
   });
 
-  testWidgets('MOONRIDE GO brand mark renders', (tester) async {
+  testWidgets('MoonrideGo displays the approved logo', (tester) async {
     await tester.pumpWidget(const MaterialApp(home: BrandMark()));
-    expect(find.text('M'), findsOneWidget);
+    expect(find.byType(BrandMark), findsOneWidget);
+    await tester.pumpAndSettle();
+    expect(find.bySemanticsLabel('MOONRIDE logo'), findsOneWidget);
   });
 
   testWidgets('launch gate keeps the branded splash during its first seconds',
@@ -35,9 +37,9 @@ void main() {
       ),
     );
     expect(find.byType(BrandMark), findsOneWidget);
-    await tester.pump(const Duration(seconds: 4));
+    await tester.pump(const Duration(milliseconds: 1600));
     expect(find.byType(BrandMark), findsOneWidget);
-    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(milliseconds: 250));
     expect(find.byKey(const Key('auth-ready')), findsOneWidget);
   });
 

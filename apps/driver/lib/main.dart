@@ -6,16 +6,13 @@ import 'package:file_picker/file_picker.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:moonride_core/moonride_core.dart';
 import 'package:moonride_core/moonride_support_sos.dart';
-import 'package:moonride_maps/moonride_yandex_map.dart';
-import 'package:yandex_maps_mapkit/init.dart' as yandex_init;
+import 'package:moonride_maps/moonride_mapbox_map.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'staff_go_page.dart';
 
 Future<void> main() async {
   await initializeMoonride();
-  if (moonrideYandexMapKitApiKey.isNotEmpty) {
-    await yandex_init.initMapkit(apiKey: moonrideYandexMapKitApiKey);
-  }
+  initializeMoonrideMapbox();
   runApp(const MoonrideDriveApp());
 }
 
@@ -23,7 +20,7 @@ class MoonrideDriveApp extends StatelessWidget {
   const MoonrideDriveApp({super.key});
   @override
   Widget build(BuildContext context) => MoonrideApp(
-    appName: 'MoonrideDrive',
+    appName: 'MDriver',
     expectedRole: 'driver',
     allowGoogleAuth: true,
     homeBuilder: (context, user, profile) => DriverHome(user: user, profile: profile),
@@ -93,7 +90,7 @@ class _DriverHomeState extends State<DriverHome> {
       final offerRides = offerRideIds.isEmpty
           ? <Map<String, dynamic>>[]
           : _asMaps(await _db.from('go_rides')
-              .select('id,pickup_address,dropoff_address,fare_amount,currency_code,category_code,payment_method')
+              .select('id,pickup_address,dropoff_address,fare_amount,currency_code,category_code,payment_method,payment_status')
               .inFilter('id', offerRideIds));
 
       var activeRouteLines = <List<LatLng>>[];
@@ -212,7 +209,7 @@ class _DriverHomeState extends State<DriverHome> {
             distanceFilter: 15,
             intervalDuration: const Duration(seconds: 10),
             foregroundNotificationConfig: const ForegroundNotificationConfig(
-              notificationTitle: 'MOONRIDE Drive',
+              notificationTitle: 'MDriver',
               notificationText: 'მძღოლის GPS აქტიურია ონლაინ რეჟიმში',
               enableWakeLock: true,
             ),
@@ -378,10 +375,15 @@ class _DriverHomeState extends State<DriverHome> {
         query['lon_to'] = (pickup['longitude'] as num).toString();
       }
 
+      final destination = points.last;
+      final latitude = (destination['latitude'] as num).toString();
+      final longitude = (destination['longitude'] as num).toString();
+      // Keep navigation external as previously selected, but do not force
+      // Yandex. Android opens the user's chosen geo/map handler.
       final uri = Uri(
-        scheme: 'yandexnavi',
-        host: 'build_route_on_map',
-        queryParameters: query,
+        scheme: 'geo',
+        path: '$latitude,$longitude',
+        queryParameters: {'q': '$latitude,$longitude'},
       );
       if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
         throw Exception('ნავიგაციის გახსნა ვერ მოხერხდა.');
@@ -537,7 +539,7 @@ class _DriverHomeState extends State<DriverHome> {
         ? LatLng(dropLat, dropLon)
         : null;
     return SizedBox.expand(
-      child: MoonrideYandexMap(
+      child: MoonrideMapboxMap(
         center: current ?? pickup,
         pickup: pickup,
         destination: destination,
@@ -665,9 +667,12 @@ class _DriverHomeState extends State<DriverHome> {
           'სისტემის ფასი: ' + _money(ride['fare_amount']) + ' ' + (ride['currency_code'] ?? 'GEL').toString(),
           style: const TextStyle(fontWeight: FontWeight.w900, color: MoonrideColors.blueBright, fontSize: 18),
         ),
-        Text('კატეგორია: ' + (ride['category_code'] ?? '—').toString() +
-          ' • გადახდა: ' + (ride['payment_method'] ?? '—').toString(),
+        Text('კატეგორია: ' + (ride['category_code'] ?? '—').toString(),
           style: const TextStyle(color: MoonrideColors.muted, fontSize: 11)),
+        Text(
+          _driverPaymentLabel(ride),
+          style: const TextStyle(color: MoonrideColors.success, fontSize: 11, fontWeight: FontWeight.w700),
+        ),
       ] else
         const Padding(
           padding: EdgeInsets.only(top: 8),
@@ -803,6 +808,17 @@ class _DriverHomeState extends State<DriverHome> {
     title: Text(title, style: const TextStyle(fontSize: 12, color: MoonrideColors.muted)),
     subtitle: Text((value ?? '—').toString()),
   );
+
+  String _driverPaymentLabel(Map<String, dynamic> ride) {
+    final method = (ride['payment_method'] ?? '').toString();
+    final status = (ride['payment_status'] ?? '').toString();
+    if (method == 'cash') return 'გადახდა: ნაღდი ფული მძღოლთან';
+    if (method == 'wallet' && status == 'paid') return 'გადახდა: MOONRIDE Wallet-ით შესრულებულია';
+    if ((method == 'bog_card' || method == 'tbc_card') && status == 'paid') {
+      return 'გადახდა: ონლაინ გადახდა შესრულებულია';
+    }
+    return 'გადახდის სტატუსი მოწმდება';
+  }
 
   Widget _rideCard(Map<String, dynamic> ride, {bool action = false}) {
     final label = switch (ride['status']) {

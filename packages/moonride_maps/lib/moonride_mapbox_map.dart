@@ -1,0 +1,180 @@
+import 'package:flutter/material.dart';
+import 'package:latlong2/latlong.dart';
+import 'package:mapbox_maps_flutter/mapbox_maps_flutter.dart' as mb;
+
+/// Shared Mapbox SDK bootstrap. The public token is injected at build time
+/// through MAPBOX_ACCESS_TOKEN and is never committed to the repository.
+const moonrideMapboxAccessToken =
+    String.fromEnvironment('MAPBOX_ACCESS_TOKEN');
+
+void initializeMoonrideMapbox() {
+  if (moonrideMapboxAccessToken.isNotEmpty) {
+    mb.MapboxOptions.setAccessToken(moonrideMapboxAccessToken);
+  }
+}
+
+/// One Mapbox renderer shared by MoonrideGo, MDriver and MOONRIDE.
+/// Route quotes and dispatch remain backend-owned; this widget only renders
+/// coordinates already supplied by the applications.
+class MoonrideMapboxMap extends StatefulWidget {
+  const MoonrideMapboxMap({
+    super.key,
+    this.center,
+    this.pickup,
+    this.destination,
+    this.driverPosition,
+    this.markers = const [],
+    this.routeLines = const [],
+    this.onTap,
+    this.zoom = 15,
+    this.emptyMessage = 'მდებარეობის საჩვენებლად ჩართე GPS.',
+  });
+
+  final LatLng? center;
+  final LatLng? pickup;
+  final LatLng? destination;
+  final LatLng? driverPosition;
+  final List<LatLng> markers;
+  final List<List<LatLng>> routeLines;
+  final ValueChanged<LatLng>? onTap;
+  final double zoom;
+  final String emptyMessage;
+
+  @override
+  State<MoonrideMapboxMap> createState() => _MoonrideMapboxMapState();
+}
+
+class _MoonrideMapboxMapState extends State<MoonrideMapboxMap> {
+  mb.MapboxMap? _map;
+  mb.CircleAnnotationManager? _circleManager;
+  mb.PolylineAnnotationManager? _lineManager;
+
+  @override
+  void didUpdateWidget(covariant MoonrideMapboxMap oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _renderAnnotations();
+    final nextCenter = widget.center ?? widget.pickup;
+    final oldCenter = oldWidget.center ?? oldWidget.pickup;
+    if (nextCenter != null && nextCenter != oldCenter) {
+      _map?.setCamera(mb.CameraOptions(
+        center: mb.Point(
+          coordinates: mb.Position(nextCenter.longitude, nextCenter.latitude),
+        ),
+        zoom: widget.zoom,
+      ));
+    }
+  }
+
+  Future<void> _onMapCreated(mb.MapboxMap map) async {
+    _map = map;
+    _circleManager = await map.annotations.createCircleAnnotationManager();
+    _lineManager = await map.annotations.createPolylineAnnotationManager();
+    map.addInteraction(mb.TapInteraction.onMap((context) {
+      final coordinate = context.point.coordinates;
+      widget.onTap?.call(LatLng(coordinate.lat.toDouble(), coordinate.lng.toDouble()));
+    }));
+    await _renderAnnotations();
+  }
+
+  Future<void> _renderAnnotations() async {
+    final circles = _circleManager;
+    final lines = _lineManager;
+    if (circles == null || lines == null) return;
+
+    await circles.deleteAll();
+    await lines.deleteAll();
+
+    final circleOptions = <mb.CircleAnnotationOptions>[];
+    void addPoint(LatLng? point, int color, double radius) {
+      if (point == null) return;
+      circleOptions.add(mb.CircleAnnotationOptions(
+        geometry: mb.Point(
+          coordinates: mb.Position(point.longitude, point.latitude),
+        ),
+        circleColor: color,
+        circleRadius: radius,
+        circleStrokeColor: Colors.white.value,
+        circleStrokeWidth: 2,
+      ));
+    }
+
+    addPoint(widget.center, Color(0xFF4B9BFF).value, 7);
+    addPoint(widget.pickup, Color(0xFF32C987).value, 9);
+    addPoint(widget.destination, Color(0xFFFFC45C).value, 9);
+    addPoint(widget.driverPosition, Color(0xFF1769D2).value, 9);
+    for (final point in widget.markers) {
+      addPoint(point, Color(0xFF4B9BFF).value, 8);
+    }
+    if (circleOptions.isNotEmpty) {
+      await circles.createMulti(circleOptions);
+    }
+
+    final lineOptions = <mb.PolylineAnnotationOptions>[];
+    for (final route in widget.routeLines) {
+      if (route.length < 2) continue;
+      lineOptions.add(mb.PolylineAnnotationOptions(
+        geometry: mb.LineString(coordinates: route
+            .map((point) => mb.Position(point.longitude, point.latitude))
+            .toList(growable: false)),
+        lineColor: Color(0xFF168BFF).value,
+        lineWidth: 5,
+      ));
+    }
+    if (lineOptions.isNotEmpty) {
+      await lines.createMulti(lineOptions);
+    }
+  }
+
+  @override
+  void dispose() {
+    _circleManager?.deleteAll();
+    _lineManager?.deleteAll();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (moonrideMapboxAccessToken.isEmpty) {
+      return ColoredBox(
+        color: Theme.of(context).colorScheme.surface,
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(20),
+            child: Text(
+              'რუკის სერვისი კონფიგურაციის დასრულების შემდეგ ჩაირთვება.',
+              textAlign: TextAlign.center,
+            ),
+          ),
+        ),
+      );
+    }
+
+    final initialCenter = widget.center ?? widget.pickup;
+    if (initialCenter == null) {
+      return ColoredBox(
+        color: Theme.of(context).colorScheme.surface,
+        child: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(20),
+            child: Text(widget.emptyMessage, textAlign: TextAlign.center),
+          ),
+        ),
+      );
+    }
+
+    return mb.MapWidget(
+      key: const ValueKey('moonride-mapbox-map'),
+      styleUri: mb.MapboxStyles.DARK,
+      viewport: mb.CameraViewportState(
+        center: mb.Point(
+          coordinates: mb.Position(
+            initialCenter.longitude,
+            initialCenter.latitude,
+          ),
+        ),
+        zoom: widget.zoom,
+      ),
+      onMapCreated: _onMapCreated,
+    );
+  }
+}
