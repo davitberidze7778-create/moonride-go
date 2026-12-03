@@ -21,9 +21,9 @@ Mapbox is the only map, search and road-routing provider for Passenger, Driver, 
 
 ## Required credentials before release
 
-- GitHub Actions secret `MAPBOX_PUBLIC_TOKEN`: the Mapbox public token used by Flutter and Vue clients.
-- Supabase Edge Function secret `MAPBOX_ACCESS_TOKEN`: a separate server-side token with only the API scopes needed for Directions, Search Box and Geocoding.
-- Mapbox Navigation SDK Downloads token and commercial application license review if full in-app turn-by-turn voice navigation is enabled.
+- GitHub Actions secret `MAPBOX_PUBLIC_TOKEN`: the Mapbox public token used by Flutter and Vue clients. It needs `styles:read` and `fonts:read`; the legacy Leaflet-rendered Mapbox raster-tile views also need `styles:tiles`.
+- Supabase Edge Function secret `MAPBOX_ACCESS_TOKEN`: a Mapbox read-only token stored as a Supabase secret for Directions, Search Box and Geocoding. It can be the same public `pk` token or a separate least-privilege public token; do not create or expose a broad `sk` token for read-only routing.
+- Mapbox Navigation SDK `downloads:read` credential and commercial application license review if full in-app turn-by-turn voice navigation is enabled.
 
 Never put the server-side token in a Flutter or browser build.
 
