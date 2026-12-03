@@ -1,7 +1,7 @@
 <template>
   <div class="driver-auth">
-    <img src="/g-o-mark.svg" alt="MOONRIDE GO" class="driver-logo">
-    <h1>MOONRIDE <span>DRIVER</span></h1>
+    <img src="/g-o-mark.svg" alt="MOONRIDE DRIVE" class="driver-logo">
+    <h1>MOONRIDE <span>DRIVE</span></h1>
     <p>მძღოლის სამუშაო აპლიკაცია</p>
     <v-card class="driver-card" elevation="0">
       <h2>მძღოლის შესვლა</h2>
