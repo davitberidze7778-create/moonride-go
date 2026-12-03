@@ -726,21 +726,6 @@ class _MoonrideSignInState extends State<_MoonrideSignIn> {
                           style: const TextStyle(color: MoonrideColors.warning),
                         ),
                       ],
-                      const SizedBox(height: 18),
-                      FilledButton(
-                        onPressed: _busy ? null : _signIn,
-                        child: _busy
-                            ? const SizedBox(
-                                width: 20,
-                                height: 20,
-                                child: CircularProgressIndicator(strokeWidth: 2),
-                              )
-                            : const Text('შესვლა'),
-                      ),
-                      TextButton(
-                        onPressed: _busy ? null : _resetPassword,
-                        child: const Text('პაროლის აღდგენა'),
-                      ),
                       if (widget.allowGoogleAuth) ...[
                         const SizedBox(height: 6),
                         OutlinedButton.icon(
