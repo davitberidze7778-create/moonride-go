@@ -2054,6 +2054,16 @@ class _PassengerHomeState extends State<PassengerHome> {
     });
   }
 
+  void _chooseQuickDestination(String query) {
+    setState(() {
+      _destinationController.text = query;
+      _destinationError = null;
+      _destinationResults = [];
+      _mapSelectionMode = 'dropoff';
+    });
+    _searchDestination();
+  }
+
   Widget _homeTab() {
     final pickupLabel = _pickupPlace?.title ??
         (_position == null ? 'ჩემი მდებარეობა' : 'ჩემი GPS მდებარეობა');
@@ -2182,6 +2192,25 @@ class _PassengerHomeState extends State<PassengerHome> {
                         label: const Text('გაჩერება'),
                       ),
                     ],
+                  ),
+                  const SizedBox(height: 4),
+                  const Text(
+                    'ხშირი მიმართულებები',
+                    style: TextStyle(color: MoonrideColors.muted, fontSize: 12, fontWeight: FontWeight.w700),
+                  ),
+                  const SizedBox(height: 8),
+                  SizedBox(
+                    height: 42,
+                    child: ListView(
+                      scrollDirection: Axis.horizontal,
+                      children: [
+                        _QuickDestinationChip(label: 'Carrefour', icon: Icons.shopping_cart_outlined, onTap: () => _chooseQuickDestination('Carrefour, Batumi, Georgia')),
+                        _QuickDestinationChip(label: 'Grand Mall', icon: Icons.local_mall_outlined, onTap: () => _chooseQuickDestination('Grand Mall, Batumi, Georgia')),
+                        _QuickDestinationChip(label: 'აეროპორტი', icon: Icons.flight_outlined, onTap: () => _chooseQuickDestination('Batumi International Airport, Georgia')),
+                        _QuickDestinationChip(label: 'AdjaraBet Arena', icon: Icons.stadium_outlined, onTap: () => _chooseQuickDestination('AdjaraBet Arena, Batumi, Georgia')),
+                        _QuickDestinationChip(label: 'Plaza', icon: Icons.place_outlined, onTap: () => _chooseQuickDestination('Batumi Plaza, Georgia')),
+                      ],
+                    ),
                   ),
                   Card(
                     color: _panel.withValues(alpha: 0.97),
@@ -3213,6 +3242,33 @@ class _PlaceResult {
   final String address;
   final double latitude;
   final double longitude;
+}
+
+class _QuickDestinationChip extends StatelessWidget {
+  const _QuickDestinationChip({
+    required this.label,
+    required this.icon,
+    required this.onTap,
+  });
+
+  final String label;
+  final IconData icon;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(right: 8),
+      child: ActionChip(
+        avatar: Icon(icon, size: 16, color: _yellow),
+        label: Text(label, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+        onPressed: onTap,
+        backgroundColor: _panelLight,
+        side: BorderSide(color: MoonrideColors.ice.withValues(alpha: 0.08)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      ),
+    );
+  }
 }
 
 class _QuoteFare {
