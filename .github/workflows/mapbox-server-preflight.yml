@@ -1,0 +1,43 @@
+name: Mapbox server token preflight
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - work/moonridego-bolt-mapbox-integration-2026-12-03
+    paths:
+      - .github/workflows/mapbox-server-preflight.yml
+  pull_request:
+    branches:
+      - work/moonridego-finish-2026-12-02
+    paths:
+      - .github/workflows/mapbox-server-preflight.yml
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check Supabase Mapbox server-token readiness (no secret is printed)
+        shell: bash
+        run: |
+          set -euo pipefail
+          url="https://ewdkhekztkzugrmsknay.supabase.co/functions/v1/mapbox-provider-health"
+          anon_key="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV3ZGtoZWt6dGt6dWdybXNrbmF5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM2ODAxMjAsImV4cCI6MjEwOTI1NjEyMH0.prRX3qxBbXlnamKOCCdqA8tBPoKcMKfz6AaU0Cbr0Lg"
+          body_file="$(mktemp)"
+          status="$(curl --silent --show-error --max-time 20 --output "$body_file" --write-out '%{http_code}' \
+            --header "apikey: $anon_key" --header "Authorization: Bearer $anon_key" "$url")"
+          cat "$body_file"
+          echo
+          echo "HTTP_STATUS=$status"
+          if [ "$status" = "200" ]; then
+            echo "Mapbox server token is configured as a secret token."
+          elif [ "$status" = "503" ]; then
+            echo "::error::Mapbox server token is missing or is not a secret token. Live Edge Function cutover is blocked."
+            exit 1
+          else
+            echo "::error::Mapbox readiness endpoint returned HTTP $status."
+            exit 1
+          fi

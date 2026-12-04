@@ -23,6 +23,7 @@ class MoonrideDriveApp extends StatelessWidget {
     appName: 'MDriver',
     expectedRole: 'driver',
     allowGoogleAuth: true,
+    allowPhoneAuth: true,
     homeBuilder: (context, user, profile) => DriverHome(user: user, profile: profile),
   );
 }

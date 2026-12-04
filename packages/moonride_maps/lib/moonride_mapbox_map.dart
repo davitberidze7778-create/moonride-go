@@ -3,13 +3,13 @@ import 'package:latlong2/latlong.dart';
 import 'package:mapbox_maps_flutter/mapbox_maps_flutter.dart' as mb;
 
 /// Shared Mapbox SDK bootstrap. The public token is injected at build time
-/// through MAPBOX_ACCESS_TOKEN and is never committed to the repository.
-const moonrideMapboxAccessToken =
-    String.fromEnvironment('MAPBOX_ACCESS_TOKEN');
+/// through MAPBOX_PUBLIC_TOKEN and is never committed to the repository.
+const moonrideMapboxPublicToken =
+    String.fromEnvironment('MAPBOX_PUBLIC_TOKEN');
 
 void initializeMoonrideMapbox() {
-  if (moonrideMapboxAccessToken.isNotEmpty) {
-    mb.MapboxOptions.setAccessToken(moonrideMapboxAccessToken);
+  if (moonrideMapboxPublicToken.isNotEmpty) {
+    mb.MapboxOptions.setAccessToken(moonrideMapboxPublicToken);
   }
 }
 
@@ -53,6 +53,15 @@ class _MoonrideMapboxMapState extends State<MoonrideMapboxMap> {
   void didUpdateWidget(covariant MoonrideMapboxMap oldWidget) {
     super.didUpdateWidget(oldWidget);
     _renderAnnotations();
+
+    // Once a route arrives, frame the whole route inside the part of the map
+    // that remains visible above the passenger's bottom sheet.
+    if (widget.routeLines != oldWidget.routeLines &&
+        widget.routeLines.any((route) => route.length >= 2)) {
+      _fitCameraToRoute();
+      return;
+    }
+
     final nextCenter = widget.center ?? widget.pickup;
     final oldCenter = oldWidget.center ?? oldWidget.pickup;
     if (nextCenter != null && nextCenter != oldCenter) {
@@ -74,6 +83,42 @@ class _MoonrideMapboxMapState extends State<MoonrideMapboxMap> {
       widget.onTap?.call(LatLng(coordinate.lat.toDouble(), coordinate.lng.toDouble()));
     }));
     await _renderAnnotations();
+    await _fitCameraToRoute();
+  }
+
+  Future<void> _fitCameraToRoute() async {
+    final map = _map;
+    if (map == null) return;
+
+    final coordinates = <mb.Point>[];
+    for (final route in widget.routeLines) {
+      if (route.length < 2) continue;
+      for (final point in route) {
+        coordinates.add(mb.Point(
+          coordinates: mb.Position(point.longitude, point.latitude),
+        ));
+      }
+    }
+    if (coordinates.length < 2) return;
+
+    try {
+      final screenHeight = MediaQuery.sizeOf(context).height;
+      final camera = await map.cameraForCoordinatesPadding(
+        coordinates,
+        mb.CameraOptions(bearing: 0, pitch: 0),
+        mb.MbxEdgeInsets(
+          top: 104,
+          left: 44,
+          bottom: screenHeight * 0.64,
+          right: 44,
+        ),
+        15.5,
+        null,
+      );
+      await map.setCamera(camera);
+    } catch (_) {
+      // Keep the user's current camera if route framing is unavailable.
+    }
   }
 
   Future<void> _renderAnnotations() async {
@@ -134,7 +179,7 @@ class _MoonrideMapboxMapState extends State<MoonrideMapboxMap> {
 
   @override
   Widget build(BuildContext context) {
-    if (moonrideMapboxAccessToken.isEmpty) {
+    if (moonrideMapboxPublicToken.isEmpty) {
       return ColoredBox(
         color: Theme.of(context).colorScheme.surface,
         child: Center(
