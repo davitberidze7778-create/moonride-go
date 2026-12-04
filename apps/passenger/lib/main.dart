@@ -256,8 +256,8 @@ class _PasswordUpdateScreenState extends State<PasswordUpdateScreen> {
         UserAttributes(password: _password.text),
       );
       if (mounted) setState(() => _completed = true);
-    } on AuthException catch (_) {
-      if (mounted) setState(() => _message = 'მოქმედება ვერ შესრულდა. გადაამოწმე მონაცემები და სცადე თავიდან.');
+    } on AuthException catch (error) {
+      if (mounted) setState(() => _message = _authErrorText(error));
     } catch (_) {
       if (mounted) {
         setState(() => _message = 'პაროლის შეცვლა ვერ შესრულდა. სცადე ხელახლა.');
@@ -374,6 +374,37 @@ class _PasswordUpdateScreenState extends State<PasswordUpdateScreen> {
   }
 }
 
+String _authErrorText(AuthException error) {
+  final message = error.message.trim();
+  final normalized = message.toLowerCase();
+  if (normalized.contains('invalid login credentials')) {
+    return 'ელფოსტა ან პაროლი არასწორია.';
+  }
+  if (normalized.contains('user already registered') ||
+      normalized.contains('already been registered')) {
+    return 'ამ ელფოსტით ანგარიში უკვე არსებობს. სცადე შესვლა ან პაროლის აღდგენა.';
+  }
+  if (normalized.contains('email not confirmed')) {
+    return 'ელფოსტა ჯერ არ არის დადასტურებული. შეამოწმე ელფოსტა და დაადასტურე ანგარიში.';
+  }
+  if (normalized.contains('password should be at least') ||
+      normalized.contains('password is too short')) {
+    return 'პაროლი ძალიან მოკლეა. გამოიყენე უფრო გრძელი პაროლი.';
+  }
+  if (normalized.contains('email rate limit') ||
+      normalized.contains('too many requests')) {
+    return 'ძალიან ბევრი მცდელობაა. ცოტა ხანში სცადე ხელახლა.';
+  }
+  if (normalized.contains('phone provider is not enabled') ||
+      normalized.contains('sms provider is not enabled')) {
+    return 'ტელეფონით ავტორიზაცია სერვერზე ჯერ არ არის ჩართული.';
+  }
+  if (normalized.contains('otp') && normalized.contains('expired')) {
+    return 'კოდის მოქმედების ვადა ამოიწურა. მოითხოვე ახალი კოდი.';
+  }
+  return 'ავტორიზაცია ვერ შესრულდა: $message';
+}
+
 class AuthScreen extends StatefulWidget {
   const AuthScreen({super.key});
 
@@ -466,8 +497,8 @@ class _AuthScreenState extends State<AuthScreen> {
       } else {
         await auth.signInWithPassword(email: _email.text.trim(), password: _password.text);
       }
-    } on AuthException catch (_) {
-      if (mounted) setState(() => _message = 'მოქმედება ვერ შესრულდა. გადაამოწმე მონაცემები და სცადე თავიდან.');
+    } on AuthException catch (error) {
+      if (mounted) setState(() => _message = _authErrorText(error));
     } catch (_) {
       if (mounted) setState(() => _message = 'კავშირი ვერ შედგა. შეამოწმე ინტერნეტი და სცადე ხელახლა.');
     } finally {
@@ -505,8 +536,8 @@ class _AuthScreenState extends State<AuthScreen> {
         setState(() => _message =
             'პაროლის აღდგენის ინსტრუქცია გაიგზავნა ელფოსტაზე.');
       }
-    } on AuthException catch (_) {
-      if (mounted) setState(() => _message = 'მოქმედება ვერ შესრულდა. გადაამოწმე მონაცემები და სცადე თავიდან.');
+    } on AuthException catch (error) {
+      if (mounted) setState(() => _message = _authErrorText(error));
     } catch (_) {
       if (mounted) {
         setState(() => _message =
@@ -543,8 +574,8 @@ class _AuthScreenState extends State<AuthScreen> {
         idToken: idToken,
         accessToken: accessToken,
       );
-    } on AuthException catch (_) {
-      if (mounted) setState(() => _message = 'მოქმედება ვერ შესრულდა. გადაამოწმე მონაცემები და სცადე თავიდან.');
+    } on AuthException catch (error) {
+      if (mounted) setState(() => _message = _authErrorText(error));
     } catch (_) {
       if (mounted) setState(() => _message = 'Google-ით შესვლა ვერ შესრულდა. სცადე მოგვიანებით.');
     } finally {
