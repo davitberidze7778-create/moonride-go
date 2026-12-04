@@ -175,9 +175,17 @@ class _AdminHomeState extends State<AdminHome> {
         _rideRatings = rideRatings;
         _flags = _asMaps(flags);
         _plans = _asMaps(plans);
-        _rates = _asMaps(rates);
+        final supportedCategories = _asMaps(categories)
+            .where((c) => !['GROUP_RIDE_GO', 'MINIVAN_GO'].contains(c['code']))
+            .toList();
+        final supportedCategoryIds = supportedCategories
+            .map((c) => c['id'].toString())
+            .toSet();
+        _rates = _asMaps(rates)
+            .where((r) => supportedCategoryIds.contains(r['category_id'].toString()))
+            .toList();
         _waitingRules = _asMaps(waitingRules);
-        _categories = _asMaps(categories);
+        _categories = supportedCategories;
         _online = _asMaps(online);
         _documents = _asMaps(documents);
         _vouchers = _asMaps(vouchers);

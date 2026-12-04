@@ -13,6 +13,7 @@ on:
       - work/centralized-payments-2026-12-01
       - work/moonridego-finish-2026-12-02
       - work/moonridego-bolt-mapbox-integration-2026-12-03
+      - work/moonridego-auth-fix-2026-12-04
     paths:
       - "apps/driver/**"
       - "apps/admin/**"
@@ -180,6 +181,18 @@ jobs:
             exit 1
           fi
           echo "Mapbox public token is configured; value is hidden."
+      - name: Check driver Google OAuth client ID availability
+        if: matrix.app == 'driver'
+        env:
+          GOOGLE_SERVER_CLIENT_ID: ${{ secrets.GOOGLE_SERVER_CLIENT_ID }}
+        shell: bash
+        run: |
+          if [ -z "${GOOGLE_SERVER_CLIENT_ID:-}" ]; then
+            echo "::warning::GOOGLE_SERVER_CLIENT_ID is missing. Driver Google sign-in cannot work in this APK."
+            echo "Driver Google OAuth client ID configured: no"
+          else
+            echo "Driver Google OAuth client ID configured: yes (value hidden)"
+          fi
 
       - name: Cache Gradle dependencies
         uses: actions/cache@v4
