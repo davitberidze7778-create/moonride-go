@@ -679,7 +679,15 @@ class _AuthScreenState extends State<AuthScreen> {
                                 controller: _password,
                                 obscureText: true,
                                 decoration: const InputDecoration(labelText: 'პაროლი', prefixIcon: Icon(Icons.lock_outline)),
-                                validator: (value) => (value == null || value.length < 8) ? 'პაროლი უნდა შეიცავდეს მინიმუმ 8 სიმბოლოს' : null,
+                                validator: (value) {
+                                  if (value == null || value.isEmpty) {
+                                    return 'შეიყვანე პაროლი.';
+                                  }
+                                  if (_register && value.length < 8) {
+                                    return 'რეგისტრაციისთვის პაროლი უნდა შეიცავდეს მინიმუმ 8 სიმბოლოს.';
+                                  }
+                                  return null;
+                                },
                               ),
                               if (!_register) ...[
                                 Align(
