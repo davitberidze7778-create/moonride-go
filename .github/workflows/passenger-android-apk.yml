@@ -16,6 +16,7 @@ on:
       - work/centralized-payments-2026-12-01
       - work/moonridego-finish-2026-12-02
       - work/moonridego-bolt-mapbox-integration-2026-12-03
+      - work/moonridego-auth-fix-2026-12-04
     paths:
       - "apps/passenger/**"
       - "packages/moonride_core/**"
@@ -177,6 +178,17 @@ jobs:
             exit 1
           fi
           echo "Mapbox public token is configured; value is hidden."
+      - name: Check Google OAuth client ID availability
+        env:
+          GOOGLE_SERVER_CLIENT_ID: ${{ secrets.GOOGLE_SERVER_CLIENT_ID }}
+        shell: bash
+        run: |
+          if [ -z "${GOOGLE_SERVER_CLIENT_ID:-}" ]; then
+            echo "::warning::GOOGLE_SERVER_CLIENT_ID is missing. Google sign-in cannot work in this APK."
+            echo "Google OAuth client ID configured: no"
+          else
+            echo "Google OAuth client ID configured: yes (value hidden)"
+          fi
 
       - name: Cache Gradle dependencies
         uses: actions/cache@v4
