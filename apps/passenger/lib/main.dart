@@ -2573,9 +2573,6 @@ class _PassengerHomeState extends State<PassengerHome> {
                 const Divider(height: 28),
                 Text('ანგარიშის სტატუსი: ${_accountStatus == 'active' ? 'აქტიური' : _accountStatus == 'suspended' ? 'შეჩერებული' : 'ვერ დადასტურდა'}'),
                 const SizedBox(height: 8),
-                Text('ანგარიშის ID: ${widget.userId}', style: const TextStyle(color: Colors.white54, fontSize: 11)),
-                const SizedBox(height: 6),
-                Text('როლი: $_role'),
                 const SizedBox(height: 16),
                 const Divider(),
                 const ListTile(
