@@ -1997,30 +1997,44 @@ class _PassengerHomeState extends State<PassengerHome> {
               ),
             ),
       body: IndexedStack(index: _tab, children: pages),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _tab,
-        backgroundColor: Colors.white,
-        surfaceTintColor: Colors.white,
-        elevation: 8,
-        indicatorColor: const Color(0xFFE6EEF7),
-        onDestinationSelected: (index) => setState(() => _tab = index),
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.map_outlined, color: Color(0xFF8290A0)),
-            selectedIcon: Icon(Icons.map, color: Color(0xFF09213B)),
-            label: 'მთავარი',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.receipt_long_outlined, color: Color(0xFF8290A0)),
-            selectedIcon: Icon(Icons.receipt_long, color: Color(0xFF09213B)),
-            label: 'შეკვეთები',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.person_outline, color: Color(0xFF8290A0)),
-            selectedIcon: Icon(Icons.person, color: Color(0xFF09213B)),
-            label: 'პროფილი',
-          ),
-        ],
+      bottomNavigationBar: NavigationBarTheme(
+        data: NavigationBarThemeData(
+          labelTextStyle: WidgetStateProperty.resolveWith<TextStyle?>((states) {
+            final selected = states.contains(WidgetState.selected);
+            return TextStyle(
+              color: selected
+                  ? const Color(0xFF09213B)
+                  : const Color(0xFF8290A0),
+              fontSize: 11,
+              fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
+            );
+          }),
+        ),
+        child: NavigationBar(
+          selectedIndex: _tab,
+          backgroundColor: Colors.white,
+          surfaceTintColor: Colors.white,
+          elevation: 8,
+          indicatorColor: const Color(0xFFE6EEF7),
+          onDestinationSelected: (index) => setState(() => _tab = index),
+          destinations: const [
+            NavigationDestination(
+              icon: Icon(Icons.map_outlined, color: Color(0xFF8290A0)),
+              selectedIcon: Icon(Icons.map, color: Color(0xFF09213B)),
+              label: 'მთავარი',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.receipt_long_outlined, color: Color(0xFF8290A0)),
+              selectedIcon: Icon(Icons.receipt_long, color: Color(0xFF09213B)),
+              label: 'შეკვეთები',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.person_outline, color: Color(0xFF8290A0)),
+              selectedIcon: Icon(Icons.person, color: Color(0xFF09213B)),
+              label: 'პროფილი',
+            ),
+          ],
+        ),
       ),
     );
   }
