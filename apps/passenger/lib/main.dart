@@ -446,7 +446,7 @@ class _AuthScreenState extends State<AuthScreen> {
       if (mounted) setState(() => _message = error.message);
     } catch (error) {
       if (mounted) {
-        setState(() => _message = 'Google ანგარიშის არჩევა ან შესვლა ვერ შესრულდა: $error');
+        setState(() => _message = 'Google ანგარიშით შესვლა ვერ შესრულდა. შეამოწმე Android OAuth კონფიგურაცია და სცადე ხელახლა.');
       }
     } finally {
       if (mounted) setState(() => _busy = false);
