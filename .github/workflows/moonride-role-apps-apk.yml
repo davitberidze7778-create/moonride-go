@@ -12,6 +12,7 @@ on:
       - work/production-readiness-2026-12-01
       - work/centralized-payments-2026-12-01
       - work/mapbox-only-migration-2026-12-03
+      - work/moonride-start-2026-12-08
     paths:
       - "apps/driver/**"
       - "apps/admin/**"
