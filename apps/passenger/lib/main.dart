@@ -55,7 +55,7 @@ class MoonridePassengerApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'MoonrideGo',
+      title: 'MOONRIDE',
       debugShowCheckedModeBanner: false,
       theme: moonrideTheme,
       home: const LaunchGate(),
@@ -2021,7 +2021,7 @@ class _PassengerHomeState extends State<PassengerHome> {
                 children: [
                   const BrandMark(size: 34),
                   const SizedBox(width: 8),
-                  const Text('MoonrideGo', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w900, letterSpacing: 1)),
+                  const Text('MOONRIDE', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w900, letterSpacing: 1)),
                   const Spacer(),
                   IconButton(
                     tooltip: 'სასწრაფო დახმარება',
@@ -2191,7 +2191,7 @@ class _PassengerHomeState extends State<PassengerHome> {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             const Text(
-                              'MOONRIDE GO',
+                              'MOONRIDE',
                               style: TextStyle(
                                 color: Color(0xFF09213B),
                                 fontSize: 14,
