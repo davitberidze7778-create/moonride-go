@@ -23,7 +23,7 @@ The four Android targets should not be confused with the three core product role
 - `apps/shared/brand/moonride-app-icon.svg` — common M + location-pin app icon.
 - `scripts/android/apply_moonride_branding.py` — applies app icons and Android labels during CI builds.
 
-The current shared theme is a light Classic Blue palette (light-blue background, white/light panels, bright-blue actions and dark-blue text). This README does not authorize a visual redesign.
+The current shared theme is a dark Classic Blue palette (deep navy surfaces, bright-blue actions, ice-white text and a yellow accent). This README does not authorize a visual redesign.
 
 ## Map provider architecture
 
@@ -60,7 +60,7 @@ These are source/backend findings, not a statement that every workflow has passe
 
 ## Current build/audit branch
 
-The isolated branch `work/bolt-gap-closure-2026-11-30` tracks the safety/support first milestone and its remaining QA. See [the full verified feature-gap register](docs/implementation/2026-11-30-bolt-gap-register.md).
+The isolated branch `work/moonride-start-2026-12-08` tracks the Mapbox-only rollout, AI assistant integration and current Android build verification. See [the full verified feature-gap register](docs/implementation/2026-11-30-bolt-gap-register.md).
 
 A visible screen, a database object or a successful APK build alone is not acceptance evidence. Each milestone requires:
 1. code review and Flutter analysis/tests;
