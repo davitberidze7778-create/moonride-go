@@ -201,7 +201,7 @@ jobs:
           built=0
           for attempt in 1 2 3 4 5; do
             echo "Release build attempt ${attempt}/5"
-            if flutter build apk --release --target-platform android-arm \
+            if flutter build apk --release --target-platform android-arm64 \
               --dart-define=SUPABASE_URL=https://ewdkhekztkzugrmsknay.supabase.co \
               --dart-define=SUPABASE_PUBLISHABLE_KEY=sb_publishable_bshUTophPUo2GGLjJCpe7w_v_F_lzyol \
               --dart-define=MAPBOX_PUBLIC_TOKEN="$MAPBOX_PUBLIC_TOKEN" \
