@@ -11,7 +11,6 @@ import 'package:geolocator/geolocator.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'staff_go_passenger_page.dart';
 
 const _navy = MoonrideColors.navyDeep;
 const _panel = MoonrideColors.panel;
@@ -3350,32 +3349,6 @@ class _PassengerHomeState extends State<PassengerHome> {
     );
   }
 
-  Future<void> _openStaffGo() async {
-    if (_position == null || _cityId == null) {
-      await _getLocation();
-    }
-    if (!mounted || _position == null || _cityId == null) {
-      _profileNotice('ჯერ ჩართე GPS და დაადგინე მომსახურების ქალაქი.');
-      return;
-    }
-    final pickup = _pickupPlace ?? _PlaceResult(
-      title: 'ჩემი GPS მდებარეობა',
-      address: 'ჩემი მდებარეობა',
-      latitude: _position!.latitude,
-      longitude: _position!.longitude,
-    );
-    await Navigator.of(context).push(MaterialPageRoute(
-      builder: (_) => StaffGoPassengerPage(
-        userId: widget.userId,
-        cityId: _cityId!,
-        currencyCode: _currency,
-        pickupLatitude: pickup.latitude,
-        pickupLongitude: pickup.longitude,
-        pickupAddress: pickup.address,
-      ),
-    ));
-  }
-
   Widget _profileTab() {
     return ListView(
       padding: const EdgeInsets.all(16),
@@ -3550,35 +3523,6 @@ class _PassengerHomeState extends State<PassengerHome> {
                 title: 'შეთავაზებები და პრომოკოდები',
                 subtitle: 'ყოველ მე-10 დასრულებულ მგზავრობაზე 25% ფასდაკლება; Promo Code შეკვეთისას',
                 onTap: _showPaymentInfo,
-              ),
-              const Divider(height: 1),
-              _profileMenuTile(
-                icon: Icons.restaurant,
-                title: 'MOONRIDE FOOD',
-                subtitle: 'დამატებითი სერვისი — სამომავლო მოდული',
-                available: false,
-              ),
-              const Divider(height: 1),
-              _profileMenuTile(
-                icon: Icons.family_restroom,
-                title: 'საოჯახო პროფილი',
-                subtitle: 'ოჯახის ანგარიშების მართვა ჯერ დასამატებელია',
-                available: false,
-              ),
-              const Divider(height: 1),
-              _profileMenuTile(
-                icon: Icons.groups_2_outlined,
-                title: 'STAFF GO',
-                subtitle: 'კორპორატიული მგზავრობა • ერთი მარშრუტი ან ცალკე ავტომობილები',
-                onTap: _openStaffGo,
-                available: true,
-              ),
-              const Divider(height: 1),
-              _profileMenuTile(
-                icon: Icons.business_outlined,
-                title: 'ბიზნეს პროფილი',
-                subtitle: 'ორგანიზაციის პროფილის მართვა STAFF GO-ში',
-                available: false,
               ),
               const Divider(height: 1),
               _profileMenuTile(
