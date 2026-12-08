@@ -10,7 +10,13 @@ const moonrideMapboxPublicToken =
     String.fromEnvironment('MAPBOX_PUBLIC_TOKEN');
 
 void initializeMoonrideMapbox() {
-  if (moonrideMapboxPublicToken.isNotEmpty) {
+  final tokenType = moonrideMapboxPublicToken.startsWith('pk.')
+      ? 'public'
+      : moonrideMapboxPublicToken.startsWith('sk.')
+          ? 'secret-not-valid-for-client'
+          : 'missing-or-unrecognized';
+  debugPrint('MOONRIDE_MAPBOX token-present=${moonrideMapboxPublicToken.isNotEmpty} token-type=$tokenType');
+  if (moonrideMapboxPublicToken.startsWith('pk.')) {
     mb.MapboxOptions.setAccessToken(moonrideMapboxPublicToken);
   }
 }
@@ -303,7 +309,11 @@ class _MoonrideMapboxMapState extends State<MoonrideMapboxMap> {
             _handleStyleLoaded();
           },
           onMapLoadErrorListener: (event) {
-            debugPrint('MOONRIDE_MAPBOX map-load-error');
+            final safeMessage = event.message.replaceAll(
+              RegExp(r'access_token=[^&\\s]+'),
+              'access_token=[REDACTED]',
+            );
+            debugPrint('MOONRIDE_MAPBOX map-load-error: $safeMessage');
             if (mounted) {
               _styleLoadWatchdog?.cancel();
               setState(() {
