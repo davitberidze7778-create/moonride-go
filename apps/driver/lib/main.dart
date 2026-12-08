@@ -20,7 +20,7 @@ class MoonrideDriveApp extends StatelessWidget {
   const MoonrideDriveApp({super.key});
   @override
   Widget build(BuildContext context) => MoonrideApp(
-    appName: 'MDriver',
+    appName: 'MOONRIDE Driver',
     expectedRole: 'driver',
     allowGoogleAuth: true,
     allowPhoneAuth: true,
@@ -210,7 +210,7 @@ class _DriverHomeState extends State<DriverHome> {
             distanceFilter: 15,
             intervalDuration: const Duration(seconds: 10),
             foregroundNotificationConfig: const ForegroundNotificationConfig(
-              notificationTitle: 'MDriver',
+              notificationTitle: 'MOONRIDE Driver',
               notificationText: 'მძღოლის GPS აქტიურია ონლაინ რეჟიმში',
               enableWakeLock: true,
             ),
@@ -444,7 +444,7 @@ class _DriverHomeState extends State<DriverHome> {
         title: Row(children: [
           const MoonrideBrandMark(size: 38),
           const SizedBox(width: 8),
-          const Text('MoonrideDrive', style: TextStyle(fontWeight: FontWeight.w800)),
+          const Text('MOONRIDE Driver', style: TextStyle(fontWeight: FontWeight.w800)),
         ]),
         actions: [
           IconButton(
