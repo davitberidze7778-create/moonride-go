@@ -11,8 +11,8 @@ void main() {
     expect(find.byType(MoonrideBrandMark), findsOneWidget);
     await tester.pumpAndSettle();
     expect(find.bySemanticsLabel('MOONRIDE logo'), findsOneWidget);
-    expect(moonrideTheme.brightness, Brightness.dark);
-    expect(moonrideTheme.scaffoldBackgroundColor, MoonrideColors.navyDeep);
-    expect(MoonrideColors.blue, const Color(0xFF1769D2));
+    expect(moonrideTheme.brightness, Brightness.light);
+    expect(moonrideTheme.scaffoldBackgroundColor, const Color(0xFFF4F6F3));
+    expect(MoonrideColors.blue, const Color(0xFF176B45));
   });
 }

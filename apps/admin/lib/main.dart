@@ -6,7 +6,6 @@ import 'package:moonride_core/moonride_core.dart';
 import 'package:moonride_core/moonride_support_sos.dart';
 import 'package:moonride_maps/moonride_mapbox_map.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-import 'staff_go_admin_page.dart';
 import 'admin_scope_management_page.dart';
 
 
@@ -653,7 +652,7 @@ class _AdminHomeState extends State<AdminHome> {
 
   @override
   Widget build(BuildContext context) {
-    final pages = [_dashboardPage(), _passengersPage(), _driversPage(), _ridesPage(), _paymentsPage(), StaffGoAdminPage(userId: widget.user.id), _settingsPage()];
+    final pages = [_dashboardPage(), _passengersPage(), _driversPage(), _ridesPage(), _paymentsPage(), _settingsPage()];
     return Scaffold(
       appBar: AppBar(
         title: Row(children: [
@@ -692,7 +691,6 @@ class _AdminHomeState extends State<AdminHome> {
           NavigationDestination(icon: Icon(Icons.directions_car_outlined), selectedIcon: Icon(Icons.directions_car), label: 'მძღოლები'),
           NavigationDestination(icon: Icon(Icons.route_outlined), selectedIcon: Icon(Icons.route), label: 'შეკვეთები'),
           NavigationDestination(icon: Icon(Icons.account_balance_wallet_outlined), selectedIcon: Icon(Icons.account_balance_wallet), label: 'ფინანსები'),
-          NavigationDestination(icon: Icon(Icons.groups_2_outlined), selectedIcon: Icon(Icons.groups_2), label: 'STAFF GO'),
           NavigationDestination(icon: Icon(Icons.tune_outlined), selectedIcon: Icon(Icons.tune), label: 'მართვა'),
         ],
       ),

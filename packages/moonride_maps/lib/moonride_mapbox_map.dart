@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:mapbox_maps_flutter/mapbox_maps_flutter.dart' as mb;
@@ -8,7 +10,13 @@ const moonrideMapboxPublicToken =
     String.fromEnvironment('MAPBOX_PUBLIC_TOKEN');
 
 void initializeMoonrideMapbox() {
-  if (moonrideMapboxPublicToken.isNotEmpty) {
+  final tokenType = moonrideMapboxPublicToken.startsWith('pk.')
+      ? 'public'
+      : moonrideMapboxPublicToken.startsWith('sk.')
+          ? 'secret-not-valid-for-client'
+          : 'missing-or-unrecognized';
+  debugPrint('MOONRIDE_MAPBOX token-present=${moonrideMapboxPublicToken.isNotEmpty} token-type=$tokenType');
+  if (moonrideMapboxPublicToken.startsWith('pk.')) {
     mb.MapboxOptions.setAccessToken(moonrideMapboxPublicToken);
   }
 }
@@ -48,6 +56,76 @@ class _MoonrideMapboxMapState extends State<MoonrideMapboxMap> {
   mb.MapboxMap? _map;
   mb.CircleAnnotationManager? _circleManager;
   mb.PolylineAnnotationManager? _lineManager;
+  String? _mapLoadError;
+  bool _styleLoaded = false;
+  bool _mapLoaded = false;
+  Timer? _styleLoadWatchdog;
+  bool _standardStyleConfigured = false;
+
+  void _startStyleLoadWatchdog() {
+    _styleLoadWatchdog?.cancel();
+    _styleLoadWatchdog = Timer(const Duration(seconds: 18), () {
+      if (mounted && !_mapLoaded && _mapLoadError == null) {
+        setState(() => _mapLoadError = 'რუკის დეტალები დროულად ვერ ჩაიტვირთა.');
+      }
+    });
+  }
+
+  Future<void> _handleStyleLoaded() async {
+    if (mounted) {
+      setState(() {
+        _styleLoaded = true;
+        _mapLoadError = null;
+      });
+    }
+    final map = _map;
+    if (map != null && !_standardStyleConfigured) {
+      try {
+        await map.setStyleImportConfigProperty(
+          'basemap',
+          'lightPreset',
+          'day',
+        );
+        await map.setStyleImportConfigProperty(
+          'basemap',
+          'show3dObjects',
+          false,
+        );
+        _standardStyleConfigured = true;
+      } catch (_) {
+        // Keep the standard style defaults if a runtime setting is unavailable.
+      }
+    }
+    if (!mounted) return;
+    await _renderAnnotations();
+    await _fitCameraToRoute();
+  }
+
+  Future<void> _handleMapLoaded() async {
+    _styleLoadWatchdog?.cancel();
+    if (mounted) {
+      setState(() {
+        _mapLoaded = true;
+        _styleLoaded = true;
+        _mapLoadError = null;
+      });
+    }
+    await _renderAnnotations();
+    await _fitCameraToRoute();
+  }
+
+  Future<void> _retryMapStyle() async {
+    final map = _map;
+    if (map == null) return;
+    if (mounted) setState(() { _mapLoadError = null; _styleLoaded = false; _mapLoaded = false; });
+    _standardStyleConfigured = false;
+    _startStyleLoadWatchdog();
+    try {
+      await map.loadStyleURI(mb.MapboxStyles.STANDARD);
+    } catch (_) {
+      if (mounted) setState(() => _mapLoadError = 'რუკის ხელახლა ჩატვირთვა ვერ მოხერხდა.');
+    }
+  }
 
   @override
   void didUpdateWidget(covariant MoonrideMapboxMap oldWidget) {
@@ -76,6 +154,8 @@ class _MoonrideMapboxMapState extends State<MoonrideMapboxMap> {
 
   Future<void> _onMapCreated(mb.MapboxMap map) async {
     _map = map;
+    debugPrint('MOONRIDE_MAPBOX map-created');
+    _startStyleLoadWatchdog();
     _circleManager = await map.annotations.createCircleAnnotationManager();
     _lineManager = await map.annotations.createPolylineAnnotationManager();
     map.addInteraction(mb.TapInteraction.onMap((context) {
@@ -124,7 +204,7 @@ class _MoonrideMapboxMapState extends State<MoonrideMapboxMap> {
   Future<void> _renderAnnotations() async {
     final circles = _circleManager;
     final lines = _lineManager;
-    if (circles == null || lines == null) return;
+    if (circles == null || lines == null || !_styleLoaded) return;
 
     await circles.deleteAll();
     await lines.deleteAll();
@@ -172,6 +252,7 @@ class _MoonrideMapboxMapState extends State<MoonrideMapboxMap> {
 
   @override
   void dispose() {
+    _styleLoadWatchdog?.cancel();
     _circleManager?.deleteAll();
     _lineManager?.deleteAll();
     super.dispose();
@@ -207,19 +288,134 @@ class _MoonrideMapboxMapState extends State<MoonrideMapboxMap> {
       );
     }
 
-    return mb.MapWidget(
-      key: const ValueKey('moonride-mapbox-map'),
-      styleUri: mb.MapboxStyles.DARK,
-      viewport: mb.CameraViewportState(
-        center: mb.Point(
-          coordinates: mb.Position(
-            initialCenter.longitude,
-            initialCenter.latitude,
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        mb.MapWidget(
+          key: const ValueKey('moonride-mapbox-map'),
+          styleUri: mb.MapboxStyles.STANDARD,
+          viewport: mb.CameraViewportState(
+            center: mb.Point(
+              coordinates: mb.Position(
+                initialCenter.longitude,
+                initialCenter.latitude,
+              ),
+            ),
+            zoom: widget.zoom,
           ),
+          onMapCreated: _onMapCreated,
+          onStyleLoadedListener: (_) {
+            debugPrint('MOONRIDE_MAPBOX style-loaded');
+            _handleStyleLoaded();
+          },
+          onMapLoadErrorListener: (event) {
+            final safeMessage = event.message
+                .replaceAll(
+                  RegExp(r'access_token=[^&\s]+'),
+                  'access_token=[REDACTED]',
+                )
+                .replaceAll(
+                  RegExp(r'pk[.][A-Za-z0-9._-]+'),
+                  'pk.[REDACTED]',
+                )
+                .replaceAll(
+                  RegExp(r'sk[.][A-Za-z0-9._-]+'),
+                  'sk.[REDACTED]',
+                );
+            debugPrint('MOONRIDE_MAPBOX map-load-error: $safeMessage');
+            if (mounted) {
+              _styleLoadWatchdog?.cancel();
+              setState(() {
+                _styleLoaded = false;
+                _mapLoaded = false;
+                _mapLoadError = safeMessage.isEmpty
+                    ? 'რუკის სტილის ჩატვირთვა ვერ მოხერხდა.'
+                    : safeMessage;
+              });
+            }
+          },
+          onMapLoadedListener: (_) {
+            debugPrint('MOONRIDE_MAPBOX map-loaded');
+            _handleMapLoaded();
+          },
         ),
-        zoom: widget.zoom,
-      ),
-      onMapCreated: _onMapCreated,
+        if (!_mapLoaded && _mapLoadError == null)
+          Center(
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.96),
+                borderRadius: BorderRadius.circular(14),
+                boxShadow: const [
+                  BoxShadow(color: Color(0x22000000), blurRadius: 12),
+                ],
+              ),
+              child: const Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  ),
+                  SizedBox(width: 10),
+                  Text(
+                    'რუკა იტვირთება...',
+                    style: TextStyle(
+                      color: Color(0xFF09213B),
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        if (_mapLoadError != null)
+          Center(
+            child: Container(
+              margin: const EdgeInsets.all(24),
+              padding: const EdgeInsets.all(18),
+              decoration: BoxDecoration(
+                color: const Color(0xFF071B31).withValues(alpha: 0.96),
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(color: const Color(0xFFFFC45C)),
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.map_outlined, color: Color(0xFFFFC45C), size: 32),
+                  const SizedBox(height: 10),
+                  const Text(
+                    'რუკა ვერ ჩაიტვირთა',
+                    style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800),
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 6),
+                  const Text(
+                    'შეამოწმე ინტერნეტი და სცადე ხელახლა.',
+                    style: TextStyle(color: Color(0xFFB9C9DD)),
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 8),
+                  SelectableText(
+                    _mapLoadError!,
+                    style: const TextStyle(
+                      color: Color(0xFFFFD58A),
+                      fontSize: 11,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 12),
+                  FilledButton.icon(
+                    onPressed: _retryMapStyle,
+                    icon: const Icon(Icons.refresh),
+                    label: const Text('ხელახლა ჩატვირთვა'),
+                  ),
+                ],
+              ),
+            ),
+          ),
+      ],
     );
   }
 }

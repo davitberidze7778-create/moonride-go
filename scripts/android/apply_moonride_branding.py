@@ -53,7 +53,7 @@ adaptive.mkdir(parents=True, exist_ok=True)
 values = res / "values"
 values.mkdir(parents=True, exist_ok=True)
 (values / "moonride_icon_background.xml").write_text(
-    """<resources><color name="moonride_icon_background">#071B34</color></resources>""",
+    """<resources><color name="moonride_icon_background">#F4F6F3</color></resources>""",
     encoding="utf-8",
 )
 

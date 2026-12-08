@@ -1,4 +1,4 @@
-name: Build MDriver and MOONRIDE APKs
+name: Build MOONRIDE Driver and Admin APKs
 
 on:
   push:
@@ -13,6 +13,7 @@ on:
       - work/centralized-payments-2026-12-01
       - work/moonridego-finish-2026-12-02
       - work/moonridego-bolt-mapbox-integration-2026-12-03
+      - feature/passenger-bolt-map-rebuild-dec08
     paths:
       - "apps/driver/**"
       - "apps/admin/**"
@@ -42,9 +43,9 @@ jobs:
         include:
           - app: driver
             project: driver
-            label: MDriver
+            label: MOONRIDE Driver
             package_id: ge.moonride.driver
-            artifact: MDriver-APK
+            artifact: MOONRIDE-Driver-APK
           - app: admin
             project: admin
             label: MOONRIDE
@@ -200,7 +201,7 @@ jobs:
           built=0
           for attempt in 1 2 3 4 5; do
             echo "Release build attempt ${attempt}/5"
-            if flutter build apk --release --target-platform android-arm \
+            if flutter build apk --release --target-platform android-arm64 \
               --dart-define=SUPABASE_URL=https://ewdkhekztkzugrmsknay.supabase.co \
               --dart-define=SUPABASE_PUBLISHABLE_KEY=sb_publishable_bshUTophPUo2GGLjJCpe7w_v_F_lzyol \
               --dart-define=MAPBOX_PUBLIC_TOKEN="$MAPBOX_PUBLIC_TOKEN" \

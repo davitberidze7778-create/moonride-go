@@ -11,7 +11,6 @@ import 'package:geolocator/geolocator.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'staff_go_passenger_page.dart';
 
 const _navy = MoonrideColors.navyDeep;
 const _panel = MoonrideColors.panel;
@@ -55,7 +54,7 @@ class MoonridePassengerApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'MoonrideGo',
+      title: 'MOONRIDE',
       debugShowCheckedModeBanner: false,
       theme: moonrideTheme,
       home: const LaunchGate(),
@@ -1341,7 +1340,7 @@ class _PassengerHomeState extends State<PassengerHome> {
       _selectedCategoryCode = null;
       _quoteMessage = null;
     });
-    if (_position != null && _cityId != null) await _requestFareQuote();
+    if ((_position != null || _pickupPlace != null) && _cityId != null) await _requestFareQuote();
   }
 
   Future<void> _swapRouteDirection() async {
@@ -1424,8 +1423,8 @@ class _PassengerHomeState extends State<PassengerHome> {
   }
 
   Future<void> _requestFareQuote() async {
-    if (_position == null) {
-      setState(() => _quoteMessage = 'ჯერ დაადგინე აყვანის ადგილი GPS-ით.');
+    if (_position == null && _pickupPlace == null) {
+      setState(() => _quoteMessage = 'ჯერ დაადგინე აყვანის ადგილი GPS-ით ან მონიშნე რუკაზე.');
       return;
     }
     if (_cityId == null) {
@@ -1581,7 +1580,7 @@ class _PassengerHomeState extends State<PassengerHome> {
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: _panel,
+      backgroundColor: Colors.white,
       builder: (sheetContext) => SafeArea(
         child: Padding(
           padding: EdgeInsets.fromLTRB(18, 18, 18, MediaQuery.of(sheetContext).viewInsets.bottom + 20),
@@ -1977,16 +1976,20 @@ class _PassengerHomeState extends State<PassengerHome> {
       _ordersTab(),
       _profileTab(),
     ];
+    final passengerLightTheme = moonrideTheme;
 
     return Scaffold(
       appBar: _tab == 0
           ? null
           : AppBar(
+              backgroundColor: Colors.white,
+              foregroundColor: const Color(0xFF176B45),
+              elevation: 0,
               title: Row(
                 children: [
                   const BrandMark(size: 34),
                   const SizedBox(width: 8),
-                  const Text('MoonrideGo', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w900, letterSpacing: 1)),
+                  const Text('MOONRIDE', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w900, letterSpacing: 1)),
                   const Spacer(),
                   IconButton(
                     tooltip: 'სასწრაფო დახმარება',
@@ -1996,17 +1999,48 @@ class _PassengerHomeState extends State<PassengerHome> {
                 ],
               ),
             ),
-      body: IndexedStack(index: _tab, children: pages),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _tab,
-        backgroundColor: _panel,
-        indicatorColor: _yellow.withValues(alpha: 0.18),
-        onDestinationSelected: (index) => setState(() => _tab = index),
-        destinations: const [
-          NavigationDestination(icon: Icon(Icons.map_outlined), selectedIcon: Icon(Icons.map, color: _yellow), label: 'მთავარი'),
-          NavigationDestination(icon: Icon(Icons.receipt_long_outlined), selectedIcon: Icon(Icons.receipt_long, color: _yellow), label: 'შეკვეთები'),
-          NavigationDestination(icon: Icon(Icons.person_outline), selectedIcon: Icon(Icons.person, color: _yellow), label: 'პროფილი'),
-        ],
+      body: Theme(
+        data: passengerLightTheme,
+        child: IndexedStack(index: _tab, children: pages),
+      ),
+      bottomNavigationBar: NavigationBarTheme(
+        data: NavigationBarThemeData(
+          labelTextStyle: WidgetStateProperty.resolveWith<TextStyle?>((states) {
+            final selected = states.contains(WidgetState.selected);
+            return TextStyle(
+              color: selected
+                  ? const Color(0xFF176B45)
+                  : const Color(0xFF87948B),
+              fontSize: 11,
+              fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
+            );
+          }),
+        ),
+        child: NavigationBar(
+          selectedIndex: _tab,
+          backgroundColor: Colors.white,
+          surfaceTintColor: Colors.white,
+          elevation: 8,
+          indicatorColor: const Color(0xFFEEF2ED),
+          onDestinationSelected: (index) => setState(() => _tab = index),
+          destinations: const [
+            NavigationDestination(
+              icon: Icon(Icons.map_outlined, color: Color(0xFF87948B)),
+              selectedIcon: Icon(Icons.map, color: Color(0xFF176B45)),
+              label: 'მთავარი',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.receipt_long_outlined, color: Color(0xFF87948B)),
+              selectedIcon: Icon(Icons.receipt_long, color: Color(0xFF176B45)),
+              label: 'შეკვეთები',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.person_outline, color: Color(0xFF87948B)),
+              selectedIcon: Icon(Icons.person, color: Color(0xFF176B45)),
+              label: 'პროფილი',
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -2015,10 +2049,20 @@ class _PassengerHomeState extends State<PassengerHome> {
     return ListTile(
       dense: true,
       visualDensity: VisualDensity.compact,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 8),
-      leading: const Icon(Icons.location_on_outlined, color: _yellow),
-      title: Text(place.title, maxLines: 1, overflow: TextOverflow.ellipsis),
-      subtitle: Text(place.address, maxLines: 1, overflow: TextOverflow.ellipsis),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 10),
+      leading: const Icon(Icons.location_on_outlined, color: Color(0xFF2D875B)),
+      title: Text(
+        place.title,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: const TextStyle(color: Color(0xFF17211B), fontWeight: FontWeight.w700),
+      ),
+      subtitle: Text(
+        place.address,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: const TextStyle(color: Color(0xFF87948B), fontSize: 11),
+      ),
       onTap: onTap,
     );
   }
@@ -2065,19 +2109,21 @@ class _PassengerHomeState extends State<PassengerHome> {
   }
 
   Widget _homeTab() {
-    final pickupLabel = _pickupPlace?.title ??
-        (_position == null ? 'ჩემი მდებარეობა' : 'ჩემი GPS მდებარეობა');
+    final pickupLabel = _pickupPlace?.title ?? 'ჩემი მდებარეობა';
     final destinationLabel = _destination?.title ?? 'სად წავიდეთ?';
+    final mapCenter = _position == null
+        ? const LatLng(41.6168, 41.6367)
+        : LatLng(_position!.latitude, _position!.longitude);
+    final hasActiveRide = _driverRideId != null;
+    final sheetInitialSize = _quoteOptions.isNotEmpty ? 0.72 : 0.47;
 
     return Stack(
       children: [
         Positioned.fill(
           child: MoonrideMapboxMap(
-            center: _position == null
-                ? null
-                : LatLng(_position!.latitude, _position!.longitude),
+            center: mapCenter,
             pickup: _pickupPlace == null
-                ? null
+                ? (_position == null ? null : LatLng(_position!.latitude, _position!.longitude))
                 : LatLng(_pickupPlace!.latitude, _pickupPlace!.longitude),
             destination: _destination == null
                 ? null
@@ -2085,7 +2131,7 @@ class _PassengerHomeState extends State<PassengerHome> {
             driverPosition: _driverPosition,
             routeLines: _routeLines,
             onTap: _chooseMapPoint,
-            emptyMessage: 'მგზავრის მდებარეობა გამოჩნდება GPS-ის ჩართვის შემდეგ.',
+            emptyMessage: 'რუკის საჩვენებლად ჩართე GPS ან აირჩიე მდებარეობა.',
           ),
         ),
         Positioned(
@@ -2095,374 +2141,670 @@ class _PassengerHomeState extends State<PassengerHome> {
           child: SafeArea(
             bottom: false,
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Row(
+              padding: const EdgeInsets.fromLTRB(14, 8, 14, 0),
+              child: Material(
+                color: Colors.white,
+                elevation: 4,
+                shadowColor: Colors.black26,
+                borderRadius: BorderRadius.circular(20),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+                  child: Row(
                     children: [
-                      const BrandMark(size: 34),
-                      const SizedBox(width: 8),
+                      const BrandMark(size: 38),
+                      const SizedBox(width: 10),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           mainAxisSize: MainAxisSize.min,
                           children: [
+                            const Text(
+                              'MOONRIDE',
+                              style: TextStyle(
+                                color: Color(0xFF176B45),
+                                fontSize: 14,
+                                fontWeight: FontWeight.w900,
+                                letterSpacing: 0.7,
+                              ),
+                            ),
                             Text(
-                              'გამარჯობა, $_fullName',
+                              'გამარჯობა, ' + _fullName,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w900,
-                                shadows: [Shadow(color: Colors.black54, blurRadius: 8)],
+                                color: Color(0xFF68756D),
+                                fontSize: 11,
+                                fontWeight: FontWeight.w600,
                               ),
-                            ),
-                            const Text(
-                              'სად წავიდეთ?',
-                              style: TextStyle(color: MoonrideColors.ice, fontSize: 11),
                             ),
                           ],
                         ),
                       ),
-                      const Spacer(),
-                      IconButton(
-                        tooltip: 'ჩემი მდებარეობა',
-                        onPressed: _loadingLocation ? null : _getLocation,
-                        icon: const Icon(Icons.my_location, color: Colors.white),
-                        style: IconButton.styleFrom(backgroundColor: _navy.withValues(alpha: 0.88)),
-                      ),
-                      IconButton(
-                        tooltip: 'SOS / 112',
-                        onPressed: _callEmergency,
-                        icon: const Icon(Icons.sos, color: _yellow),
-                        style: IconButton.styleFrom(backgroundColor: _navy.withValues(alpha: 0.88)),
-                      ),
+                      if (hasActiveRide)
+                        IconButton(
+                          tooltip: 'SOS / 112',
+                          onPressed: _callEmergency,
+                          icon: const Icon(Icons.sos, color: Color(0xFFB77B00)),
+                          style: IconButton.styleFrom(
+                            backgroundColor: const Color(0xFFFFF4D8),
+                            fixedSize: const Size(42, 42),
+                          ),
+                        )
+                      else
+                        IconButton(
+                          tooltip: 'ჩემი მდებარეობა',
+                          onPressed: _loadingLocation ? null : _getLocation,
+                          icon: _loadingLocation
+                              ? const SizedBox(
+                                  width: 19,
+                                  height: 19,
+                                  child: CircularProgressIndicator(strokeWidth: 2),
+                                )
+                              : const Icon(Icons.my_location, color: Color(0xFF176B45)),
+                          style: IconButton.styleFrom(
+                            backgroundColor: const Color(0xFFF1F4F0),
+                            fixedSize: const Size(42, 42),
+                          ),
+                        ),
                     ],
                   ),
-
-                ],
+                ),
               ),
             ),
           ),
         ),
+        if (_mapSelectionMode == 'pickup')
+          Positioned(
+            top: MediaQuery.of(context).padding.top + 74,
+            left: 22,
+            right: 22,
+            child: IgnorePointer(
+              child: Center(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF176B45).withValues(alpha: 0.92),
+                    borderRadius: BorderRadius.circular(24),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                    child: Text(
+                      _mapSelectionMode == 'pickup'
+                          ? 'რუკაზე მონიშნე აყვანის ადგილი'
+                          : 'რუკაზე მონიშნე დანიშნულება',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
         Positioned(
-          right: 14,
-          bottom: MediaQuery.sizeOf(context).height * (_quoteOptions.isNotEmpty ? 0.76 : 0.56),
+          right: 16,
+          bottom: MediaQuery.sizeOf(context).height *
+              (_quoteOptions.isNotEmpty ? 0.77 : 0.51),
           child: FloatingActionButton.small(
             heroTag: 'moonride-map-center',
-            backgroundColor: _panel,
-            foregroundColor: _yellow,
-            onPressed: _getLocation,
+            backgroundColor: Colors.white,
+            foregroundColor: const Color(0xFF176B45),
+            elevation: 5,
+            onPressed: _loadingLocation ? null : _getLocation,
             child: const Icon(Icons.my_location),
           ),
         ),
         DraggableScrollableSheet(
-          initialChildSize: _quoteOptions.isNotEmpty ? 0.68 : 0.50,
-          minChildSize: 0.24,
-          maxChildSize: 0.88,
+          initialChildSize: sheetInitialSize,
+          minChildSize: 0.29,
+          maxChildSize: 0.90,
           snap: true,
-          snapSizes: const [0.50, 0.68, 0.88],
+          snapSizes: const [0.47, 0.72],
           builder: (context, scrollController) {
             return Container(
               decoration: BoxDecoration(
-                color: _navy.withValues(alpha: 0.98),
-                borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-                border: Border.all(color: MoonrideColors.ice.withValues(alpha: 0.12)),
-                boxShadow: const [BoxShadow(color: Colors.black54, blurRadius: 18, offset: Offset(0, -4))],
+                color: const Color(0xFFFFFFFF),
+                borderRadius: const BorderRadius.vertical(top: Radius.circular(26)),
+                border: Border.all(color: const Color(0xFFE5EAE4)),
+                boxShadow: const [
+                  BoxShadow(
+                    color: Color(0x26000000),
+                    blurRadius: 22,
+                    offset: Offset(0, -5),
+                  ),
+                ],
               ),
               child: ListView(
                 controller: scrollController,
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+                padding: const EdgeInsets.fromLTRB(18, 10, 18, 22),
                 children: [
                   Center(
-                    child: Container(width: 42, height: 4, decoration: BoxDecoration(color: MoonrideColors.muted, borderRadius: BorderRadius.circular(8))),
+                    child: Container(
+                      width: 38,
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFD4DDD4),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                    ),
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 14),
                   Row(
                     children: [
-                      const Expanded(child: Text('დაგეგმე მგზავრობა', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900))),
+                      const Expanded(
+                        child: Text(
+                          'სად წავიდეთ?',
+                          style: TextStyle(
+                            color: Color(0xFF17211B),
+                            fontSize: 21,
+                            fontWeight: FontWeight.w900,
+                          ),
+                        ),
+                      ),
                       TextButton.icon(
                         onPressed: () => setState(() {
                           _addingStop = !_addingStop;
                           _stopError = null;
                           _stopResults = [];
                         }),
-                        icon: const Icon(Icons.add_location_alt_outlined, size: 18),
+                        style: TextButton.styleFrom(
+                          foregroundColor: const Color(0xFF176B45),
+                          visualDensity: VisualDensity.compact,
+                        ),
+                        icon: const Icon(Icons.add, size: 18),
                         label: const Text('გაჩერება'),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 4),
-                  const Text(
-                    'ხშირი მიმართულებები',
-                    style: TextStyle(color: MoonrideColors.muted, fontSize: 12, fontWeight: FontWeight.w700),
-                  ),
                   const SizedBox(height: 8),
-                  SizedBox(
-                    height: 42,
-                    child: ListView(
-                      scrollDirection: Axis.horizontal,
-                      children: [
-                        _QuickDestinationChip(label: 'Carrefour', icon: Icons.shopping_cart_outlined, onTap: () => _chooseQuickDestination('Carrefour, Batumi, Georgia')),
-                        _QuickDestinationChip(label: 'Grand Mall', icon: Icons.local_mall_outlined, onTap: () => _chooseQuickDestination('Grand Mall, Batumi, Georgia')),
-                        _QuickDestinationChip(label: 'აეროპორტი', icon: Icons.flight_outlined, onTap: () => _chooseQuickDestination('Batumi International Airport, Georgia')),
-                        _QuickDestinationChip(label: 'AdjaraBet Arena', icon: Icons.stadium_outlined, onTap: () => _chooseQuickDestination('AdjaraBet Arena, Batumi, Georgia')),
-                        _QuickDestinationChip(label: 'Plaza', icon: Icons.place_outlined, onTap: () => _chooseQuickDestination('Batumi Plaza, Georgia')),
-                      ],
+                  Container(
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(18),
+                      border: Border.all(color: const Color(0xFFE5EAE4)),
                     ),
-                  ),
-                  Card(
-                    color: _panel.withValues(alpha: 0.97),
                     child: Padding(
-                      padding: const EdgeInsets.fromLTRB(12, 8, 8, 8),
+                      padding: const EdgeInsets.fromLTRB(13, 7, 7, 7),
                       child: Column(
                         children: [
                           Row(
                             children: [
-                              const Icon(Icons.trip_origin, color: MoonrideColors.success, size: 22),
-                              const SizedBox(width: 9),
+                              const Icon(Icons.radio_button_checked,
+                                  color: Color(0xFF23865A), size: 20),
+                              const SizedBox(width: 10),
                               Expanded(
                                 child: TextField(
                                   controller: _pickupController,
+                                  style: const TextStyle(
+                                    color: Color(0xFF17211B),
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w600,
+                                  ),
                                   textInputAction: TextInputAction.search,
                                   onTap: () => setState(() => _mapSelectionMode = 'pickup'),
                                   onSubmitted: (_) => _searchPickup(),
                                   decoration: const InputDecoration(
+                                    isDense: true,
                                     filled: false,
-                                    hintText: 'საწყისი მისამართი',
+                                    hintText: 'საიდან?',
+                                    hintStyle: TextStyle(color: Color(0xFF87948B)),
                                     border: InputBorder.none,
-                                    contentPadding: EdgeInsets.symmetric(vertical: 10),
+                                    contentPadding: EdgeInsets.symmetric(vertical: 13),
                                   ),
                                 ),
                               ),
                               IconButton(
-                                tooltip: 'აყვანის მისამართის ძებნა',
-                                onPressed: _searchingPickup ? null : _searchPickup,
-                                icon: _searchingPickup
-                                    ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                                    : const Icon(Icons.search),
+                                tooltip: 'რუკაზე მონიშვნა',
+                                onPressed: () => setState(() => _mapSelectionMode = 'pickup'),
+                                icon: const Icon(Icons.map_outlined,
+                                    color: Color(0xFF176B45), size: 20),
                               ),
                               IconButton(
-                                tooltip: 'საწყისი ადგილის რუკაზე მონიშვნა',
-                                onPressed: () => setState(() => _mapSelectionMode = 'pickup'),
-                                icon: const Icon(Icons.map_outlined, color: _yellow),
+                                tooltip: 'მისამართის ძებნა',
+                                onPressed: _searchingPickup ? null : _searchPickup,
+                                icon: _searchingPickup
+                                    ? const SizedBox(
+                                        width: 18,
+                                        height: 18,
+                                        child: CircularProgressIndicator(strokeWidth: 2),
+                                      )
+                                    : const Icon(Icons.search,
+                                        color: Color(0xFF176B45), size: 20),
                               ),
                             ],
                           ),
-                          const Divider(height: 1, color: MoonrideColors.panelLight),
+                          const Divider(height: 1, color: Color(0xFFE5EAE4)),
                           Row(
                             children: [
-                              const Icon(Icons.location_on_outlined, color: MoonrideColors.blueBright, size: 22),
-                              const SizedBox(width: 9),
+                              const Icon(Icons.location_on,
+                                  color: Color(0xFF2D875B), size: 21),
+                              const SizedBox(width: 10),
                               Expanded(
                                 child: TextField(
                                   controller: _destinationController,
+                                  style: const TextStyle(
+                                    color: Color(0xFF17211B),
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w700,
+                                  ),
                                   textInputAction: TextInputAction.search,
                                   onTap: () => setState(() => _mapSelectionMode = 'dropoff'),
                                   onSubmitted: (_) => _searchDestination(),
                                   decoration: const InputDecoration(
+                                    isDense: true,
                                     filled: false,
-                                    hintText: 'საბოლოო მისამართი',
+                                    hintText: 'სად წავიდეთ?',
+                                    hintStyle: TextStyle(
+                                      color: Color(0xFF68756D),
+                                      fontWeight: FontWeight.w700,
+                                    ),
                                     border: InputBorder.none,
-                                    contentPadding: EdgeInsets.symmetric(vertical: 10),
+                                    contentPadding: EdgeInsets.symmetric(vertical: 13),
                                   ),
                                 ),
+                              ),
+                              IconButton(
+                                tooltip: 'რუკაზე მონიშვნა',
+                                onPressed: () => setState(() => _mapSelectionMode = 'dropoff'),
+                                icon: const Icon(Icons.place_outlined,
+                                    color: Color(0xFF176B45), size: 20),
                               ),
                               IconButton(
                                 tooltip: 'დანიშნულების ძებნა',
                                 onPressed: _searchingDestination ? null : _searchDestination,
                                 icon: _searchingDestination
-                                    ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                                    : const Icon(Icons.search),
-                              ),
-                              IconButton(
-                                tooltip: 'დანიშნულების რუკაზე მონიშვნა',
-                                onPressed: () => setState(() => _mapSelectionMode = 'dropoff'),
-                                icon: const Icon(Icons.place_outlined, color: _yellow),
+                                    ? const SizedBox(
+                                        width: 18,
+                                        height: 18,
+                                        child: CircularProgressIndicator(strokeWidth: 2),
+                                      )
+                                    : const Icon(Icons.search,
+                                        color: Color(0xFF176B45), size: 20),
                               ),
                             ],
                           ),
-                          Align(
-                            alignment: Alignment.centerRight,
-                            child: TextButton.icon(
-                              onPressed: _destination == null || _position == null ? null : _swapRouteDirection,
-                              icon: const Icon(Icons.swap_vert, size: 18),
-                              label: const Text('მიმართულების შეცვლა'),
-                            ),
-                          ),
-                          if (_resolvingMapPoint)
-                            const LinearProgressIndicator(minHeight: 2, color: _yellow),
-                          if (_pickupResults.isNotEmpty || _destinationResults.isNotEmpty || _pickupError != null || _destinationError != null)
-                            const Divider(height: 1, color: MoonrideColors.panelLight),
-                          if (_pickupError != null)
-                            Padding(padding: const EdgeInsets.only(top: 6), child: Text(_pickupError!, style: const TextStyle(color: MoonrideColors.danger, fontSize: 11))),
-                          if (_destinationError != null)
-                            Padding(padding: const EdgeInsets.only(top: 6), child: Text(_destinationError!, style: const TextStyle(color: MoonrideColors.danger, fontSize: 11))),
-                          if (_pickupResults.isNotEmpty)
-                            ..._pickupResults.take(4).map((place) => _placeResultTile(place, onTap: () => _choosePickup(place))),
-                          if (_destinationResults.isNotEmpty)
-                            ..._destinationResults.take(4).map((place) => _placeResultTile(place, onTap: () => _chooseDestination(place))),
-                          if (_addingStop) ...[
-                            const Divider(height: 1, color: MoonrideColors.panelLight),
-                            TextField(
-                              controller: _stopController,
-                              textInputAction: TextInputAction.search,
-                              onSubmitted: (_) => _searchIntermediateStop(),
-                              decoration: InputDecoration(
-                                filled: false,
-                                hintText: 'შუალედური გაჩერება',
-                                border: InputBorder.none,
-                                suffixIcon: IconButton(
-                                  onPressed: _searchingStop ? null : _searchIntermediateStop,
-                                  icon: const Icon(Icons.search),
+                          if (_destination != null && _pickupPlace != null)
+                            Align(
+                              alignment: Alignment.centerRight,
+                              child: TextButton.icon(
+                                onPressed: _swapRouteDirection,
+                                style: TextButton.styleFrom(
+                                  foregroundColor: const Color(0xFF68756D),
+                                  visualDensity: VisualDensity.compact,
                                 ),
+                                icon: const Icon(Icons.swap_vert, size: 17),
+                                label: const Text('მიმართულების შეცვლა'),
                               ),
                             ),
-                            if (_stopError != null)
-                              Text(_stopError!, style: const TextStyle(color: MoonrideColors.danger, fontSize: 11)),
-                            ..._stopResults.take(3).map((place) => _placeResultTile(place, onTap: () => _chooseIntermediateStop(place))),
-                          ],
                         ],
                       ),
                     ),
                   ),
-                  Card(
-                    color: _panel.withValues(alpha: 0.92),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  if (_resolvingMapPoint)
+                    const Padding(
+                      padding: EdgeInsets.only(top: 8),
+                      child: LinearProgressIndicator(minHeight: 2),
+                    ),
+                  if (_pickupError != null)
+                    _bookingNotice(_pickupError!, isError: true),
+                  if (_destinationError != null)
+                    _bookingNotice(_destinationError!, isError: true),
+                  if (_pickupResults.isNotEmpty)
+                    ..._pickupResults.take(4).map((place) => _placeResultTile(
+                          place,
+                          onTap: () => _choosePickup(place),
+                        )),
+                  if (_destinationResults.isNotEmpty)
+                    ..._destinationResults.take(4).map((place) => _placeResultTile(
+                          place,
+                          onTap: () => _chooseDestination(place),
+                        )),
+                  if (_addingStop) ...[
+                    const SizedBox(height: 8),
+                    TextField(
+                      controller: _stopController,
+                      style: const TextStyle(color: Color(0xFF17211B)),
+                      textInputAction: TextInputAction.search,
+                      onSubmitted: (_) => _searchIntermediateStop(),
+                      decoration: InputDecoration(
+                        filled: true,
+                        fillColor: const Color(0xFFF1F4F0),
+                        hintText: 'შუალედური მისამართი',
+                        hintStyle: const TextStyle(color: Color(0xFF87948B)),
+                        prefixIcon: const Icon(Icons.add_location_alt_outlined,
+                            color: Color(0xFF176B45)),
+                        suffixIcon: IconButton(
+                          onPressed: _searchingStop ? null : _searchIntermediateStop,
+                          icon: const Icon(Icons.search, color: Color(0xFF176B45)),
+                        ),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(14),
+                          borderSide: BorderSide.none,
+                        ),
+                      ),
+                    ),
+                    if (_stopError != null)
+                      _bookingNotice(_stopError!, isError: true),
+                    ..._stopResults.take(3).map((place) => _placeResultTile(
+                          place,
+                          onTap: () => _chooseIntermediateStop(place),
+                        )),
+                  ],
+                  const SizedBox(height: 13),
+                  Row(
+                    children: [
+                      const Text(
+                        'ხშირი მიმართულებები',
+                        style: TextStyle(
+                          color: Color(0xFF68756D),
+                          fontSize: 12,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      const Spacer(),
+                      TextButton.icon(
+                        onPressed: _chooseSchedule,
+                        style: TextButton.styleFrom(
+                          foregroundColor: const Color(0xFF176B45),
+                          visualDensity: VisualDensity.compact,
+                        ),
+                        icon: const Icon(Icons.schedule, size: 16),
+                        label: Text(_scheduledAt == null ? 'დაგეგმვა' : 'შეცვლა'),
+                      ),
+                    ],
+                  ),
+                  SizedBox(
+                    height: 42,
+                    child: ListView(
+                      scrollDirection: Axis.horizontal,
+                      children: [
+                        _QuickDestinationChip(
+                          label: 'Carrefour',
+                          icon: Icons.shopping_cart_outlined,
+                          onTap: () => _chooseQuickDestination('Carrefour, Batumi, Georgia'),
+                        ),
+                        _QuickDestinationChip(
+                          label: 'Grand Mall',
+                          icon: Icons.local_mall_outlined,
+                          onTap: () => _chooseQuickDestination('Grand Mall, Batumi, Georgia'),
+                        ),
+                        _QuickDestinationChip(
+                          label: 'აეროპორტი',
+                          icon: Icons.flight_outlined,
+                          onTap: () => _chooseQuickDestination('Batumi International Airport, Georgia'),
+                        ),
+                        _QuickDestinationChip(
+                          label: 'AdjaraBet Arena',
+                          icon: Icons.stadium_outlined,
+                          onTap: () => _chooseQuickDestination('AdjaraBet Arena, Batumi, Georgia'),
+                        ),
+                        _QuickDestinationChip(
+                          label: 'Plaza',
+                          icon: Icons.place_outlined,
+                          onTap: () => _chooseQuickDestination('Batumi Plaza, Georgia'),
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (_scheduledAt != null)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 8),
                       child: Row(
                         children: [
-                          const Icon(Icons.calendar_month_outlined, color: MoonrideColors.ice),
-                          const SizedBox(width: 8),
+                          const Icon(Icons.event_available,
+                              color: Color(0xFF176B45), size: 18),
+                          const SizedBox(width: 7),
                           Expanded(
                             child: Text(
-                              _scheduledAt == null
-                                  ? 'ახლავე — ქალაქის ადგილობრივი დრო'
-                                  : '${_scheduledAt!.day.toString().padLeft(2, '0')}.${_scheduledAt!.month.toString().padLeft(2, '0')}.${_scheduledAt!.year} · ${_scheduledAt!.hour.toString().padLeft(2, '0')}:${_scheduledAt!.minute.toString().padLeft(2, '0')}',
-                              style: const TextStyle(fontSize: 12, color: Colors.white),
+                              _scheduledAt!.day.toString().padLeft(2, '0') + '.' +
+                              _scheduledAt!.month.toString().padLeft(2, '0') + '.' +
+                              _scheduledAt!.year.toString() + ' · ' +
+                              _scheduledAt!.hour.toString().padLeft(2, '0') + ':' +
+                              _scheduledAt!.minute.toString().padLeft(2, '0'),
+                              style: const TextStyle(
+                                color: Color(0xFF68756D),
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
                           ),
                           TextButton(
-                            onPressed: _chooseSchedule,
-                            child: Text(_scheduledAt == null ? 'დაგეგმვა' : 'შეცვლა'),
+                            onPressed: () => setState(() => _scheduledAt = null),
+                            child: const Text('ახლავე'),
                           ),
-                          if (_scheduledAt != null)
-                            IconButton(
-                              tooltip: 'ახლავე',
-                              visualDensity: VisualDensity.compact,
-                              onPressed: () => setState(() => _scheduledAt = null),
-                              icon: const Icon(Icons.close, size: 18),
-                            ),
                         ],
                       ),
                     ),
-                  ),
-                  if (_selectedStops.isNotEmpty)
+                  if (_selectedStops.isNotEmpty) ...[
+                    const SizedBox(height: 9),
                     Wrap(
-                      spacing: 6,
-                      runSpacing: 4,
+                      spacing: 7,
+                      runSpacing: 6,
                       children: _selectedStops.asMap().entries.map((entry) => InputChip(
-                        label: Text('გაჩერება ${entry.key + 1}', style: const TextStyle(fontSize: 11)),
+                        label: Text('გაჩერება ' + (entry.key + 1).toString()),
                         onDeleted: () => _removeIntermediateStop(entry.key),
-                        backgroundColor: _panelLight,
+                        backgroundColor: const Color(0xFFEEF2ED),
+                        labelStyle: const TextStyle(
+                          color: Color(0xFF176B45),
+                          fontWeight: FontWeight.w700,
+                        ),
                         side: BorderSide.none,
                       )).toList(),
                     ),
+                  ],
                   if (_quoteDistanceKm != null && _quoteDurationMinutes != null) ...[
-                    const SizedBox(height: 4),
+                    const SizedBox(height: 13),
                     Row(
                       children: [
-                        Expanded(child: _routeMetric(Icons.route, '${_quoteDistanceKm!.toStringAsFixed(1)} კმ', 'მანძილი')),
+                        Expanded(child: _routeMetric(
+                          Icons.route,
+                          _quoteDistanceKm!.toStringAsFixed(1) + ' კმ',
+                          'მანძილი',
+                        )),
                         const SizedBox(width: 8),
-                        Expanded(child: _routeMetric(Icons.schedule, '${_quoteDurationMinutes!.round()} წთ', 'დრო')),
+                        Expanded(child: _routeMetric(
+                          Icons.schedule,
+                          _quoteDurationMinutes!.round().toString() + ' წთ',
+                          'დრო',
+                        )),
                         const SizedBox(width: 8),
-                        Expanded(child: _routeMetric(Icons.flag_outlined, _cityName.isEmpty ? 'GO' : _cityName, 'ქალაქი')),
+                        Expanded(child: _routeMetric(
+                          Icons.location_city,
+                          _cityName.isEmpty ? 'GO' : _cityName,
+                          'ქალაქი',
+                        )),
                       ],
                     ),
                     const SizedBox(height: 8),
                     Row(
                       children: [
-                        const Icon(Icons.local_taxi, color: _yellow, size: 17),
+                        const Icon(Icons.local_taxi,
+                            color: Color(0xFF176B45), size: 17),
                         const SizedBox(width: 7),
-                        Text(
-                          'ახლომდებარე ონლაინ მძღოლები: $_availableDriversCount',
-                          style: const TextStyle(color: MoonrideColors.ice, fontSize: 12, fontWeight: FontWeight.w700),
+                        Expanded(
+                          child: Text(
+                            'ონლაინ მძღოლები: ' + _availableDriversCount.toString(),
+                            style: const TextStyle(
+                              color: Color(0xFF68756D),
+                              fontSize: 12,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
                         ),
                       ],
                     ),
                   ] else ...[
+                    const SizedBox(height: 10),
                     Text(
-                      destinationLabel == 'სად წავიდეთ?'
-                          ? 'აირჩიე დანიშნულების ადგილი რუკაზე ან მოძებნე მისამართი.'
-                          : 'მგზავრობა: $pickupLabel → $destinationLabel',
+                      _destination == null
+                          ? 'მონიშნე დანიშნულება რუკაზე ან მოძებნე მისამართი.'
+                          : pickupLabel + '  →  ' + destinationLabel,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(color: MoonrideColors.ice, fontSize: 12),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(_locationMessage, style: const TextStyle(color: MoonrideColors.muted, fontSize: 11, height: 1.3)),
-                    const SizedBox(height: 4),
-                    Text('აირჩიე საწყისი და საბოლოო მისამართი. შეგიძლია მისამართი მოძებნო ან რუკაზე მონიშნო. ხელმისაწვდომი კატეგორიები: ${_tariffs.length}.', style: const TextStyle(color: MoonrideColors.muted, fontSize: 12, height: 1.35)),
-                  ],
-                  const SizedBox(height: 10),
-                  if (_quoteOptions.isEmpty)
-                    FilledButton.icon(
-                      onPressed: _requestingQuote ? null : _requestFareQuote,
-                      icon: _requestingQuote
-                          ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                          : const Icon(Icons.route),
-                      label: Text(_requestingQuote ? 'მარშრუტი ითვლება...' : 'ფასისა და დროის ნახვა'),
-                      style: FilledButton.styleFrom(
-                        backgroundColor: _yellow,
-                        foregroundColor: _navy,
-                        padding: const EdgeInsets.symmetric(vertical: 14),
+                      style: const TextStyle(
+                        color: Color(0xFF68756D),
+                        fontSize: 12,
+                        height: 1.4,
                       ),
                     ),
+                    if (_position == null || _locationMessage.isNotEmpty)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 5),
+                        child: Text(
+                          _locationMessage,
+                          style: const TextStyle(
+                            color: Color(0xFF87948B),
+                            fontSize: 11,
+                          ),
+                        ),
+                      ),
+                  ],
+                  if (_quoteOptions.isEmpty) ...[
+                    const SizedBox(height: 13),
+                    SizedBox(
+                      width: double.infinity,
+                      child: FilledButton.icon(
+                        onPressed: _requestingQuote || _destination == null
+                            ? null
+                            : _requestFareQuote,
+                        style: FilledButton.styleFrom(
+                          backgroundColor: const Color(0xFF176B45),
+                          disabledBackgroundColor: const Color(0xFFD4DDD4),
+                          foregroundColor: Colors.white,
+                          padding: const EdgeInsets.symmetric(vertical: 16),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(15),
+                          ),
+                        ),
+                        icon: _requestingQuote
+                            ? const SizedBox(
+                                width: 18,
+                                height: 18,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: Colors.white,
+                                ),
+                              )
+                            : const Icon(Icons.local_taxi_outlined),
+                        label: Text(
+                          _requestingQuote ? 'მარშრუტი ითვლება...' : 'ფასის ნახვა',
+                          style: const TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                   if (_quoteOptions.isNotEmpty) ...[
-                    const Text('აირჩიე ავტომობილის კატეგორია', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16)),
+                    const SizedBox(height: 14),
+                    const Text(
+                      'აირჩიე ავტომობილი',
+                      style: TextStyle(
+                        color: Color(0xFF17211B),
+                        fontSize: 17,
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
                     const SizedBox(height: 8),
                     ..._quoteOptions.map((fare) {
-                      final matchingTariffs = _tariffs.where((tariff) => tariff.code == fare.categoryCode);
-                      final tariff = matchingTariffs.isEmpty ? null : matchingTariffs.first;
-                      final label = tariff?.title ?? fare.categoryCode.replaceAll('_GO', '').replaceAll('_', ' ');
+                      final matches = _tariffs.where(
+                        (tariff) => tariff.code == fare.categoryCode,
+                      );
+                      final tariff = matches.isEmpty ? null : matches.first;
+                      final label = tariff?.title ??
+                          fare.categoryCode.replaceAll('_GO', '').replaceAll('_', ' ');
                       final seats = tariff?.seats ?? 4;
                       final selected = _selectedCategoryCode == fare.categoryCode;
-                      return Card(
-                        margin: const EdgeInsets.only(bottom: 7),
-                        color: selected ? _panelLight : _panel,
-                        child: ListTile(
-                          leading: Icon(
-                            fare.categoryCode.startsWith('PREMIUM') ? Icons.directions_car_filled
-                                : fare.categoryCode.startsWith('XL') ? Icons.airport_shuttle
-                                : Icons.local_taxi,
-                            color: _yellow,
+                      return Container(
+                        margin: const EdgeInsets.only(bottom: 8),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(15),
+                          border: Border.all(
+                            color: selected
+                                ? const Color(0xFF176B45)
+                                : const Color(0xFFE5EAE4),
+                            width: selected ? 1.7 : 1,
                           ),
-                          title: Text(label, style: const TextStyle(fontWeight: FontWeight.w900)),
-                          subtitle: Text('$seats ადგილი • ${fare.ratePerKm.toStringAsFixed(2)} ${fare.currency} / კმ'),
+                        ),
+                        child: ListTile(
+                          dense: true,
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 13,
+                            vertical: 3,
+                          ),
+                          leading: Container(
+                            width: 42,
+                            height: 42,
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFEEF2ED),
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Icon(
+                              fare.categoryCode.startsWith('PREMIUM')
+                                  ? Icons.directions_car_filled
+                                  : fare.categoryCode.startsWith('XL')
+                                      ? Icons.airport_shuttle
+                                      : Icons.local_taxi,
+                              color: const Color(0xFF176B45),
+                            ),
+                          ),
+                          title: Text(
+                            label,
+                            style: const TextStyle(
+                              color: Color(0xFF17211B),
+                              fontWeight: FontWeight.w900,
+                            ),
+                          ),
+                          subtitle: Text(
+                            seats.toString() + ' ადგილი • ' +
+                            fare.ratePerKm.toStringAsFixed(2) + ' ' +
+                            fare.currency + ' / კმ',
+                            style: const TextStyle(
+                              color: Color(0xFF87948B),
+                              fontSize: 11,
+                            ),
+                          ),
                           trailing: Column(
                             mainAxisAlignment: MainAxisAlignment.center,
                             crossAxisAlignment: CrossAxisAlignment.end,
                             children: [
-                              Text('${fare.totalFare.toStringAsFixed(2)} ${fare.currency}', style: const TextStyle(color: _yellow, fontWeight: FontWeight.w900, fontSize: 16)),
-                              Text(selected ? 'გადახდის არჩევა' : 'არჩევა', style: const TextStyle(color: MoonrideColors.ice, fontSize: 10)),
+                              Text(
+                                fare.totalFare.toStringAsFixed(2) + ' ' + fare.currency,
+                                style: const TextStyle(
+                                  color: Color(0xFF176B45),
+                                  fontWeight: FontWeight.w900,
+                                  fontSize: 16,
+                                ),
+                              ),
+                              Text(
+                                selected ? 'არჩეულია' : 'არჩევა',
+                                style: const TextStyle(
+                                  color: Color(0xFF68756D),
+                                  fontSize: 10,
+                                ),
+                              ),
                             ],
                           ),
-                          onTap: _selectingCategory ? null : () => _selectQuoteCategory(fare),
+                          onTap: _selectingCategory
+                              ? null
+                              : () => _selectQuoteCategory(fare),
                         ),
                       );
                     }),
                   ],
-                  if (_quoteMessage != null) ...[
-                    const SizedBox(height: 8),
-                    Text(_quoteMessage!, style: const TextStyle(color: MoonrideColors.ice, fontSize: 12, height: 1.4)),
-                  ],
-                  if (_tariffMessage.isNotEmpty && _quoteOptions.isEmpty) ...[
-                    const SizedBox(height: 8),
-                    Text(_tariffMessage, style: const TextStyle(color: MoonrideColors.muted, fontSize: 11)),
-                  ],
+                  if (_quoteMessage != null)
+                    _bookingNotice(_quoteMessage!),
+                  if (_tariffMessage.isNotEmpty && _quoteOptions.isEmpty)
+                    _bookingNotice(_tariffMessage),
                   if (_loadingTariffs)
-                    const Padding(padding: EdgeInsets.all(8), child: Center(child: CircularProgressIndicator(strokeWidth: 2))),
+                    const Padding(
+                      padding: EdgeInsets.all(12),
+                      child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
+                    ),
+                  const SizedBox(height: 10),
                 ],
               ),
             );
@@ -2472,21 +2814,55 @@ class _PassengerHomeState extends State<PassengerHome> {
     );
   }
 
+  Widget _bookingNotice(String message, {bool isError = false}) {
+    return Container(
+      margin: const EdgeInsets.only(top: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+      decoration: BoxDecoration(
+        color: isError ? const Color(0xFFFFF0EE) : const Color(0xFFEEF2ED),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Text(
+        message,
+        style: TextStyle(
+          color: isError ? const Color(0xFFB54735) : const Color(0xFF294D73),
+          fontSize: 12,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+    );
+  }
+
   Widget _routeMetric(IconData icon, String value, String label) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
-      decoration: BoxDecoration(color: _panel, borderRadius: BorderRadius.circular(12)),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF1F4F0),
+        borderRadius: BorderRadius.circular(12),
+      ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(icon, color: _yellow, size: 16),
+          Icon(icon, color: const Color(0xFF2D875B), size: 16),
           const SizedBox(width: 5),
           Flexible(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(value, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w900)),
-                Text(label, style: const TextStyle(color: MoonrideColors.muted, fontSize: 10)),
+                Text(
+                  value,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: Color(0xFF17211B),
+                    fontSize: 13,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+                Text(
+                  label,
+                  style: const TextStyle(color: Color(0xFF87948B), fontSize: 10),
+                ),
               ],
             ),
           ),
@@ -2499,7 +2875,7 @@ class _PassengerHomeState extends State<PassengerHome> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        backgroundColor: _panel,
+        backgroundColor: Colors.white,
         title: const Text('შეკვეთის გაუქმება?'),
         content: const Text(
           'გსურს ტაქსის გამოძახების გაუქმება? გადაწყვეტილება სერვერზე გადამოწმდება.',
@@ -2898,7 +3274,7 @@ class _PassengerHomeState extends State<PassengerHome> {
 
   void _profileNotice(String message) {
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message), backgroundColor: _panelLight),
+      SnackBar(content: Text(message), backgroundColor: const Color(0xFF176B45)),
     );
   }
 
@@ -2912,8 +3288,8 @@ class _PassengerHomeState extends State<PassengerHome> {
     return ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
       leading: Icon(icon, color: available ? _yellow : MoonrideColors.muted),
-      title: Text(title, style: TextStyle(color: available ? Colors.white : MoonrideColors.ice)),
-      subtitle: Text(subtitle, style: const TextStyle(color: MoonrideColors.muted, fontSize: 11)),
+      title: Text(title, style: TextStyle(color: available ? const Color(0xFF17211B) : const Color(0xFF87948B))),
+      subtitle: Text(subtitle, style: const TextStyle(color: Color(0xFF87948B), fontSize: 11)),
       trailing: Icon(
         available ? Icons.chevron_right : Icons.lock_outline,
         color: available ? _yellow : MoonrideColors.panelLight,
@@ -2971,32 +3347,6 @@ class _PassengerHomeState extends State<PassengerHome> {
         ),
       ),
     );
-  }
-
-  Future<void> _openStaffGo() async {
-    if (_position == null || _cityId == null) {
-      await _getLocation();
-    }
-    if (!mounted || _position == null || _cityId == null) {
-      _profileNotice('ჯერ ჩართე GPS და დაადგინე მომსახურების ქალაქი.');
-      return;
-    }
-    final pickup = _pickupPlace ?? _PlaceResult(
-      title: 'ჩემი GPS მდებარეობა',
-      address: 'ჩემი მდებარეობა',
-      latitude: _position!.latitude,
-      longitude: _position!.longitude,
-    );
-    await Navigator.of(context).push(MaterialPageRoute(
-      builder: (_) => StaffGoPassengerPage(
-        userId: widget.userId,
-        cityId: _cityId!,
-        currencyCode: _currency,
-        pickupLatitude: pickup.latitude,
-        pickupLongitude: pickup.longitude,
-        pickupAddress: pickup.address,
-      ),
-    ));
   }
 
   Widget _profileTab() {
@@ -3081,7 +3431,7 @@ class _PassengerHomeState extends State<PassengerHome> {
                 const SizedBox(width: 10),
                 const Expanded(child: Text('MOONRIDE Wallet', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 17))),
                 Text(_walletBalance.toStringAsFixed(2) + ' ' + _walletCurrency,
-                  style: const TextStyle(color: _yellow, fontWeight: FontWeight.w900, fontSize: 17)),
+                  style: const TextStyle(color: Color(0xFF176B45), fontWeight: FontWeight.w900, fontSize: 17)),
               ]),
               const SizedBox(height: 6),
               Text(_loadingWallet ? 'ბალანსი იტვირთება...' : 'ბალანსი ივსება მხოლოდ MASTER ADMIN-ის მიერ. Wallet განკუთვნილია მხოლოდ საკუთარი მგზავრობისთვის.',
@@ -3176,35 +3526,6 @@ class _PassengerHomeState extends State<PassengerHome> {
               ),
               const Divider(height: 1),
               _profileMenuTile(
-                icon: Icons.restaurant,
-                title: 'MOONRIDE FOOD',
-                subtitle: 'დამატებითი სერვისი — სამომავლო მოდული',
-                available: false,
-              ),
-              const Divider(height: 1),
-              _profileMenuTile(
-                icon: Icons.family_restroom,
-                title: 'საოჯახო პროფილი',
-                subtitle: 'ოჯახის ანგარიშების მართვა ჯერ დასამატებელია',
-                available: false,
-              ),
-              const Divider(height: 1),
-              _profileMenuTile(
-                icon: Icons.groups_2_outlined,
-                title: 'STAFF GO',
-                subtitle: 'კორპორატიული მგზავრობა • ერთი მარშრუტი ან ცალკე ავტომობილები',
-                onTap: _openStaffGo,
-                available: true,
-              ),
-              const Divider(height: 1),
-              _profileMenuTile(
-                icon: Icons.business_outlined,
-                title: 'ბიზნეს პროფილი',
-                subtitle: 'ორგანიზაციის პროფილის მართვა STAFF GO-ში',
-                available: false,
-              ),
-              const Divider(height: 1),
-              _profileMenuTile(
                 icon: Icons.directions_car_outlined,
                 title: 'გახდი Moonride მძღოლი',
                 subtitle: 'მძღოლის ცალკე აპლიკაცია: MDriver',
@@ -3260,11 +3581,18 @@ class _QuickDestinationChip extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(right: 8),
       child: ActionChip(
-        avatar: Icon(icon, size: 16, color: _yellow),
-        label: Text(label, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+        avatar: Icon(icon, size: 16, color: const Color(0xFF176B45)),
+        label: Text(
+          label,
+          style: const TextStyle(
+            color: Color(0xFF176B45),
+            fontSize: 12,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
         onPressed: onTap,
-        backgroundColor: _panelLight,
-        side: BorderSide(color: MoonrideColors.ice.withValues(alpha: 0.08)),
+        backgroundColor: const Color(0xFFF1F4F0),
+        side: const BorderSide(color: Color(0xFFE5EAE4)),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       ),
     );
@@ -3309,11 +3637,17 @@ class _InfoCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Card(
+      color: Colors.white,
       child: Padding(
-        padding: const EdgeInsets.all(15),
+        padding: const EdgeInsets.all(18),
         child: Text(
           message,
-          style: const TextStyle(color: MoonrideColors.ice, height: 1.45),
+          textAlign: TextAlign.center,
+          style: const TextStyle(
+            color: Color(0xFF68756D),
+            height: 1.45,
+            fontWeight: FontWeight.w600,
+          ),
         ),
       ),
     );

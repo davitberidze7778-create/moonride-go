@@ -8,7 +8,6 @@ import 'package:moonride_core/moonride_core.dart';
 import 'package:moonride_core/moonride_support_sos.dart';
 import 'package:moonride_maps/moonride_mapbox_map.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-import 'staff_go_page.dart';
 
 Future<void> main() async {
   await initializeMoonride();
@@ -20,7 +19,7 @@ class MoonrideDriveApp extends StatelessWidget {
   const MoonrideDriveApp({super.key});
   @override
   Widget build(BuildContext context) => MoonrideApp(
-    appName: 'MDriver',
+    appName: 'MOONRIDE Driver',
     expectedRole: 'driver',
     allowGoogleAuth: true,
     allowPhoneAuth: true,
@@ -210,7 +209,7 @@ class _DriverHomeState extends State<DriverHome> {
             distanceFilter: 15,
             intervalDuration: const Duration(seconds: 10),
             foregroundNotificationConfig: const ForegroundNotificationConfig(
-              notificationTitle: 'MDriver',
+              notificationTitle: 'MOONRIDE Driver',
               notificationText: 'მძღოლის GPS აქტიურია ონლაინ რეჟიმში',
               enableWakeLock: true,
             ),
@@ -438,13 +437,13 @@ class _DriverHomeState extends State<DriverHome> {
 
   @override
   Widget build(BuildContext context) {
-    final pages = [_workPage(), _offersPage(), _vehiclePage(), DriverStaffGoPage(userId: widget.user.id), _profilePage()];
+    final pages = [_workPage(), _offersPage(), _vehiclePage(), _profilePage()];
     return Scaffold(
       appBar: AppBar(
         title: Row(children: [
           const MoonrideBrandMark(size: 38),
           const SizedBox(width: 8),
-          const Text('MoonrideDrive', style: TextStyle(fontWeight: FontWeight.w800)),
+          const Text('MOONRIDE Driver', style: TextStyle(fontWeight: FontWeight.w800)),
         ]),
         actions: [
           IconButton(
@@ -474,7 +473,6 @@ class _DriverHomeState extends State<DriverHome> {
           NavigationDestination(icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home), label: 'სამუშაო'),
           NavigationDestination(icon: Icon(Icons.notifications_outlined), selectedIcon: Icon(Icons.notifications), label: 'შეთავაზებები'),
           NavigationDestination(icon: Icon(Icons.directions_car_outlined), selectedIcon: Icon(Icons.directions_car), label: 'ავტომობილი'),
-          NavigationDestination(icon: Icon(Icons.groups_2_outlined), selectedIcon: Icon(Icons.groups_2), label: 'STAFF GO'),
           NavigationDestination(icon: Icon(Icons.person_outline), selectedIcon: Icon(Icons.person), label: 'პროფილი'),
         ],
       ),
