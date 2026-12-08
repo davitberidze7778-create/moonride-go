@@ -16,6 +16,7 @@ on:
       - work/centralized-payments-2026-12-01
       - work/moonridego-finish-2026-12-02
       - work/moonridego-bolt-mapbox-integration-2026-12-03
+      - build/samsung-galaxy-a07-arm64
     paths:
       - "apps/passenger/**"
       - "packages/moonride_core/**"
@@ -197,7 +198,7 @@ jobs:
           built=0
           for attempt in 1 2 3 4 5; do
             echo "Release build attempt ${attempt}/5"
-            if flutter build apk --release --target-platform android-arm \
+            if flutter build apk --release --target-platform android-arm64 \
               --dart-define=SUPABASE_URL=https://ewdkhekztkzugrmsknay.supabase.co \
               --dart-define=SUPABASE_PUBLISHABLE_KEY=sb_publishable_bshUTophPUo2GGLjJCpe7w_v_F_lzyol \
               --dart-define=MAPBOX_PUBLIC_TOKEN="$MAPBOX_PUBLIC_TOKEN" \
@@ -214,7 +215,7 @@ jobs:
       - name: Upload MoonrideGo APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: MoonrideGo-APK
+          name: MoonrideGo-Samsung-Galaxy-A07-ARM64
           path: apps/passenger/build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error
           retention-days: 14
