@@ -309,19 +309,28 @@ class _MoonrideMapboxMapState extends State<MoonrideMapboxMap> {
             _handleStyleLoaded();
           },
           onMapLoadErrorListener: (event) {
-            final safeMessage = event.message.replaceAll(
-              RegExp(r'access_token=[^&\\s]+'),
-              'access_token=[REDACTED]',
-            );
+            final safeMessage = event.message
+                .replaceAll(
+                  RegExp(r'access_token=[^&\s]+'),
+                  'access_token=[REDACTED]',
+                )
+                .replaceAll(
+                  RegExp(r'pk\\.[A-Za-z0-9._-]+'),
+                  'pk.[REDACTED]',
+                )
+                .replaceAll(
+                  RegExp(r'sk\\.[A-Za-z0-9._-]+'),
+                  'sk.[REDACTED]',
+                );
             debugPrint('MOONRIDE_MAPBOX map-load-error: $safeMessage');
             if (mounted) {
               _styleLoadWatchdog?.cancel();
               setState(() {
                 _styleLoaded = false;
                 _mapLoaded = false;
-                _mapLoadError = event.message.isEmpty
+                _mapLoadError = safeMessage.isEmpty
                     ? 'რუკის სტილის ჩატვირთვა ვერ მოხერხდა.'
-                    : 'რუკის სტილის ჩატვირთვა ვერ მოხერხდა.';
+                    : safeMessage;
               });
             }
           },
@@ -385,6 +394,15 @@ class _MoonrideMapboxMapState extends State<MoonrideMapboxMap> {
                   const Text(
                     'შეამოწმე ინტერნეტი და სცადე ხელახლა.',
                     style: TextStyle(color: Color(0xFFB9C9DD)),
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 8),
+                  SelectableText(
+                    _mapLoadError!,
+                    style: const TextStyle(
+                      color: Color(0xFFFFD58A),
+                      fontSize: 11,
+                    ),
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: 12),
