@@ -189,7 +189,7 @@ jobs:
           key: gradle-${{ runner.os }}-${{ hashFiles('apps/**/android/gradle/wrapper/gradle-wrapper.properties') }}-${{ hashFiles('apps/**/pubspec.lock') }}
           restore-keys: |
             gradle-${{ runner.os }}-
-      - name: Build MoonrideGo release APK
+      - name: Build MOONRIDE 64-bit release APK
         working-directory: apps/passenger
         env:
           MAPBOX_PUBLIC_TOKEN: ${{ secrets.MAPBOX_PUBLIC_TOKEN }}
