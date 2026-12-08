@@ -220,31 +220,72 @@ class _MoonrideMapboxMapState extends State<MoonrideMapboxMap> {
       );
     }
 
-    return mb.MapWidget(
-      key: const ValueKey('moonride-mapbox-map'),
-      styleUri: mb.MapboxStyles.DARK,
-      viewport: mb.CameraViewportState(
-        center: mb.Point(
-          coordinates: mb.Position(
-            initialCenter.longitude,
-            initialCenter.latitude,
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        mb.MapWidget(
+          key: const ValueKey('moonride-mapbox-map'),
+          styleUri: mb.MapboxStyles.DARK,
+          viewport: mb.CameraViewportState(
+            center: mb.Point(
+              coordinates: mb.Position(
+                initialCenter.longitude,
+                initialCenter.latitude,
+              ),
+            ),
+            zoom: widget.zoom,
           ),
+          onMapCreated: _onMapCreated,
+          onStyleLoadedListener: (_) {
+            if (mounted) setState(() { _styleLoaded = true; _mapLoadError = null; });
+          },
+          onMapLoadErrorListener: (event) {
+            if (mounted) setState(() {
+              _styleLoaded = false;
+              _mapLoadError = event.message;
+            });
+          },
+          onMapLoadedListener: (_) {
+            if (mounted) setState(() { _styleLoaded = true; _mapLoadError = null; });
+          },
         ),
-        zoom: widget.zoom,
-      ),
-      onMapCreated: _onMapCreated,
-      onStyleLoadedListener: (_) {
-        if (mounted) setState(() { _styleLoaded = true; _mapLoadError = null; });
-      },
-      onMapLoadErrorListener: (event) {
-        if (mounted) setState(() {
-          _styleLoaded = false;
-          _mapLoadError = event.message;
-        });
-      },
-      onMapLoadedListener: (_) {
-        if (mounted) setState(() { _styleLoaded = true; _mapLoadError = null; });
-      },
+        if (_mapLoadError != null)
+          Center(
+            child: Container(
+              margin: const EdgeInsets.all(24),
+              padding: const EdgeInsets.all(18),
+              decoration: BoxDecoration(
+                color: const Color(0xFF071B31).withValues(alpha: 0.96),
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(color: const Color(0xFFFFC45C)),
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.map_outlined, color: Color(0xFFFFC45C), size: 32),
+                  const SizedBox(height: 10),
+                  const Text(
+                    'რუკა ვერ ჩაიტვირთა',
+                    style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800),
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 6),
+                  const Text(
+                    'შეამოწმე ინტერნეტი და სცადე ხელახლა.',
+                    style: TextStyle(color: Color(0xFFB9C9DD)),
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 12),
+                  FilledButton.icon(
+                    onPressed: _retryMapStyle,
+                    icon: const Icon(Icons.refresh),
+                    label: const Text('ხელახლა ჩატვირთვა'),
+                  ),
+                ],
+              ),
+            ),
+          ),
+      ],
     );
   }
 }
