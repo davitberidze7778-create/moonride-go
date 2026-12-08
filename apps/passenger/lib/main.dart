@@ -31,7 +31,7 @@ class AppConfig {
   static const googleServerClientId = String.fromEnvironment('GOOGLE_SERVER_CLIENT_ID');
   static bool get supabaseConfigured =>
       supabaseUrl.startsWith('https://') &&
-      supabasePublishableKey.startsWith('sb_publishable_');
+      (supabasePublishableKey.startsWith('sb_publishable_') || supabasePublishableKey.startsWith('eyJ'));
 }
 
 Future<void> main() async {
