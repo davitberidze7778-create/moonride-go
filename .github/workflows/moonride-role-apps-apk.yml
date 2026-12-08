@@ -1,4 +1,4 @@
-name: Build MOONRIDE Drive and Admin APKs
+name: Build MDriver and Admin APKs
 
 on:
   push:
@@ -43,9 +43,9 @@ jobs:
         include:
           - app: driver
             project: driver
-            label: MoonrideDrive
+            label: MDriver
             package_id: ge.moonride.driver
-            artifact: MoonrideDrive-J8-APK
+            artifact: MDriver-J8-APK
           - app: admin
             project: admin
             label: MOONRIDE MASTER

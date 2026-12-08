@@ -7,7 +7,7 @@ MOONRIDE GO is a Flutter ride-platform project with passenger, driver and admini
 | App | Purpose | Android application ID | Build workflow |
 |---|---|---|---|
 | **MoonrideGo** | Passenger registration/login, Mapbox ride planning, quotes, fare selection, booking, Wallet and ride history | `ge.moonride.passenger` | `.github/workflows/passenger-android-apk.yml` |
-| **MoonrideDrive** | Driver account gate, driver/vehicle application, documents, offers, ride lifecycle, GPS presence and payout requests | `ge.moonride.driver` | `.github/workflows/moonride-role-apps-apk.yml` |
+| **MDriver** | Driver account gate, driver/vehicle application, documents, offers, ride lifecycle, GPS presence and payout requests | `ge.moonride.driver` | `.github/workflows/moonride-role-apps-apk.yml` |
 | **MOONRIDE MASTER** | Master-admin management of passengers, drivers, vehicles, rides, tariffs, feature flags, vouchers, Wallet credits and driver payouts | `ge.moonride.admin` | `.github/workflows/moonride-role-apps-apk.yml` |
 | **MOONRIDE Operations Admin** | Scoped city/region/country operations dashboard with read-only operational views | `ge.moonride.operationsadmin` | `.github/workflows/moonride-role-apps-apk.yml` |
 
@@ -16,7 +16,7 @@ The four Android targets should not be confused with the three core product role
 ## Source layout
 
 - `apps/passenger` — MoonrideGo passenger application.
-- `apps/driver` — MoonrideDrive driver application.
+- `apps/driver` — MDriver driver application.
 - `apps/admin` — Master Admin application.
 - `apps/operations_admin` — scoped operations dashboard.
 - `packages/moonride_core` — shared Classic Blue theme, brand mark, Supabase initialization, account role gate and shared safety/support components.
@@ -27,7 +27,7 @@ The current shared theme is a dark Classic Blue palette (deep navy surfaces, bri
 
 ## Map provider architecture
 
-- Mapbox is the sole target provider for Passenger, Driver, Admin, Operations Admin and the legacy Vue web client.
+- Mapbox is the sole target provider for the core native Passenger, Driver and Admin apps and the legacy Vue web client. The separate deployed public `moonride-app` Edge Function remains a legacy web shell with 2GIS placeholder text; see the migration status note before claiming every deployed surface is 2GIS-free.
 - Flutter apps share `packages/moonride_maps` and the official `mapbox_maps_flutter` SDK.
 - The Vue web client uses `mapbox-gl`; legacy Leaflet views request Mapbox dark-style tiles only.
 - Supabase `quote-route` uses Mapbox Search Box/Geocoding and Directions; `staff-go-quote` uses Mapbox Directions.

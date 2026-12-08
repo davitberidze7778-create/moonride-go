@@ -19,7 +19,7 @@ class MoonrideDriveApp extends StatelessWidget {
   const MoonrideDriveApp({super.key});
   @override
   Widget build(BuildContext context) => MoonrideApp(
-    appName: 'MoonrideDrive',
+    appName: 'MDriver',
     expectedRole: 'driver',
     allowGoogleAuth: true,
     homeBuilder: (context, user, profile) => DriverHome(user: user, profile: profile),
@@ -445,7 +445,7 @@ class _DriverHomeState extends State<DriverHome> {
         title: Row(children: [
           const MoonrideBrandMark(size: 38),
           const SizedBox(width: 8),
-          const Text('MoonrideDrive', style: TextStyle(fontWeight: FontWeight.w800)),
+          const Text('MDriver', style: TextStyle(fontWeight: FontWeight.w800)),
         ]),
         actions: [
           IconButton(
