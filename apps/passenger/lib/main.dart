@@ -2907,7 +2907,7 @@ class _PassengerHomeState extends State<PassengerHome> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        backgroundColor: _panel,
+        backgroundColor: Colors.white,
         title: const Text('შეკვეთის გაუქმება?'),
         content: const Text(
           'გსურს ტაქსის გამოძახების გაუქმება? გადაწყვეტილება სერვერზე გადამოწმდება.',
@@ -3306,7 +3306,7 @@ class _PassengerHomeState extends State<PassengerHome> {
 
   void _profileNotice(String message) {
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message), backgroundColor: _panelLight),
+      SnackBar(content: Text(message), backgroundColor: const Color(0xFF09213B)),
     );
   }
 
@@ -3724,11 +3724,17 @@ class _InfoCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Card(
+      color: Colors.white,
       child: Padding(
-        padding: const EdgeInsets.all(15),
+        padding: const EdgeInsets.all(18),
         child: Text(
           message,
-          style: const TextStyle(color: MoonrideColors.ice, height: 1.45),
+          textAlign: TextAlign.center,
+          style: const TextStyle(
+            color: Color(0xFF526277),
+            height: 1.45,
+            fontWeight: FontWeight.w600,
+          ),
         ),
       ),
     );
