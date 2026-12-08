@@ -13,11 +13,11 @@ void main() {
     );
   });
 
-  testWidgets('Passenger app uses the dark Classic Blue color scheme', (tester) async {
+  testWidgets('Passenger app uses the MOONRIDE mobility light color scheme', (tester) async {
     await tester.pumpWidget(const MoonridePassengerApp());
     final app = tester.widget<MaterialApp>(find.byType(MaterialApp).first);
-    expect(app.theme?.brightness, Brightness.dark);
-    expect(app.theme?.scaffoldBackgroundColor, const Color(0xFF071B34));
+    expect(app.theme?.brightness, Brightness.light);
+    expect(app.theme?.scaffoldBackgroundColor, const Color(0xFFF4F6F3));
   });
 
   testWidgets('MoonrideGo displays the approved logo', (tester) async {
