@@ -48,6 +48,19 @@ class _MoonrideMapboxMapState extends State<MoonrideMapboxMap> {
   mb.MapboxMap? _map;
   mb.CircleAnnotationManager? _circleManager;
   mb.PolylineAnnotationManager? _lineManager;
+  String? _mapLoadError;
+  bool _styleLoaded = false;
+
+  Future<void> _retryMapStyle() async {
+    final map = _map;
+    if (map == null) return;
+    if (mounted) setState(() { _mapLoadError = null; _styleLoaded = false; });
+    try {
+      await map.loadStyleURI(mb.MapboxStyles.DARK);
+    } catch (error) {
+      if (mounted) setState(() => _mapLoadError = 'რუკის ხელახლა ჩატვირთვა ვერ მოხერხდა.');
+    }
+  }
 
   @override
   void didUpdateWidget(covariant MoonrideMapboxMap oldWidget) {
@@ -220,6 +233,18 @@ class _MoonrideMapboxMapState extends State<MoonrideMapboxMap> {
         zoom: widget.zoom,
       ),
       onMapCreated: _onMapCreated,
+      onStyleLoadedListener: (_) {
+        if (mounted) setState(() { _styleLoaded = true; _mapLoadError = null; });
+      },
+      onMapLoadErrorListener: (event) {
+        if (mounted) setState(() {
+          _styleLoaded = false;
+          _mapLoadError = event.message;
+        });
+      },
+      onMapLoadedListener: (_) {
+        if (mounted) setState(() { _styleLoaded = true; _mapLoadError = null; });
+      },
     );
   }
 }
