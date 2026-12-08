@@ -1999,13 +1999,27 @@ class _PassengerHomeState extends State<PassengerHome> {
       body: IndexedStack(index: _tab, children: pages),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _tab,
-        backgroundColor: _panel,
-        indicatorColor: _yellow.withValues(alpha: 0.18),
+        backgroundColor: Colors.white,
+        surfaceTintColor: Colors.white,
+        elevation: 8,
+        indicatorColor: const Color(0xFFE6EEF7),
         onDestinationSelected: (index) => setState(() => _tab = index),
         destinations: const [
-          NavigationDestination(icon: Icon(Icons.map_outlined), selectedIcon: Icon(Icons.map, color: _yellow), label: 'მთავარი'),
-          NavigationDestination(icon: Icon(Icons.receipt_long_outlined), selectedIcon: Icon(Icons.receipt_long, color: _yellow), label: 'შეკვეთები'),
-          NavigationDestination(icon: Icon(Icons.person_outline), selectedIcon: Icon(Icons.person, color: _yellow), label: 'პროფილი'),
+          NavigationDestination(
+            icon: Icon(Icons.map_outlined, color: Color(0xFF8290A0)),
+            selectedIcon: Icon(Icons.map, color: Color(0xFF09213B)),
+            label: 'მთავარი',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.receipt_long_outlined, color: Color(0xFF8290A0)),
+            selectedIcon: Icon(Icons.receipt_long, color: Color(0xFF09213B)),
+            label: 'შეკვეთები',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.person_outline, color: Color(0xFF8290A0)),
+            selectedIcon: Icon(Icons.person, color: Color(0xFF09213B)),
+            label: 'პროფილი',
+          ),
         ],
       ),
     );
@@ -2015,10 +2029,20 @@ class _PassengerHomeState extends State<PassengerHome> {
     return ListTile(
       dense: true,
       visualDensity: VisualDensity.compact,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 8),
-      leading: const Icon(Icons.location_on_outlined, color: _yellow),
-      title: Text(place.title, maxLines: 1, overflow: TextOverflow.ellipsis),
-      subtitle: Text(place.address, maxLines: 1, overflow: TextOverflow.ellipsis),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 10),
+      leading: const Icon(Icons.location_on_outlined, color: Color(0xFF1C75D8)),
+      title: Text(
+        place.title,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: const TextStyle(color: Color(0xFF10243A), fontWeight: FontWeight.w700),
+      ),
+      subtitle: Text(
+        place.address,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: const TextStyle(color: Color(0xFF748194), fontSize: 11),
+      ),
       onTap: onTap,
     );
   }
