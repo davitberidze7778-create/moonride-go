@@ -66,7 +66,6 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
-          cache: gradle
 
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
@@ -165,6 +164,13 @@ jobs:
             "apps/${{ matrix.app }}/android/app/src/main/AndroidManifest.xml" \
             "${{ matrix.label }}"
 
+      - name: Cache generated Android Gradle dependencies
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: ${{ runner.os }}-${{ matrix.app }}-gradle-${{ hashFiles(format('apps/{0}/android/gradle/wrapper/gradle-wrapper.properties', matrix.app)) }}
       - name: Install Flutter dependencies
         working-directory: apps/${{ matrix.app }}
         run: flutter pub get
