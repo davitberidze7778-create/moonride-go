@@ -38,7 +38,7 @@ This is an original MOONRIDE design using familiar ride-hailing interaction patt
 ## Mapbox behavior
 
 - Passenger map defaults to the user's GPS coordinates when available; before GPS resolves, show the Batumi launch-city camera (41.6168, 41.6367) so the map can still initialize. This is not a global default for other countries.
-- Use the Mapbox Light style for a familiar road-map appearance. Evaluate a MOONRIDE Studio style after the map successfully loads on device.
+- Use Mapbox Standard with the day light preset and 3D buildings disabled for a clear road-map appearance. Evaluate a MOONRIDE Studio style after the map successfully loads on device.
 - Capture map-created, style-loaded, map-loaded and load-error events without logging access tokens.
 - Show a retry state rather than leaving a silent black canvas; watchdog reports a failure when no successful style load arrives within 18 seconds.
 - Re-render custom annotations after style load.
@@ -57,7 +57,7 @@ This is an original MOONRIDE design using familiar ride-hailing interaction patt
 
 - [ ] Flutter analyze and passenger tests pass on the exact branch commit.
 - [ ] APK created from the latest branch head.
-- [ ] Mapbox Light map, street labels and tiles visibly load on Galaxy A07.
+- [ ] Mapbox Standard day map, street labels and tiles visibly load on Galaxy A07.
 - [ ] GPS recenter, pickup selection, destination search and reverse-geocoded map selection work.
 - [ ] Verified route geometry and fare quote display without clipping or obscuring the map.
 - [ ] All six active fare categories remain correct and no disallowed categories appear.
