@@ -7,7 +7,7 @@ Status: active rebuild specification
 
 Build a complete ride-hailing product with the familiar interaction patterns and service capabilities expected from a modern ride-hailing app. MOONRIDE is the only product identity. Preserve the existing MOONRIDE fare categories and fare values. Do not add unrelated product concepts, memberships, social features, advertising, or experimental ride types.
 
-This is an independent implementation: do not copy Bolt source code, logos, illustrations, exact screen artwork, or proprietary assets. Recreate the expected product capability with MOONRIDE branding and original UI.
+This is an independent implementation: do not copy Bolt source code, logos, illustrations, exact screen artwork, or proprietary assets. Recreate the expected product capability with MOONRIDE branding and original UI. Do not surface unrelated add-on products such as STAFF GO, MOONRIDE FOOD, family/business profiles, or other experimental modules in the core passenger, driver, or admin navigation. Keep their existing data/code intact unless separately approved.
 
 ## What remains unchanged
 
