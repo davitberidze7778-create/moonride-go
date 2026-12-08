@@ -53,6 +53,7 @@ class _MoonrideMapboxMapState extends State<MoonrideMapboxMap> {
   String? _mapLoadError;
   bool _styleLoaded = false;
   Timer? _styleLoadWatchdog;
+  bool _standardStyleConfigured = false;
 
   void _startStyleLoadWatchdog() {
     _styleLoadWatchdog?.cancel();
@@ -63,25 +64,45 @@ class _MoonrideMapboxMapState extends State<MoonrideMapboxMap> {
     });
   }
 
-  void _handleStyleLoaded() {
+  Future<void> _handleStyleLoaded() async {
     _styleLoadWatchdog?.cancel();
     if (mounted) {
       setState(() {
         _styleLoaded = true;
         _mapLoadError = null;
       });
-      _renderAnnotations();
-      _fitCameraToRoute();
     }
+    final map = _map;
+    if (map != null && !_standardStyleConfigured) {
+      try {
+        await map.setStyleImportConfigProperty(
+          'basemap',
+          'lightPreset',
+          'day',
+        );
+        await map.setStyleImportConfigProperty(
+          'basemap',
+          'show3dObjects',
+          false,
+        );
+        _standardStyleConfigured = true;
+      } catch (_) {
+        // Keep the standard style defaults if a runtime setting is unavailable.
+      }
+    }
+    if (!mounted) return;
+    await _renderAnnotations();
+    await _fitCameraToRoute();
   }
 
   Future<void> _retryMapStyle() async {
     final map = _map;
     if (map == null) return;
     if (mounted) setState(() { _mapLoadError = null; _styleLoaded = false; });
+    _standardStyleConfigured = false;
     _startStyleLoadWatchdog();
     try {
-      await map.loadStyleURI(mb.MapboxStyles.LIGHT);
+      await map.loadStyleURI(mb.MapboxStyles.STANDARD);
     } catch (_) {
       if (mounted) setState(() => _mapLoadError = 'რუკის ხელახლა ჩატვირთვა ვერ მოხერხდა.');
     }
@@ -253,7 +274,7 @@ class _MoonrideMapboxMapState extends State<MoonrideMapboxMap> {
       children: [
         mb.MapWidget(
           key: const ValueKey('moonride-mapbox-map'),
-          styleUri: mb.MapboxStyles.LIGHT,
+          styleUri: mb.MapboxStyles.STANDARD,
           viewport: mb.CameraViewportState(
             center: mb.Point(
               coordinates: mb.Position(
