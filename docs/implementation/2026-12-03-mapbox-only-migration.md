@@ -47,3 +47,22 @@ Never put the server-side token in a Flutter or browser build.
 - Search Box POI data is temporary-only. Do not persist POI results unless Mapbox sales grants written storage rights for the ride-hailing use case.
 - Vehicle-use Commercial Application License must be confirmed before production launch.
 - No final APK or web release artifact is claimed until CI and device verification pass.
+
+
+## Deployment update — 2026-12-08
+
+The first live backend cutover was completed on 2026-12-08:
+
+- Supabase `quote-route` deployed as version 16 with Mapbox Search/Geocoding and Directions. The server validates passenger identity and status, validates route coordinates, stores route legs, and computes fare options from the existing GO tariff RPCs.
+- Supabase `staff-go-quote` deployed as version 8 with Mapbox Directions for both single-route and separate-per-address STAFF GO modes.
+- The country-level row in `go_map_provider_configs` was changed from `yandex` to `mapbox`; public configuration contains only SDK/provider/style identifiers, never credentials.
+- The final `remove_tomtom_route_provider` migration was applied. The STAFF GO route-provider constraint and RPC guard now allow only `mapbox` and `admin_override`.
+- The Mapbox helper now accepts `ka`, `en`, `ru`, and `tr` language codes; Passenger selects the device language and defaults to Georgian. Mapbox language coverage is uneven by language and geography, so verify Georgian, Russian and Turkish results in Batumi on-device.
+
+The following are still release gates, not completed claims:
+
+- Android CI must pass Flutter analysis/tests, token-presence checks and APK packaging for Passenger, Driver, Master Admin and Operations Admin.
+- The GitHub Actions secret `MAPBOX_PUBLIC_TOKEN` must be present; Passenger additionally requires `GOOGLE_SERVER_CLIENT_ID`.
+- Install and test all APKs on physical Android devices, including GPS, search, multi-stop routing, app backgrounding and active-ride tracking.
+- Confirm Mapbox permanent Geocoding terms and the vehicle-use Commercial Application License in writing before production use.
+- Do not delete legacy provider secrets until all clients, workflows and any historical/operational dependencies have passed the observation window.
