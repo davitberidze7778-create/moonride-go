@@ -66,3 +66,12 @@ The following are still release gates, not completed claims:
 - Install and test all APKs on physical Android devices, including GPS, search, multi-stop routing, app backgrounding and active-ride tracking.
 - Confirm Mapbox permanent Geocoding terms and the vehicle-use Commercial Application License in writing before production use.
 - Do not delete legacy provider secrets until all clients, workflows and any historical/operational dependencies have passed the observation window.
+
+
+## Legacy Edge Function inventory
+
+The deployed Supabase function inventory was compared with the GitHub tree and the following missing deployed sources were copied into this branch for source control: `driver-register` v8, `mapbox-provider-health` v11 and `moonride-app` v8.
+
+Important exception: `moonride-app` is a legacy public HTML/JavaScript shell (`verify_jwt=false`) and still contains 2GIS placeholder text and coordinate-entry booking UI. It is not the native MoonrideGo/MDriver/MOONRIDE app suite and was not silently replaced because doing so could break a separately used web client. Its code is now versioned in GitHub; a Mapbox web replacement or explicit decommission plan remains required before claiming every deployed surface is 2GIS-free.
+
+The native passenger, driver and admin apps remain the current product targets. Do not remove the legacy function or its data until the owner confirms that no web users depend on it.
