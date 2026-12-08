@@ -2816,18 +2816,33 @@ class _PassengerHomeState extends State<PassengerHome> {
   Widget _routeMetric(IconData icon, String value, String label) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
-      decoration: BoxDecoration(color: _panel, borderRadius: BorderRadius.circular(12)),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF0F4F8),
+        borderRadius: BorderRadius.circular(12),
+      ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(icon, color: _yellow, size: 16),
+          Icon(icon, color: const Color(0xFF1C75D8), size: 16),
           const SizedBox(width: 5),
           Flexible(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(value, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w900)),
-                Text(label, style: const TextStyle(color: MoonrideColors.muted, fontSize: 10)),
+                Text(
+                  value,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: Color(0xFF10243A),
+                    fontSize: 13,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+                Text(
+                  label,
+                  style: const TextStyle(color: Color(0xFF748194), fontSize: 10),
+                ),
               ],
             ),
           ),
@@ -3601,11 +3616,18 @@ class _QuickDestinationChip extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(right: 8),
       child: ActionChip(
-        avatar: Icon(icon, size: 16, color: _yellow),
-        label: Text(label, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+        avatar: Icon(icon, size: 16, color: const Color(0xFF173D67)),
+        label: Text(
+          label,
+          style: const TextStyle(
+            color: Color(0xFF173D67),
+            fontSize: 12,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
         onPressed: onTap,
-        backgroundColor: _panelLight,
-        side: BorderSide(color: MoonrideColors.ice.withValues(alpha: 0.08)),
+        backgroundColor: const Color(0xFFF0F4F8),
+        side: const BorderSide(color: Color(0xFFE0E7EF)),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       ),
     );
