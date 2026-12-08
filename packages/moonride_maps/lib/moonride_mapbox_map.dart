@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:mapbox_maps_flutter/mapbox_maps_flutter.dart' as mb;
@@ -50,14 +52,37 @@ class _MoonrideMapboxMapState extends State<MoonrideMapboxMap> {
   mb.PolylineAnnotationManager? _lineManager;
   String? _mapLoadError;
   bool _styleLoaded = false;
+  Timer? _styleLoadWatchdog;
+
+  void _startStyleLoadWatchdog() {
+    _styleLoadWatchdog?.cancel();
+    _styleLoadWatchdog = Timer(const Duration(seconds: 18), () {
+      if (mounted && !_styleLoaded && _mapLoadError == null) {
+        setState(() => _mapLoadError = 'რუკის სერვერმა დროულად არ უპასუხა.');
+      }
+    });
+  }
+
+  void _handleStyleLoaded() {
+    _styleLoadWatchdog?.cancel();
+    if (mounted) {
+      setState(() {
+        _styleLoaded = true;
+        _mapLoadError = null;
+      });
+      _renderAnnotations();
+      _fitCameraToRoute();
+    }
+  }
 
   Future<void> _retryMapStyle() async {
     final map = _map;
     if (map == null) return;
     if (mounted) setState(() { _mapLoadError = null; _styleLoaded = false; });
+    _startStyleLoadWatchdog();
     try {
-      await map.loadStyleURI(mb.MapboxStyles.DARK);
-    } catch (error) {
+      await map.loadStyleURI(mb.MapboxStyles.LIGHT);
+    } catch (_) {
       if (mounted) setState(() => _mapLoadError = 'რუკის ხელახლა ჩატვირთვა ვერ მოხერხდა.');
     }
   }
@@ -89,6 +114,8 @@ class _MoonrideMapboxMapState extends State<MoonrideMapboxMap> {
 
   Future<void> _onMapCreated(mb.MapboxMap map) async {
     _map = map;
+    debugPrint('MOONRIDE_MAPBOX map-created');
+    _startStyleLoadWatchdog();
     _circleManager = await map.annotations.createCircleAnnotationManager();
     _lineManager = await map.annotations.createPolylineAnnotationManager();
     map.addInteraction(mb.TapInteraction.onMap((context) {
@@ -137,7 +164,7 @@ class _MoonrideMapboxMapState extends State<MoonrideMapboxMap> {
   Future<void> _renderAnnotations() async {
     final circles = _circleManager;
     final lines = _lineManager;
-    if (circles == null || lines == null) return;
+    if (circles == null || lines == null || !_styleLoaded) return;
 
     await circles.deleteAll();
     await lines.deleteAll();
@@ -185,6 +212,7 @@ class _MoonrideMapboxMapState extends State<MoonrideMapboxMap> {
 
   @override
   void dispose() {
+    _styleLoadWatchdog?.cancel();
     _circleManager?.deleteAll();
     _lineManager?.deleteAll();
     super.dispose();
@@ -225,7 +253,7 @@ class _MoonrideMapboxMapState extends State<MoonrideMapboxMap> {
       children: [
         mb.MapWidget(
           key: const ValueKey('moonride-mapbox-map'),
-          styleUri: mb.MapboxStyles.DARK,
+          styleUri: mb.MapboxStyles.LIGHT,
           viewport: mb.CameraViewportState(
             center: mb.Point(
               coordinates: mb.Position(
@@ -237,16 +265,24 @@ class _MoonrideMapboxMapState extends State<MoonrideMapboxMap> {
           ),
           onMapCreated: _onMapCreated,
           onStyleLoadedListener: (_) {
-            if (mounted) setState(() { _styleLoaded = true; _mapLoadError = null; });
+            debugPrint('MOONRIDE_MAPBOX style-loaded');
+            _handleStyleLoaded();
           },
           onMapLoadErrorListener: (event) {
-            if (mounted) setState(() {
-              _styleLoaded = false;
-              _mapLoadError = event.message;
-            });
+            debugPrint('MOONRIDE_MAPBOX map-load-error');
+            if (mounted) {
+              _styleLoadWatchdog?.cancel();
+              setState(() {
+                _styleLoaded = false;
+                _mapLoadError = event.message.isEmpty
+                    ? 'რუკის სტილის ჩატვირთვა ვერ მოხერხდა.'
+                    : 'რუკის სტილის ჩატვირთვა ვერ მოხერხდა.';
+              });
+            }
           },
           onMapLoadedListener: (_) {
-            if (mounted) setState(() { _styleLoaded = true; _mapLoadError = null; });
+            debugPrint('MOONRIDE_MAPBOX map-loaded');
+            _handleStyleLoaded();
           },
         ),
         if (_mapLoadError != null)
