@@ -48,7 +48,6 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
-          cache: gradle
 
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
@@ -146,6 +145,13 @@ jobs:
           manifest.write_text(content)
           PY
 
+      - name: Cache generated Android Gradle dependencies
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: ${{ runner.os }}-passenger-gradle-${{ hashFiles('apps/passenger/android/gradle/wrapper/gradle-wrapper.properties') }}
       - name: Install SVG renderer for shared app icon
         run: sudo apt-get update && sudo apt-get install -y librsvg2-bin
 
