@@ -4,6 +4,7 @@ import 'package:latlong2/latlong.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:moonride_core/moonride_core.dart';
+import 'package:moonride_core/moonride_ai_chat_page.dart';
 import 'package:moonride_core/moonride_support_sos.dart';
 import 'package:moonride_maps/moonride_map.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -447,6 +448,13 @@ class _DriverHomeState extends State<DriverHome> {
           const Text('MoonrideDrive', style: TextStyle(fontWeight: FontWeight.w800)),
         ]),
         actions: [
+          IconButton(
+            tooltip: 'MOONRIDE AI',
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const MoonrideAiChatPage()),
+            ),
+            icon: const Icon(Icons.auto_awesome_outlined),
+          ),
           IconButton(
             tooltip: 'SOS და მხარდაჭერა',
             onPressed: () => Navigator.of(context).push(MaterialPageRoute(
