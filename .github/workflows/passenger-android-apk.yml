@@ -45,6 +45,14 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Verify Passenger project directory
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "Repository root: $GITHUB_WORKSPACE"
+          test -f apps/passenger/pubspec.yaml || { echo "::error::apps/passenger/pubspec.yaml is missing from checked-out ref $GITHUB_REF"; find . -maxdepth 3 -name pubspec.yaml -print; exit 1; }
+          echo "Passenger Flutter project found: apps/passenger/pubspec.yaml"
+
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
