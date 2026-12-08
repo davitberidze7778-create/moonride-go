@@ -63,13 +63,15 @@ Deno.serve(async (req: Request) => {
 
       if (body.action === "geocode") {
         const query = typeof body.query === "string" ? body.query.trim().slice(0, 200) : "";
+        const requestedLanguage = typeof body.language === "string" ? body.language.toLowerCase() : "ka";
+        const language = ["ka", "en", "ru", "tr"].includes(requestedLanguage) ? requestedLanguage : "ka";
         if (query.length < 3) return respond(400, { error: "Enter at least 3 characters to search an address." });
         const latitude = body.latitude;
         const longitude = body.longitude;
         const near = Number.isFinite(latitude) && Number.isFinite(longitude)
           ? { latitude: Number(latitude), longitude: Number(longitude) }
           : undefined;
-        const places = await mapboxSearchPlaces(query, mapboxToken, near, 6);
+        const places = await mapboxSearchPlaces(query, mapboxToken, near, 6, language);
         return respond(200, { places });
       }
 
@@ -79,7 +81,9 @@ Deno.serve(async (req: Request) => {
           latitude < -90 || latitude > 90 || longitude < -180 || longitude > 180) {
         return respond(400, { error: "Valid map coordinates are required for reverse geocoding." });
       }
-      const places = await mapboxReverseGeocode(Number(longitude), Number(latitude), mapboxToken);
+      const requestedLanguage = typeof body.language === "string" ? body.language.toLowerCase() : "ka";
+      const language = ["ka", "en", "ru", "tr"].includes(requestedLanguage) ? requestedLanguage : "ka";
+      const places = await mapboxReverseGeocode(Number(longitude), Number(latitude), mapboxToken, language);
       return respond(200, { places });
     }
 
