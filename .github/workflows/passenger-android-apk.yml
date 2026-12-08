@@ -17,6 +17,7 @@ on:
       - work/moonridego-finish-2026-12-02
       - work/moonridego-bolt-mapbox-integration-2026-12-03
       - build/samsung-galaxy-a07-arm64
+      - feature/passenger-bolt-map-rebuild-dec08
     paths:
       - "apps/passenger/**"
       - "packages/moonride_core/**"
