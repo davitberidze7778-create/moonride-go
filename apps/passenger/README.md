@@ -1,51 +1,46 @@
 # MOONRIDE GO — Passenger Android
 
-Flutter passenger app using Supabase GO services and TomTom Orbis Map Display / Search / Routing APIs.
+Flutter passenger app connected to Supabase GO services and the shared Mapbox Maps SDK.
 
-## Implemented in the passenger branch
+## Passenger capabilities
 
-- Supabase email/password registration and sign-in, plus passenger-role validation.
-- Phone-number sign-in and registration through SMS OTP; phone signup writes the passenger name and verified number to the own profile after OTP verification.
-- Active-ride driver tracking uses a passenger-owned RPC that returns only the assigned driver's fresh GPS location; the app polls every 10 seconds and shows the driver marker on the TomTom map and active-order card.
-- Google sign-in and email password recovery.
-- GPS permission request on first app screen and current-position capture.
-- TomTom Orbis raster map tiles; no 2GIS SDK dependency or 2GIS key.
-- Tap the map to set pickup or destination; TomTom reverse geocoding resolves the selected point to an address.
-- TomTom place search and up to four intermediate stops.
-- Automatic fastest-route quote after selecting a destination when GPS and city service are ready.
-- Route line, distance in kilometres, estimated minutes, and prices for passenger categories.
-- Passenger fare list excludes MINIVAN and GROUP RIDE; ECONOM, ECONOM+, COMFORT, COMFORT+, XL, and PREMIUM remain.
-- Tariff selection opens the payment-method sheet.
-- Profile fields for full name, phone, and email, with name/phone saved to the signed-in passenger profile.
-- Orders tab reads actual `go_rides`, rather than displaying fare quotes as completed bookings.
-- Route direction reversal and 112 emergency-call shortcut.
+- Email/password registration and sign-in, passenger-role validation, password recovery, phone OTP flow and Android Google Sign-In.
+- GPS pickup location, Mapbox map, Mapbox geocoding/reverse geocoding and Mapbox Directions route quotes.
+- Pickup, destination and up to four intermediate stops.
+- Route distance, estimated duration, fare quote and the six passenger categories: ECONOM, ECONOM+, COMFORT, COMFORT+, XL and PREMIUM.
+- Fare quote snapshots, payment-method selection, actual GO ride history and active-ride driver location.
+- Profile details, safety/support entry points and the in-app MOONRIDE AI assistant screen.
+- Classic Blue visual identity and branded Android splash/icon.
 
-## Phone authentication setup
+## Mapbox setup
 
-Phone OTP requires Phone provider enabled in Supabase Auth and a configured SMS provider (for example Twilio, Vonage, or MessageBird). The Flutter flow is implemented, but it cannot be considered operational until a real SMS provider is configured and a real Georgian phone number completes send + verify on-device. Do not test by sending repeated OTPs to arbitrary numbers; Supabase rate limits and SMS charges may apply.
+- Mobile map token: GitHub Actions secret `MAPBOX_PUBLIC_TOKEN`; it is passed to Flutter as `--dart-define=MAPBOX_PUBLIC_TOKEN`.
+- Server-side search and routing token: Supabase Edge Function secret `MAPBOX_ACCESS_TOKEN`.
+- Never place the server token in Flutter source, build arguments or a public GitHub secret.
+- Mapbox is the only runtime map/search/routing provider. Yandex, TomTom and 2GIS must not be restored as fallbacks.
+- Permanent Geocoding is used for pickup/dropoff coordinates that are stored with ride quotes. Confirm Mapbox storage rights and commercial vehicle-use licensing before production release.
+- Full turn-by-turn voice navigation remains a separate Driver Navigation SDK milestone.
 
-## TomTom key setup
+## Authentication requirements
 
-The mobile map and TomTom place search read `TOMTOM_API_KEY` from a Dart define. The GitHub Actions workflow passes the repository secret with that name into the APK build.
+- Phone OTP requires Supabase Phone provider and a configured SMS provider. The code path must be tested with a real Georgian number before production.
+- Android Google Sign-In requires the Google Web OAuth client ID and Android package/SHA-1 configuration. The client ID is injected through GitHub Actions secret `GOOGLE_SERVER_CLIENT_ID`.
+- Do not commit OAuth client secrets, service-role keys or any Mapbox secret token.
 
-The authenticated `quote-route` Supabase Edge Function separately reads `TOMTOM_API_KEY` from Supabase Edge Function secrets. The GitHub secret and the Supabase secret are separate settings; configure the same API key in both places. The Edge Function must have the server key to calculate server-verified route legs.
+## In-app AI assistant
 
-TomTom Orbis map tiles are requested from the Orbis v2 Raster Tile endpoint. The map shows TomTom / OpenStreetMap attribution.
+The shared chat screen calls the authenticated Supabase Edge Function `moonride-ai-assistant`. The OpenAI API key must be stored only as the Supabase Edge Function secret `OPENAI_API_KEY`; optional model override: `OPENAI_MODEL`. The function uses the OpenAI Responses API with `store: false` and does not persist chat transcripts. Until the secret is configured and the function is deployed, the chat screen will show a temporary-unavailable message.
 
-## Booking and payments — blocked pending backend readiness
+## Payments and dispatch
 
-The app opens the payment-choice sheet after a fare category is selected and reads current feature-flag / driver-availability information from `quote-route`.
+Payment methods and ride dispatch remain controlled by Supabase feature flags and backend readiness. Do not enable TBC, Bank of Georgia, Wallet or live dispatch until the merchant credentials, signed webhooks, idempotency, refunds/reconciliation and approved driver/vehicle coverage have been tested end-to-end. The app must never display a successful booking or payment unless Supabase confirms it.
 
-The present Supabase project is not ready to dispatch real rides or accept payments:
-- `ride.booking_dispatch` and `payment.cash` are disabled and unavailable.
-- TBC, Bank of Georgia, and Wallet payment flags are disabled and unavailable.
-- There is no Wallet ledger or Wallet RPC implementation.
-- No approved vehicle is registered, no approved driver has a work city, and no fresh online driver GPS location is available.
+## Build and release
 
-For safety, payment options remain disabled and no fake booking success is shown. The current `go_create_ride_from_quote` server function still supports cash only; card and Wallet payments need their provider / ledger integrations before they can be enabled. Do not turn on dispatch until a real approved driver, vehicle, city assignment, and fresh online location exist.
+Workflow: `.github/workflows/passenger-android-apk.yml`.
 
-## Build
+Required GitHub Actions secrets:
+- `MAPBOX_PUBLIC_TOKEN`
+- `GOOGLE_SERVER_CLIENT_ID`
 
-GitHub Actions workflow: `.github/workflows/passenger-android-apk.yml`
-
-The workflow runs `flutter pub get`, `flutter analyze`, `flutter test`, and `flutter build apk --release`, then uploads the APK as the `moonride-passenger-apk` artifact. A successful source update is not proof of a successful APK build; use the latest workflow run and its artifact as the build verification.
+The workflow runs Flutter dependency resolution, static analysis, tests, Mapbox/Google credential presence checks, APK packaging and artifact upload. A source commit is not proof of a successful APK; check the workflow conclusion and uploaded artifact, then install and test on a physical Android device.
