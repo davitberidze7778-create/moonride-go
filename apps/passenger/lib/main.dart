@@ -1581,7 +1581,7 @@ class _PassengerHomeState extends State<PassengerHome> {
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: _panel,
+      backgroundColor: Colors.white,
       builder: (sheetContext) => SafeArea(
         child: Padding(
           padding: EdgeInsets.fromLTRB(18, 18, 18, MediaQuery.of(sheetContext).viewInsets.bottom + 20),
@@ -1977,11 +1977,46 @@ class _PassengerHomeState extends State<PassengerHome> {
       _ordersTab(),
       _profileTab(),
     ];
+    final passengerLightTheme = ThemeData.light(useMaterial3: true).copyWith(
+      colorScheme: ColorScheme.fromSeed(
+        seedColor: const Color(0xFF09213B),
+        brightness: Brightness.light,
+      ).copyWith(
+        primary: const Color(0xFF09213B),
+        secondary: const Color(0xFF1C75D8),
+        surface: Colors.white,
+        onSurface: const Color(0xFF10243A),
+      ),
+      scaffoldBackgroundColor: const Color(0xFFF3F6FA),
+      textTheme: ThemeData.light(useMaterial3: true).textTheme.apply(
+        bodyColor: const Color(0xFF10243A),
+        displayColor: const Color(0xFF10243A),
+      ),
+      appBarTheme: const AppBarTheme(
+        backgroundColor: Colors.white,
+        foregroundColor: Color(0xFF09213B),
+        surfaceTintColor: Colors.white,
+        elevation: 0,
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: const Color(0xFFF2F5F8),
+        hintStyle: const TextStyle(color: Color(0xFF8793A2)),
+        labelStyle: const TextStyle(color: Color(0xFF526277)),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: BorderSide.none,
+        ),
+      ),
+    );
 
     return Scaffold(
       appBar: _tab == 0
           ? null
           : AppBar(
+              backgroundColor: Colors.white,
+              foregroundColor: const Color(0xFF09213B),
+              elevation: 0,
               title: Row(
                 children: [
                   const BrandMark(size: 34),
@@ -1996,7 +2031,10 @@ class _PassengerHomeState extends State<PassengerHome> {
                 ],
               ),
             ),
-      body: IndexedStack(index: _tab, children: pages),
+      body: Theme(
+        data: passengerLightTheme,
+        child: IndexedStack(index: _tab, children: pages),
+      ),
       bottomNavigationBar: NavigationBarTheme(
         data: NavigationBarThemeData(
           labelTextStyle: WidgetStateProperty.resolveWith<TextStyle?>((states) {
@@ -3282,8 +3320,8 @@ class _PassengerHomeState extends State<PassengerHome> {
     return ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
       leading: Icon(icon, color: available ? _yellow : MoonrideColors.muted),
-      title: Text(title, style: TextStyle(color: available ? Colors.white : MoonrideColors.ice)),
-      subtitle: Text(subtitle, style: const TextStyle(color: MoonrideColors.muted, fontSize: 11)),
+      title: Text(title, style: TextStyle(color: available ? const Color(0xFF10243A) : const Color(0xFF8A96A4))),
+      subtitle: Text(subtitle, style: const TextStyle(color: Color(0xFF748194), fontSize: 11)),
       trailing: Icon(
         available ? Icons.chevron_right : Icons.lock_outline,
         color: available ? _yellow : MoonrideColors.panelLight,
@@ -3451,7 +3489,7 @@ class _PassengerHomeState extends State<PassengerHome> {
                 const SizedBox(width: 10),
                 const Expanded(child: Text('MOONRIDE Wallet', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 17))),
                 Text(_walletBalance.toStringAsFixed(2) + ' ' + _walletCurrency,
-                  style: const TextStyle(color: _yellow, fontWeight: FontWeight.w900, fontSize: 17)),
+                  style: const TextStyle(color: Color(0xFF173D67), fontWeight: FontWeight.w900, fontSize: 17)),
               ]),
               const SizedBox(height: 6),
               Text(_loadingWallet ? 'ბალანსი იტვირთება...' : 'ბალანსი ივსება მხოლოდ MASTER ADMIN-ის მიერ. Wallet განკუთვნილია მხოლოდ საკუთარი მგზავრობისთვის.',
