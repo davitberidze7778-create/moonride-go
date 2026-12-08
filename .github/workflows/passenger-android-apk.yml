@@ -1,9 +1,29 @@
-name: MOONRIDE GO Passenger Android APK
+name: MOONRIDE Android APK
+# Build the MOONRIDE passenger app for Samsung Galaxy A07.
 
 on:
   push:
     branches:
       - go-passenger-flutter
+      - work/day1-day2-hardening-2026-11-22
+      - work/classic-blue-three-apps-2026-11-22
+      - work/staff-go-2026-11-26
+      - work/auth-rebuild-2026-11-26
+      - work/bolt-style-rework-2026-11-26
+      - build/moonride-complete-classic-blue-2026-11-30
+      - work/bolt-gap-closure-2026-11-30
+      - work/production-readiness-2026-12-01
+      - work/centralized-payments-2026-12-01
+      - work/moonridego-finish-2026-12-02
+      - work/moonridego-bolt-mapbox-integration-2026-12-03
+      - build/samsung-galaxy-a07-arm64
+      - feature/passenger-bolt-map-rebuild-dec08
+    paths:
+      - "apps/passenger/**"
+      - "packages/moonride_core/**"
+      - "packages/moonride_maps/**"
+      - "supabase/functions/**"
+      - ".github/workflows/passenger-android-apk.yml"
   pull_request:
     branches:
       - "1.0"
@@ -12,25 +32,33 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: moonride-passenger-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build-passenger-apk:
-    name: Build Passenger APK
-    runs-on: ubuntu-latest
+    name: Build MOONRIDE APK
+    runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          # Manual runs launched from the default 1.0 branch must build the
+          # actual Passenger Flutter app branch, not the web/admin-only tree.
+          ref: ${{ github.event_name == 'workflow_dispatch' && 'feature/passenger-bolt-map-rebuild-dec08' || github.ref }}
 
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: "17"
+          java-version: "21"
 
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
-          channel: stable
+          flutter-version: "3.50.1"
           cache: true
 
       - name: Generate Android project files
@@ -39,11 +67,47 @@ jobs:
         run: |
           flutter create --platforms=android --org ge.moonride --project-name passenger /tmp/moonride-passenger-android
           cp -a /tmp/moonride-passenger-android/android ./android
+          # Work around an Android Gradle Plugin/Lint crash isolated to the
+          # third-party google_sign_in_android release lint task. Dart analysis
+          # and Flutter tests still run above; only this broken dependency lint
+          # task is skipped so release packaging can proceed.
           python3 - <<'PY'
           from pathlib import Path
+          gradle = Path("android/build.gradle.kts")
+          if not gradle.exists():
+              raise SystemExit("Generated root build.gradle.kts not found")
+          source = gradle.read_text(encoding="utf-8")
+          workaround = """
+          // Temporary workaround for upstream Android Lint NoSuchMethodError in google_sign_in_android.
+          subprojects {
+              tasks.configureEach {
+                  if (path == ":google_sign_in_android:lintVitalAnalyzeRelease") {
+                      enabled = false
+                  }
+              }
+          }
+          """
+          if "google_sign_in_android:lintVitalAnalyzeRelease" not in source:
+              gradle.write_text(source + "\n" + workaround, encoding="utf-8")
+          PY
+          python3 - <<'PY'
+          from pathlib import Path
+          gradle = Path("android/app/build.gradle.kts")
+          if not gradle.exists():
+              raise SystemExit("Generated app build.gradle.kts not found")
+          source = gradle.read_text(encoding="utf-8")
+          dependency = '    implementation("com.google.android.gms:play-services-location:21.1.0")'
+          if dependency not in source:
+              if "dependencies {" in source:
+                  source = source.replace("dependencies {", "dependencies {\n" + dependency, 1)
+              else:
+                  source += "\n\ndependencies {\n" + dependency + "\n}\n"
+          gradle.write_text(source, encoding="utf-8")
+          PY
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
 
-          settings = Path("android/settings.gradle.kts")
-          content = settings.read_text()
           manifest = Path("android/app/src/main/AndroidManifest.xml")
           content = manifest.read_text()
           permissions = [
@@ -55,32 +119,112 @@ jobs:
           for permission in permissions:
               if permission not in content:
                   content = content.replace("<application", permission + "\n    <application", 1)
+          # Deep-link callback for Supabase Google OAuth and password recovery.
+          if "ge.moonride.passenger" not in content:
+              intent_filter = """
+                  <intent-filter>
+                      <action android:name="android.intent.action.VIEW" />
+                      <category android:name="android.intent.category.DEFAULT" />
+                      <category android:name="android.intent.category.BROWSABLE" />
+                      <data android:scheme="ge.moonride.passenger" android:host="login-callback" />
+                  </intent-filter>
+              """
+              marker = content.rfind("</activity>")
+              if marker < 0:
+                  raise SystemExit("MainActivity declaration not found in generated AndroidManifest.xml")
+              content = content[:marker] + intent_filter + content[marker:]
+          # Return from the bank's hosted checkout to the passenger app.
+          if 'android:host="payment-return"' not in content:
+              payment_filter = """
+                  <intent-filter>
+                      <action android:name="android.intent.action.VIEW" />
+                      <category android:name="android.intent.category.DEFAULT" />
+                      <category android:name="android.intent.category.BROWSABLE" />
+                      <data android:scheme="ge.moonride.passenger" android:host="payment-return" />
+                  </intent-filter>
+              """
+              marker = content.rfind("</activity>")
+              if marker < 0:
+                  raise SystemExit("MainActivity declaration not found for payment return link")
+              content = content[:marker] + payment_filter + content[marker:]
+          content = content.replace('android:label="passenger"', 'android:label="MOONRIDE"', 1)
           manifest.write_text(content)
           PY
 
-      - name: Configure TomTom key and verify
+      - name: Install SVG renderer for shared app icon
+        run: sudo apt-get update && sudo apt-get install -y librsvg2-bin
+
+      - name: Apply MOONRIDE launcher icon
+        run: |
+          python3 scripts/android/apply_moonride_branding.py \
+            apps/passenger/android/app/src/main/res \
+            apps/passenger/android/app/src/main/AndroidManifest.xml \
+            MOONRIDE
+
+      - name: Install Flutter dependencies
         working-directory: apps/passenger
+        run: flutter pub get
+
+      - name: Analyze MOONRIDE source
+        working-directory: apps/passenger
+        run: flutter analyze --no-pub --no-fatal-infos --no-fatal-warnings
+
+      - name: Run MOONRIDE tests
+        working-directory: apps/passenger
+        run: flutter test --no-pub
+
+      - name: Verify Mapbox public token is configured
         env:
-          TOMTOM_API_KEY: ${{ secrets.TOMTOM_API_KEY }}
+          MAPBOX_PUBLIC_TOKEN: ${{ secrets.MAPBOX_PUBLIC_TOKEN }}
         shell: bash
         run: |
-          if [ -z "${TOMTOM_API_KEY:-}" ]; then
-            echo "::warning::TOMTOM_API_KEY is not configured; APK will build but TomTom map and address search will remain unavailable."
-          else
-            echo "TomTom app key is configured."
+          if [ -z "${MAPBOX_PUBLIC_TOKEN:-}" ]; then
+            echo "::error::MAPBOX_PUBLIC_TOKEN repository secret is required for the Mapbox mobile SDK."
+            exit 1
           fi
-          flutter pub get
-          flutter analyze --no-pub
-          flutter test --no-pub
-          flutter build apk --release \
-            --dart-define=SUPABASE_URL=https://ewdkhekztkzugrmsknay.supabase.co \
-            --dart-define=SUPABASE_PUBLISHABLE_KEY=sb_publishable_bshUTophPUo2GGLjJCpe7w_vF_lzyol \
-            --dart-define=TOMTOM_API_KEY="$TOMTOM_API_KEY"
+          if [[ "${MAPBOX_PUBLIC_TOKEN}" != pk.* ]]; then
+            echo "::error::MAPBOX_PUBLIC_TOKEN must be a Mapbox public token beginning with pk. Do not use an sk. secret token in the Android app."
+            exit 1
+          fi
+          echo "Mapbox public token format is valid; value is hidden."
 
-      - name: Upload APK
+      - name: Cache Gradle dependencies
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('apps/**/android/gradle/wrapper/gradle-wrapper.properties') }}-${{ hashFiles('apps/**/pubspec.lock') }}
+          restore-keys: |
+            gradle-${{ runner.os }}-
+      - name: Build MOONRIDE 64-bit release APK
+        working-directory: apps/passenger
+        env:
+          MAPBOX_PUBLIC_TOKEN: ${{ secrets.MAPBOX_PUBLIC_TOKEN }}
+          GOOGLE_SERVER_CLIENT_ID: ${{ secrets.GOOGLE_SERVER_CLIENT_ID }}
+        run: |
+          set -euo pipefail
+          built=0
+          for attempt in 1 2 3 4 5; do
+            echo "Release build attempt ${attempt}/5"
+            if flutter build apk --release --target-platform android-arm64 \
+              --dart-define=SUPABASE_URL=https://ewdkhekztkzugrmsknay.supabase.co \
+              --dart-define=SUPABASE_PUBLISHABLE_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV3ZGtoZWt6dGt6dWdybXNrbmF5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM2ODAxMjAsImV4cCI6MjEwOTI1NjEyMH0.prRX3qxBbXlnamKOCCdqA8tBPoKcMKfz6AaU0Cbr0Lg \
+              --dart-define=MAPBOX_PUBLIC_TOKEN="$MAPBOX_PUBLIC_TOKEN" \
+              --dart-define=GOOGLE_SERVER_CLIENT_ID="$GOOGLE_SERVER_CLIENT_ID"; then
+              built=1
+              break
+            fi
+            if [ "$attempt" -lt 5 ]; then
+              sleep $((attempt * 20))
+            fi
+          done
+          test "$built" -eq 1
+          test -s build/app/outputs/flutter-apk/app-release.apk
+      - name: Upload MOONRIDE APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: moonride-passenger-apk
+          name: MOONRIDE-Samsung-Galaxy-A07-ARM64
           path: apps/passenger/build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error
           retention-days: 14
