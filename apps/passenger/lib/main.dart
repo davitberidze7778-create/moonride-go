@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:moonride_core/moonride_core.dart';
+import 'package:moonride_core/moonride_ai_chat_page.dart';
 import 'package:moonride_core/moonride_payment_service.dart';
 import 'package:moonride_core/moonride_support_sos.dart';
 import 'package:moonride_maps/moonride_map.dart';
@@ -2023,6 +2024,15 @@ class _PassengerHomeState extends State<PassengerHome> {
               ),
             ),
       body: IndexedStack(index: _tab, children: pages),
+      floatingActionButton: FloatingActionButton.small(
+        tooltip: 'MOONRIDE AI',
+        backgroundColor: MoonrideColors.blue,
+        foregroundColor: Colors.white,
+        onPressed: () => Navigator.of(context).push(
+          MaterialPageRoute(builder: (_) => const MoonrideAiChatPage()),
+        ),
+        child: const Icon(Icons.auto_awesome_outlined),
+      ),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _tab,
         backgroundColor: _panel,
