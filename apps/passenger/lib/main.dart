@@ -1341,7 +1341,7 @@ class _PassengerHomeState extends State<PassengerHome> {
       _selectedCategoryCode = null;
       _quoteMessage = null;
     });
-    if (_position != null && _cityId != null) await _requestFareQuote();
+    if ((_position != null || _pickupPlace != null) && _cityId != null) await _requestFareQuote();
   }
 
   Future<void> _swapRouteDirection() async {
@@ -1424,8 +1424,8 @@ class _PassengerHomeState extends State<PassengerHome> {
   }
 
   Future<void> _requestFareQuote() async {
-    if (_position == null) {
-      setState(() => _quoteMessage = 'ჯერ დაადგინე აყვანის ადგილი GPS-ით.');
+    if (_position == null && _pickupPlace == null) {
+      setState(() => _quoteMessage = 'ჯერ დაადგინე აყვანის ადგილი GPS-ით ან მონიშნე რუკაზე.');
       return;
     }
     if (_cityId == null) {
@@ -2193,7 +2193,7 @@ class _PassengerHomeState extends State<PassengerHome> {
             ),
           ),
         ),
-        if (_mapSelectionMode == 'pickup' || _mapSelectionMode == 'dropoff')
+        if (_mapSelectionMode == 'pickup')
           Positioned(
             top: MediaQuery.of(context).padding.top + 74,
             left: 22,
