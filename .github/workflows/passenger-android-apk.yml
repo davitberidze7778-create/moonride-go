@@ -178,7 +178,11 @@ jobs:
             echo "::error::MAPBOX_PUBLIC_TOKEN repository secret is required for the Mapbox mobile SDK."
             exit 1
           fi
-          echo "Mapbox public token is configured; value is hidden."
+          if [[ "${MAPBOX_PUBLIC_TOKEN}" != pk.* ]]; then
+            echo "::error::MAPBOX_PUBLIC_TOKEN must be a Mapbox public token beginning with pk. Do not use an sk. secret token in the Android app."
+            exit 1
+          fi
+          echo "Mapbox public token format is valid; value is hidden."
 
       - name: Cache Gradle dependencies
         uses: actions/cache@v4
