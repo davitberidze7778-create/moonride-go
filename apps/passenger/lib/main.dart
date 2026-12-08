@@ -1977,45 +1977,14 @@ class _PassengerHomeState extends State<PassengerHome> {
       _ordersTab(),
       _profileTab(),
     ];
-    final passengerLightTheme = ThemeData.light(useMaterial3: true).copyWith(
-      colorScheme: ColorScheme.fromSeed(
-        seedColor: const Color(0xFF09213B),
-        brightness: Brightness.light,
-      ).copyWith(
-        primary: const Color(0xFF09213B),
-        secondary: const Color(0xFF1C75D8),
-        surface: Colors.white,
-        onSurface: const Color(0xFF10243A),
-      ),
-      scaffoldBackgroundColor: const Color(0xFFF3F6FA),
-      textTheme: ThemeData.light(useMaterial3: true).textTheme.apply(
-        bodyColor: const Color(0xFF10243A),
-        displayColor: const Color(0xFF10243A),
-      ),
-      appBarTheme: const AppBarTheme(
-        backgroundColor: Colors.white,
-        foregroundColor: Color(0xFF09213B),
-        surfaceTintColor: Colors.white,
-        elevation: 0,
-      ),
-      inputDecorationTheme: InputDecorationTheme(
-        filled: true,
-        fillColor: const Color(0xFFF2F5F8),
-        hintStyle: const TextStyle(color: Color(0xFF8793A2)),
-        labelStyle: const TextStyle(color: Color(0xFF526277)),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
-          borderSide: BorderSide.none,
-        ),
-      ),
-    );
+    final passengerLightTheme = moonrideTheme;
 
     return Scaffold(
       appBar: _tab == 0
           ? null
           : AppBar(
               backgroundColor: Colors.white,
-              foregroundColor: const Color(0xFF09213B),
+              foregroundColor: const Color(0xFF176B45),
               elevation: 0,
               title: Row(
                 children: [
@@ -2041,8 +2010,8 @@ class _PassengerHomeState extends State<PassengerHome> {
             final selected = states.contains(WidgetState.selected);
             return TextStyle(
               color: selected
-                  ? const Color(0xFF09213B)
-                  : const Color(0xFF8290A0),
+                  ? const Color(0xFF176B45)
+                  : const Color(0xFF87948B),
               fontSize: 11,
               fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
             );
@@ -2053,22 +2022,22 @@ class _PassengerHomeState extends State<PassengerHome> {
           backgroundColor: Colors.white,
           surfaceTintColor: Colors.white,
           elevation: 8,
-          indicatorColor: const Color(0xFFE6EEF7),
+          indicatorColor: const Color(0xFFEEF2ED),
           onDestinationSelected: (index) => setState(() => _tab = index),
           destinations: const [
             NavigationDestination(
-              icon: Icon(Icons.map_outlined, color: Color(0xFF8290A0)),
-              selectedIcon: Icon(Icons.map, color: Color(0xFF09213B)),
+              icon: Icon(Icons.map_outlined, color: Color(0xFF87948B)),
+              selectedIcon: Icon(Icons.map, color: Color(0xFF176B45)),
               label: 'მთავარი',
             ),
             NavigationDestination(
-              icon: Icon(Icons.receipt_long_outlined, color: Color(0xFF8290A0)),
-              selectedIcon: Icon(Icons.receipt_long, color: Color(0xFF09213B)),
+              icon: Icon(Icons.receipt_long_outlined, color: Color(0xFF87948B)),
+              selectedIcon: Icon(Icons.receipt_long, color: Color(0xFF176B45)),
               label: 'შეკვეთები',
             ),
             NavigationDestination(
-              icon: Icon(Icons.person_outline, color: Color(0xFF8290A0)),
-              selectedIcon: Icon(Icons.person, color: Color(0xFF09213B)),
+              icon: Icon(Icons.person_outline, color: Color(0xFF87948B)),
+              selectedIcon: Icon(Icons.person, color: Color(0xFF176B45)),
               label: 'პროფილი',
             ),
           ],
@@ -2082,18 +2051,18 @@ class _PassengerHomeState extends State<PassengerHome> {
       dense: true,
       visualDensity: VisualDensity.compact,
       contentPadding: const EdgeInsets.symmetric(horizontal: 10),
-      leading: const Icon(Icons.location_on_outlined, color: Color(0xFF1C75D8)),
+      leading: const Icon(Icons.location_on_outlined, color: Color(0xFF2D875B)),
       title: Text(
         place.title,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
-        style: const TextStyle(color: Color(0xFF10243A), fontWeight: FontWeight.w700),
+        style: const TextStyle(color: Color(0xFF17211B), fontWeight: FontWeight.w700),
       ),
       subtitle: Text(
         place.address,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
-        style: const TextStyle(color: Color(0xFF748194), fontSize: 11),
+        style: const TextStyle(color: Color(0xFF87948B), fontSize: 11),
       ),
       onTap: onTap,
     );
@@ -2193,7 +2162,7 @@ class _PassengerHomeState extends State<PassengerHome> {
                             const Text(
                               'MOONRIDE',
                               style: TextStyle(
-                                color: Color(0xFF09213B),
+                                color: Color(0xFF176B45),
                                 fontSize: 14,
                                 fontWeight: FontWeight.w900,
                                 letterSpacing: 0.7,
@@ -2204,7 +2173,7 @@ class _PassengerHomeState extends State<PassengerHome> {
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
-                                color: Color(0xFF667487),
+                                color: Color(0xFF68756D),
                                 fontSize: 11,
                                 fontWeight: FontWeight.w600,
                               ),
@@ -2232,9 +2201,9 @@ class _PassengerHomeState extends State<PassengerHome> {
                                   height: 19,
                                   child: CircularProgressIndicator(strokeWidth: 2),
                                 )
-                              : const Icon(Icons.my_location, color: Color(0xFF09213B)),
+                              : const Icon(Icons.my_location, color: Color(0xFF176B45)),
                           style: IconButton.styleFrom(
-                            backgroundColor: const Color(0xFFF0F4F8),
+                            backgroundColor: const Color(0xFFF1F4F0),
                             fixedSize: const Size(42, 42),
                           ),
                         ),
@@ -2254,7 +2223,7 @@ class _PassengerHomeState extends State<PassengerHome> {
               child: Center(
                 child: DecoratedBox(
                   decoration: BoxDecoration(
-                    color: const Color(0xFF09213B).withValues(alpha: 0.92),
+                    color: const Color(0xFF176B45).withValues(alpha: 0.92),
                     borderRadius: BorderRadius.circular(24),
                   ),
                   child: Padding(
@@ -2281,7 +2250,7 @@ class _PassengerHomeState extends State<PassengerHome> {
           child: FloatingActionButton.small(
             heroTag: 'moonride-map-center',
             backgroundColor: Colors.white,
-            foregroundColor: const Color(0xFF09213B),
+            foregroundColor: const Color(0xFF176B45),
             elevation: 5,
             onPressed: _loadingLocation ? null : _getLocation,
             child: const Icon(Icons.my_location),
@@ -2296,9 +2265,9 @@ class _PassengerHomeState extends State<PassengerHome> {
           builder: (context, scrollController) {
             return Container(
               decoration: BoxDecoration(
-                color: const Color(0xFFFCFDFE),
+                color: const Color(0xFFFFFFFF),
                 borderRadius: const BorderRadius.vertical(top: Radius.circular(26)),
-                border: Border.all(color: const Color(0xFFE3E9F0)),
+                border: Border.all(color: const Color(0xFFE5EAE4)),
                 boxShadow: const [
                   BoxShadow(
                     color: Color(0x26000000),
@@ -2316,7 +2285,7 @@ class _PassengerHomeState extends State<PassengerHome> {
                       width: 38,
                       height: 4,
                       decoration: BoxDecoration(
-                        color: const Color(0xFFCDD5DF),
+                        color: const Color(0xFFD4DDD4),
                         borderRadius: BorderRadius.circular(10),
                       ),
                     ),
@@ -2328,7 +2297,7 @@ class _PassengerHomeState extends State<PassengerHome> {
                         child: Text(
                           'სად წავიდეთ?',
                           style: TextStyle(
-                            color: Color(0xFF0B1F35),
+                            color: Color(0xFF17211B),
                             fontSize: 21,
                             fontWeight: FontWeight.w900,
                           ),
@@ -2341,7 +2310,7 @@ class _PassengerHomeState extends State<PassengerHome> {
                           _stopResults = [];
                         }),
                         style: TextButton.styleFrom(
-                          foregroundColor: const Color(0xFF173D67),
+                          foregroundColor: const Color(0xFF176B45),
                           visualDensity: VisualDensity.compact,
                         ),
                         icon: const Icon(Icons.add, size: 18),
@@ -2354,7 +2323,7 @@ class _PassengerHomeState extends State<PassengerHome> {
                     decoration: BoxDecoration(
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(18),
-                      border: Border.all(color: const Color(0xFFDDE4EC)),
+                      border: Border.all(color: const Color(0xFFE5EAE4)),
                     ),
                     child: Padding(
                       padding: const EdgeInsets.fromLTRB(13, 7, 7, 7),
@@ -2363,13 +2332,13 @@ class _PassengerHomeState extends State<PassengerHome> {
                           Row(
                             children: [
                               const Icon(Icons.radio_button_checked,
-                                  color: Color(0xFF1E9B72), size: 20),
+                                  color: Color(0xFF23865A), size: 20),
                               const SizedBox(width: 10),
                               Expanded(
                                 child: TextField(
                                   controller: _pickupController,
                                   style: const TextStyle(
-                                    color: Color(0xFF10243A),
+                                    color: Color(0xFF17211B),
                                     fontSize: 14,
                                     fontWeight: FontWeight.w600,
                                   ),
@@ -2380,7 +2349,7 @@ class _PassengerHomeState extends State<PassengerHome> {
                                     isDense: true,
                                     filled: false,
                                     hintText: 'საიდან?',
-                                    hintStyle: TextStyle(color: Color(0xFF8793A2)),
+                                    hintStyle: TextStyle(color: Color(0xFF87948B)),
                                     border: InputBorder.none,
                                     contentPadding: EdgeInsets.symmetric(vertical: 13),
                                   ),
@@ -2390,7 +2359,7 @@ class _PassengerHomeState extends State<PassengerHome> {
                                 tooltip: 'რუკაზე მონიშვნა',
                                 onPressed: () => setState(() => _mapSelectionMode = 'pickup'),
                                 icon: const Icon(Icons.map_outlined,
-                                    color: Color(0xFF173D67), size: 20),
+                                    color: Color(0xFF176B45), size: 20),
                               ),
                               IconButton(
                                 tooltip: 'მისამართის ძებნა',
@@ -2402,21 +2371,21 @@ class _PassengerHomeState extends State<PassengerHome> {
                                         child: CircularProgressIndicator(strokeWidth: 2),
                                       )
                                     : const Icon(Icons.search,
-                                        color: Color(0xFF173D67), size: 20),
+                                        color: Color(0xFF176B45), size: 20),
                               ),
                             ],
                           ),
-                          const Divider(height: 1, color: Color(0xFFE8EDF2)),
+                          const Divider(height: 1, color: Color(0xFFE5EAE4)),
                           Row(
                             children: [
                               const Icon(Icons.location_on,
-                                  color: Color(0xFF1C75D8), size: 21),
+                                  color: Color(0xFF2D875B), size: 21),
                               const SizedBox(width: 10),
                               Expanded(
                                 child: TextField(
                                   controller: _destinationController,
                                   style: const TextStyle(
-                                    color: Color(0xFF10243A),
+                                    color: Color(0xFF17211B),
                                     fontSize: 14,
                                     fontWeight: FontWeight.w700,
                                   ),
@@ -2428,7 +2397,7 @@ class _PassengerHomeState extends State<PassengerHome> {
                                     filled: false,
                                     hintText: 'სად წავიდეთ?',
                                     hintStyle: TextStyle(
-                                      color: Color(0xFF596A7E),
+                                      color: Color(0xFF68756D),
                                       fontWeight: FontWeight.w700,
                                     ),
                                     border: InputBorder.none,
@@ -2440,7 +2409,7 @@ class _PassengerHomeState extends State<PassengerHome> {
                                 tooltip: 'რუკაზე მონიშვნა',
                                 onPressed: () => setState(() => _mapSelectionMode = 'dropoff'),
                                 icon: const Icon(Icons.place_outlined,
-                                    color: Color(0xFF173D67), size: 20),
+                                    color: Color(0xFF176B45), size: 20),
                               ),
                               IconButton(
                                 tooltip: 'დანიშნულების ძებნა',
@@ -2452,7 +2421,7 @@ class _PassengerHomeState extends State<PassengerHome> {
                                         child: CircularProgressIndicator(strokeWidth: 2),
                                       )
                                     : const Icon(Icons.search,
-                                        color: Color(0xFF173D67), size: 20),
+                                        color: Color(0xFF176B45), size: 20),
                               ),
                             ],
                           ),
@@ -2462,7 +2431,7 @@ class _PassengerHomeState extends State<PassengerHome> {
                               child: TextButton.icon(
                                 onPressed: _swapRouteDirection,
                                 style: TextButton.styleFrom(
-                                  foregroundColor: const Color(0xFF52677E),
+                                  foregroundColor: const Color(0xFF68756D),
                                   visualDensity: VisualDensity.compact,
                                 ),
                                 icon: const Icon(Icons.swap_vert, size: 17),
@@ -2496,19 +2465,19 @@ class _PassengerHomeState extends State<PassengerHome> {
                     const SizedBox(height: 8),
                     TextField(
                       controller: _stopController,
-                      style: const TextStyle(color: Color(0xFF10243A)),
+                      style: const TextStyle(color: Color(0xFF17211B)),
                       textInputAction: TextInputAction.search,
                       onSubmitted: (_) => _searchIntermediateStop(),
                       decoration: InputDecoration(
                         filled: true,
-                        fillColor: const Color(0xFFF2F5F8),
+                        fillColor: const Color(0xFFF1F4F0),
                         hintText: 'შუალედური მისამართი',
-                        hintStyle: const TextStyle(color: Color(0xFF8793A2)),
+                        hintStyle: const TextStyle(color: Color(0xFF87948B)),
                         prefixIcon: const Icon(Icons.add_location_alt_outlined,
-                            color: Color(0xFF173D67)),
+                            color: Color(0xFF176B45)),
                         suffixIcon: IconButton(
                           onPressed: _searchingStop ? null : _searchIntermediateStop,
-                          icon: const Icon(Icons.search, color: Color(0xFF173D67)),
+                          icon: const Icon(Icons.search, color: Color(0xFF176B45)),
                         ),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(14),
@@ -2529,7 +2498,7 @@ class _PassengerHomeState extends State<PassengerHome> {
                       const Text(
                         'ხშირი მიმართულებები',
                         style: TextStyle(
-                          color: Color(0xFF526277),
+                          color: Color(0xFF68756D),
                           fontSize: 12,
                           fontWeight: FontWeight.w800,
                         ),
@@ -2538,7 +2507,7 @@ class _PassengerHomeState extends State<PassengerHome> {
                       TextButton.icon(
                         onPressed: _chooseSchedule,
                         style: TextButton.styleFrom(
-                          foregroundColor: const Color(0xFF173D67),
+                          foregroundColor: const Color(0xFF176B45),
                           visualDensity: VisualDensity.compact,
                         ),
                         icon: const Icon(Icons.schedule, size: 16),
@@ -2585,7 +2554,7 @@ class _PassengerHomeState extends State<PassengerHome> {
                       child: Row(
                         children: [
                           const Icon(Icons.event_available,
-                              color: Color(0xFF1B7A60), size: 18),
+                              color: Color(0xFF176B45), size: 18),
                           const SizedBox(width: 7),
                           Expanded(
                             child: Text(
@@ -2595,7 +2564,7 @@ class _PassengerHomeState extends State<PassengerHome> {
                               _scheduledAt!.hour.toString().padLeft(2, '0') + ':' +
                               _scheduledAt!.minute.toString().padLeft(2, '0'),
                               style: const TextStyle(
-                                color: Color(0xFF526277),
+                                color: Color(0xFF68756D),
                                 fontSize: 12,
                                 fontWeight: FontWeight.w600,
                               ),
@@ -2616,9 +2585,9 @@ class _PassengerHomeState extends State<PassengerHome> {
                       children: _selectedStops.asMap().entries.map((entry) => InputChip(
                         label: Text('გაჩერება ' + (entry.key + 1).toString()),
                         onDeleted: () => _removeIntermediateStop(entry.key),
-                        backgroundColor: const Color(0xFFEAF0F6),
+                        backgroundColor: const Color(0xFFEEF2ED),
                         labelStyle: const TextStyle(
-                          color: Color(0xFF173D67),
+                          color: Color(0xFF176B45),
                           fontWeight: FontWeight.w700,
                         ),
                         side: BorderSide.none,
@@ -2652,13 +2621,13 @@ class _PassengerHomeState extends State<PassengerHome> {
                     Row(
                       children: [
                         const Icon(Icons.local_taxi,
-                            color: Color(0xFF1B7A60), size: 17),
+                            color: Color(0xFF176B45), size: 17),
                         const SizedBox(width: 7),
                         Expanded(
                           child: Text(
                             'ონლაინ მძღოლები: ' + _availableDriversCount.toString(),
                             style: const TextStyle(
-                              color: Color(0xFF526277),
+                              color: Color(0xFF68756D),
                               fontSize: 12,
                               fontWeight: FontWeight.w700,
                             ),
@@ -2675,7 +2644,7 @@ class _PassengerHomeState extends State<PassengerHome> {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                        color: Color(0xFF526277),
+                        color: Color(0xFF68756D),
                         fontSize: 12,
                         height: 1.4,
                       ),
@@ -2686,7 +2655,7 @@ class _PassengerHomeState extends State<PassengerHome> {
                         child: Text(
                           _locationMessage,
                           style: const TextStyle(
-                            color: Color(0xFF8A96A4),
+                            color: Color(0xFF87948B),
                             fontSize: 11,
                           ),
                         ),
@@ -2701,8 +2670,8 @@ class _PassengerHomeState extends State<PassengerHome> {
                             ? null
                             : _requestFareQuote,
                         style: FilledButton.styleFrom(
-                          backgroundColor: const Color(0xFF09213B),
-                          disabledBackgroundColor: const Color(0xFFB8C3CF),
+                          backgroundColor: const Color(0xFF176B45),
+                          disabledBackgroundColor: const Color(0xFFD4DDD4),
                           foregroundColor: Colors.white,
                           padding: const EdgeInsets.symmetric(vertical: 16),
                           shape: RoundedRectangleBorder(
@@ -2734,7 +2703,7 @@ class _PassengerHomeState extends State<PassengerHome> {
                     const Text(
                       'აირჩიე ავტომობილი',
                       style: TextStyle(
-                        color: Color(0xFF0B1F35),
+                        color: Color(0xFF17211B),
                         fontSize: 17,
                         fontWeight: FontWeight.w900,
                       ),
@@ -2756,8 +2725,8 @@ class _PassengerHomeState extends State<PassengerHome> {
                           borderRadius: BorderRadius.circular(15),
                           border: Border.all(
                             color: selected
-                                ? const Color(0xFF173D67)
-                                : const Color(0xFFE0E6ED),
+                                ? const Color(0xFF176B45)
+                                : const Color(0xFFE5EAE4),
                             width: selected ? 1.7 : 1,
                           ),
                         ),
@@ -2771,7 +2740,7 @@ class _PassengerHomeState extends State<PassengerHome> {
                             width: 42,
                             height: 42,
                             decoration: BoxDecoration(
-                              color: const Color(0xFFEAF0F6),
+                              color: const Color(0xFFEEF2ED),
                               borderRadius: BorderRadius.circular(12),
                             ),
                             child: Icon(
@@ -2780,13 +2749,13 @@ class _PassengerHomeState extends State<PassengerHome> {
                                   : fare.categoryCode.startsWith('XL')
                                       ? Icons.airport_shuttle
                                       : Icons.local_taxi,
-                              color: const Color(0xFF173D67),
+                              color: const Color(0xFF176B45),
                             ),
                           ),
                           title: Text(
                             label,
                             style: const TextStyle(
-                              color: Color(0xFF10243A),
+                              color: Color(0xFF17211B),
                               fontWeight: FontWeight.w900,
                             ),
                           ),
@@ -2795,7 +2764,7 @@ class _PassengerHomeState extends State<PassengerHome> {
                             fare.ratePerKm.toStringAsFixed(2) + ' ' +
                             fare.currency + ' / კმ',
                             style: const TextStyle(
-                              color: Color(0xFF748194),
+                              color: Color(0xFF87948B),
                               fontSize: 11,
                             ),
                           ),
@@ -2806,7 +2775,7 @@ class _PassengerHomeState extends State<PassengerHome> {
                               Text(
                                 fare.totalFare.toStringAsFixed(2) + ' ' + fare.currency,
                                 style: const TextStyle(
-                                  color: Color(0xFF09213B),
+                                  color: Color(0xFF176B45),
                                   fontWeight: FontWeight.w900,
                                   fontSize: 16,
                                 ),
@@ -2814,7 +2783,7 @@ class _PassengerHomeState extends State<PassengerHome> {
                               Text(
                                 selected ? 'არჩეულია' : 'არჩევა',
                                 style: const TextStyle(
-                                  color: Color(0xFF738195),
+                                  color: Color(0xFF68756D),
                                   fontSize: 10,
                                 ),
                               ),
@@ -2851,7 +2820,7 @@ class _PassengerHomeState extends State<PassengerHome> {
       margin: const EdgeInsets.only(top: 8),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
       decoration: BoxDecoration(
-        color: isError ? const Color(0xFFFFF0EE) : const Color(0xFFEAF2FA),
+        color: isError ? const Color(0xFFFFF0EE) : const Color(0xFFEEF2ED),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Text(
@@ -2869,13 +2838,13 @@ class _PassengerHomeState extends State<PassengerHome> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
       decoration: BoxDecoration(
-        color: const Color(0xFFF0F4F8),
+        color: const Color(0xFFF1F4F0),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(icon, color: const Color(0xFF1C75D8), size: 16),
+          Icon(icon, color: const Color(0xFF2D875B), size: 16),
           const SizedBox(width: 5),
           Flexible(
             child: Column(
@@ -2886,14 +2855,14 @@ class _PassengerHomeState extends State<PassengerHome> {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    color: Color(0xFF10243A),
+                    color: Color(0xFF17211B),
                     fontSize: 13,
                     fontWeight: FontWeight.w900,
                   ),
                 ),
                 Text(
                   label,
-                  style: const TextStyle(color: Color(0xFF748194), fontSize: 10),
+                  style: const TextStyle(color: Color(0xFF87948B), fontSize: 10),
                 ),
               ],
             ),
@@ -3306,7 +3275,7 @@ class _PassengerHomeState extends State<PassengerHome> {
 
   void _profileNotice(String message) {
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message), backgroundColor: const Color(0xFF09213B)),
+      SnackBar(content: Text(message), backgroundColor: const Color(0xFF176B45)),
     );
   }
 
@@ -3320,8 +3289,8 @@ class _PassengerHomeState extends State<PassengerHome> {
     return ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
       leading: Icon(icon, color: available ? _yellow : MoonrideColors.muted),
-      title: Text(title, style: TextStyle(color: available ? const Color(0xFF10243A) : const Color(0xFF8A96A4))),
-      subtitle: Text(subtitle, style: const TextStyle(color: Color(0xFF748194), fontSize: 11)),
+      title: Text(title, style: TextStyle(color: available ? const Color(0xFF17211B) : const Color(0xFF87948B))),
+      subtitle: Text(subtitle, style: const TextStyle(color: Color(0xFF87948B), fontSize: 11)),
       trailing: Icon(
         available ? Icons.chevron_right : Icons.lock_outline,
         color: available ? _yellow : MoonrideColors.panelLight,
@@ -3489,7 +3458,7 @@ class _PassengerHomeState extends State<PassengerHome> {
                 const SizedBox(width: 10),
                 const Expanded(child: Text('MOONRIDE Wallet', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 17))),
                 Text(_walletBalance.toStringAsFixed(2) + ' ' + _walletCurrency,
-                  style: const TextStyle(color: Color(0xFF173D67), fontWeight: FontWeight.w900, fontSize: 17)),
+                  style: const TextStyle(color: Color(0xFF176B45), fontWeight: FontWeight.w900, fontSize: 17)),
               ]),
               const SizedBox(height: 6),
               Text(_loadingWallet ? 'ბალანსი იტვირთება...' : 'ბალანსი ივსება მხოლოდ MASTER ADMIN-ის მიერ. Wallet განკუთვნილია მხოლოდ საკუთარი მგზავრობისთვის.',
@@ -3668,18 +3637,18 @@ class _QuickDestinationChip extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(right: 8),
       child: ActionChip(
-        avatar: Icon(icon, size: 16, color: const Color(0xFF173D67)),
+        avatar: Icon(icon, size: 16, color: const Color(0xFF176B45)),
         label: Text(
           label,
           style: const TextStyle(
-            color: Color(0xFF173D67),
+            color: Color(0xFF176B45),
             fontSize: 12,
             fontWeight: FontWeight.w700,
           ),
         ),
         onPressed: onTap,
-        backgroundColor: const Color(0xFFF0F4F8),
-        side: const BorderSide(color: Color(0xFFE0E7EF)),
+        backgroundColor: const Color(0xFFF1F4F0),
+        side: const BorderSide(color: Color(0xFFE5EAE4)),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       ),
     );
@@ -3731,7 +3700,7 @@ class _InfoCard extends StatelessWidget {
           message,
           textAlign: TextAlign.center,
           style: const TextStyle(
-            color: Color(0xFF526277),
+            color: Color(0xFF68756D),
             height: 1.45,
             fontWeight: FontWeight.w600,
           ),
