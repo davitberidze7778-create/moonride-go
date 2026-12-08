@@ -48,6 +48,7 @@ export async function mapboxSearchPlaces(
   token: string,
   near?: MapboxRoutePoint,
   limit = 6,
+  language = "ka",
 ): Promise<MapboxPlace[]> {
   const clean = query.trim().slice(0, 256);
   if (clean.length < 2) return [];
@@ -59,7 +60,7 @@ export async function mapboxSearchPlaces(
   url.searchParams.set("limit", String(Math.max(1, Math.min(limit, 10))));
   url.searchParams.set("types", "address,street,place,neighborhood,locality,postcode");
   url.searchParams.set("permanent", "true");
-  url.searchParams.set("language", "en");
+  url.searchParams.set("language", language);
   if (near) url.searchParams.set("proximity", `${near.longitude},${near.latitude}`);
 
   const data = await mapboxJson(url, "Search Box");
@@ -88,6 +89,7 @@ export async function mapboxReverseGeocode(
   longitude: number,
   latitude: number,
   token: string,
+  language = "ka",
 ): Promise<MapboxPlace[]> {
   const point = { longitude, latitude };
   assertCoordinate(point);
@@ -97,6 +99,7 @@ export async function mapboxReverseGeocode(
   url.searchParams.set("limit", "1");
   url.searchParams.set("access_token", token);
   url.searchParams.set("permanent", "true");
+  url.searchParams.set("language", language);
   const data = await mapboxJson(url, "reverse geocoding");
   const feature = Array.isArray(data.features) ? data.features[0] : undefined;
   if (!feature) return [];
