@@ -1186,6 +1186,11 @@ class _PassengerHomeState extends State<PassengerHome> {
     }
   }
 
+  String get _mapLanguage {
+    final language = WidgetsBinding.instance.platformDispatcher.locale.languageCode.toLowerCase();
+    return const {'ka', 'en', 'ru', 'tr'}.contains(language) ? language : 'ka';
+  }
+
   // Place lookup is provider-neutral at the app boundary; the server owns provider selection.
   Future<List<_PlaceResult>> _searchPlaces(String query) async {
     final response = await Supabase.instance.client.functions.invoke(
@@ -1193,6 +1198,7 @@ class _PassengerHomeState extends State<PassengerHome> {
       body: {
         'action': 'geocode',
         'query': query,
+        'language': _mapLanguage,
         if (_position != null) 'latitude': _position!.latitude,
         if (_position != null) 'longitude': _position!.longitude,
       },
@@ -1406,6 +1412,7 @@ class _PassengerHomeState extends State<PassengerHome> {
         'quote-route',
         body: {
           'action': 'reverse_geocode',
+          'language': _mapLanguage,
           'latitude': point.latitude,
           'longitude': point.longitude,
         },
