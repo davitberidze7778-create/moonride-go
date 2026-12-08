@@ -1,5 +1,5 @@
-name: MoonrideGo Android APK
-# Rebuild passenger on the unified STAFF GO three-app release commit.
+name: MOONRIDE Android APK
+# Build the MOONRIDE passenger app for Samsung Galaxy A07.
 
 on:
   push:
@@ -38,7 +38,7 @@ concurrency:
 
 jobs:
   build-passenger-apk:
-    name: Build MoonrideGo APK
+    name: Build MOONRIDE APK
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
@@ -143,29 +143,29 @@ jobs:
               if marker < 0:
                   raise SystemExit("MainActivity declaration not found for payment return link")
               content = content[:marker] + payment_filter + content[marker:]
-          content = content.replace('android:label="passenger"', 'android:label="MoonrideGo"', 1)
+          content = content.replace('android:label="passenger"', 'android:label="MOONRIDE"', 1)
           manifest.write_text(content)
           PY
 
       - name: Install SVG renderer for shared app icon
         run: sudo apt-get update && sudo apt-get install -y librsvg2-bin
 
-      - name: Apply shared Classic Blue MOONRIDE icon
+      - name: Apply MOONRIDE launcher icon
         run: |
           python3 scripts/android/apply_moonride_branding.py \
             apps/passenger/android/app/src/main/res \
             apps/passenger/android/app/src/main/AndroidManifest.xml \
-            MoonrideGo
+            MOONRIDE
 
       - name: Install Flutter dependencies
         working-directory: apps/passenger
         run: flutter pub get
 
-      - name: Analyze MoonrideGo source
+      - name: Analyze MOONRIDE source
         working-directory: apps/passenger
         run: flutter analyze --no-pub --no-fatal-infos --no-fatal-warnings
 
-      - name: Run MoonrideGo tests
+      - name: Run MOONRIDE tests
         working-directory: apps/passenger
         run: flutter test --no-pub
 
@@ -213,10 +213,10 @@ jobs:
           done
           test "$built" -eq 1
           test -s build/app/outputs/flutter-apk/app-release.apk
-      - name: Upload MoonrideGo APK artifact
+      - name: Upload MOONRIDE APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: MoonrideGo-Samsung-Galaxy-A07-ARM64
+          name: MOONRIDE-Samsung-Galaxy-A07-ARM64
           path: apps/passenger/build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error
           retention-days: 14
