@@ -52,78 +52,96 @@ class MoonrideGoogleAuth {
 }
 
 class MoonrideColors {
-  // MOONRIDE Classic Blue: dark navy surfaces, vivid blue actions, ice-white text.
-  static const navy = Color(0xFF0E2A48);
-  static const navyDeep = Color(0xFF071B34);
-  static const panel = Color(0xFF102E4D);
-  static const panelLight = Color(0xFF173B60);
-  static const blue = Color(0xFF1769D2);
-  static const blueBright = Color(0xFF4B9BFF);
-  static const ice = Color(0xFFEAF4FF);
-  static const muted = Color(0xFF9BB2C9);
-  static const success = Color(0xFF42C99A);
-  static const warning = Color(0xFFFFC45C);
-  static const danger = Color(0xFFFF7285);
+  // MOONRIDE mobility design system: clean light surfaces, graphite text,
+  // restrained green action color. Names are retained for API compatibility.
+  static const navy = Color(0xFF1D2A22);
+  static const navyDeep = Color(0xFFF4F6F3);
+  static const panel = Color(0xFFFFFFFF);
+  static const panelLight = Color(0xFFEEF2ED);
+  static const blue = Color(0xFF176B45);
+  static const blueBright = Color(0xFF2D875B);
+  static const ice = Color(0xFF17211B);
+  static const muted = Color(0xFF68756D);
+  static const success = Color(0xFF23865A);
+  static const warning = Color(0xFFB8D94A);
+  static const danger = Color(0xFFD94F4F);
 }
 
 ThemeData get moonrideTheme {
+  const ink = Color(0xFF17211B);
+  const canvas = Color(0xFFF4F6F3);
+  const action = Color(0xFF176B45);
+  const line = Color(0xFFE5EAE4);
   return ThemeData(
     useMaterial3: true,
-    brightness: Brightness.dark,
-    scaffoldBackgroundColor: MoonrideColors.navyDeep,
+    brightness: Brightness.light,
+    scaffoldBackgroundColor: canvas,
     colorScheme: ColorScheme.fromSeed(
-      seedColor: MoonrideColors.blue,
-      brightness: Brightness.dark,
-      surface: MoonrideColors.panel,
+      seedColor: action,
+      brightness: Brightness.light,
+      primary: action,
+      surface: Colors.white,
+      onSurface: ink,
     ),
     appBarTheme: const AppBarTheme(
-      backgroundColor: MoonrideColors.navyDeep,
-      foregroundColor: MoonrideColors.ice,
+      backgroundColor: Colors.white,
+      foregroundColor: ink,
       elevation: 0,
       centerTitle: false,
+      surfaceTintColor: Colors.transparent,
     ),
     cardTheme: CardThemeData(
-      color: MoonrideColors.panel,
+      color: Colors.white,
       elevation: 0,
-      margin: const EdgeInsets.symmetric(vertical: 6),
+      margin: const EdgeInsets.symmetric(vertical: 5),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(18),
-        side: BorderSide(color: MoonrideColors.ice.withValues(alpha: 0.08)),
+        side: const BorderSide(color: line),
       ),
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
-      fillColor: MoonrideColors.panelLight,
+      fillColor: const Color(0xFFF1F4F0),
       labelStyle: const TextStyle(color: MoonrideColors.muted),
       hintStyle: const TextStyle(color: MoonrideColors.muted),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
         borderSide: BorderSide.none,
       ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: BorderSide.none,
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: const BorderSide(color: action, width: 1.5),
+      ),
     ),
     navigationBarTheme: NavigationBarThemeData(
-      backgroundColor: MoonrideColors.navyDeep,
-      indicatorColor: MoonrideColors.blue.withValues(alpha: 0.28),
+      backgroundColor: Colors.white,
+      indicatorColor: action.withValues(alpha: 0.10),
       labelTextStyle: const WidgetStatePropertyAll(
-        TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: MoonrideColors.ice),
+        TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: ink),
       ),
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
-        backgroundColor: MoonrideColors.blue,
+        backgroundColor: action,
         foregroundColor: Colors.white,
-        minimumSize: const Size(0, 48),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        minimumSize: const Size(0, 50),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+        textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
       ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
-        foregroundColor: MoonrideColors.blueBright,
-        side: const BorderSide(color: MoonrideColors.blueBright),
-        minimumSize: const Size(0, 44),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        foregroundColor: action,
+        side: const BorderSide(color: line),
+        minimumSize: const Size(0, 46),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
       ),
     ),
+    dividerTheme: const DividerThemeData(color: line, thickness: 1),
   );
 }
 
