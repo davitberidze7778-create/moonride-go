@@ -315,11 +315,11 @@ class _MoonrideMapboxMapState extends State<MoonrideMapboxMap> {
                   'access_token=[REDACTED]',
                 )
                 .replaceAll(
-                  RegExp(r'pk\\.[A-Za-z0-9._-]+'),
+                  RegExp(r'pk[.][A-Za-z0-9._-]+'),
                   'pk.[REDACTED]',
                 )
                 .replaceAll(
-                  RegExp(r'sk\\.[A-Za-z0-9._-]+'),
+                  RegExp(r'sk[.][A-Za-z0-9._-]+'),
                   'sk.[REDACTED]',
                 );
             debugPrint('MOONRIDE_MAPBOX map-load-error: $safeMessage');
