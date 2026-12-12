@@ -442,11 +442,13 @@ class _AuthScreenState extends State<AuthScreen> {
         idToken: idToken,
         accessToken: accessToken,
       );
-    } on AuthException catch (error) {
-      if (mounted) setState(() => _message = error.message);
-    } catch (error) {
+    } on AuthException catch (_) {
       if (mounted) {
         setState(() => _message = 'Google ანგარიშით შესვლა ვერ შესრულდა. შეამოწმე Android OAuth კონფიგურაცია და სცადე ხელახლა.');
+      }
+    } catch (error) {
+      if (mounted) {
+        setState(() => _message = 'Google ანგარიშით შესვლა ვერ შესრულდა. შეამოწче Android OAuth კონფიგურაცია და სცადე ხელახლა.');
       }
     } finally {
       if (mounted) setState(() => _busy = false);
