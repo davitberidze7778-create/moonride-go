@@ -370,9 +370,9 @@ class _AuthScreenState extends State<AuthScreen> {
           password: _password.text,
         );
       }
-    } on AuthException catch (error) {
-      if (mounted) setState(() => _message = error.message);
-    } catch (error) {
+    } on AuthException catch (_) {
+      if (mounted) setState(() => _message = 'შესვლა ან რეგისტრაცია ვერ შესრულდა. გადაამოწმე მონაცემები და სცადე ხელახლა.');
+    } catch (_) {
       if (mounted) setState(() => _message = 'კავშირი ვერ შედგა. სცადე ხელახლა.');
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -399,8 +399,10 @@ class _AuthScreenState extends State<AuthScreen> {
         setState(() => _message =
             'თუ ეს ელფოსტა ანგარიშზეა მიბმული, პაროლის აღდგენის ბმული გაიგზავნა.');
       }
-    } on AuthException catch (error) {
-      if (mounted) setState(() => _message = error.message);
+    } on AuthException catch (_) {
+      if (mounted) {
+        setState(() => _message = 'პაროლის აღდგენის მოთხოვნა ვერ შესრულდა. სცადე მოგვიანებით.');
+      }
     } catch (_) {
       if (mounted) {
         setState(() => _message = 'პაროლის აღდგენის მოთხოვნა ვერ გაიგზავნა. სცადე მოგვიანებით.');
