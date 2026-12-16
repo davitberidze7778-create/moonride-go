@@ -1947,10 +1947,10 @@ class _PassengerHomeState extends State<PassengerHome> {
         _fullName = fullName.split(RegExp(r'\s+')).first;
         _profileMessage = 'პროფილი განახლდა.';
       });
-    } catch (error) {
+    } catch (_) {
       if (mounted) {
         setState(() => _profileMessage =
-            'პროფილის შენახვა ვერ მოხერხდა: ${error.toString().replaceFirst('Exception: ', '')}');
+            'პროფილის შენახვა ვერ მოხერხდა. შეამოწმე კავშირი და სცადე ხელახლა.');
       }
     } finally {
       if (mounted) setState(() => _savingProfile = false);
