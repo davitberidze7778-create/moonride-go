@@ -82,6 +82,7 @@ jobs:
           GOOGLE_SERVER_CLIENT_ID: ${{ secrets.GOOGLE_SERVER_CLIENT_ID }}
         shell: bash
         run: |
+          set -euo pipefail
           flutter pub get
           flutter analyze --no-pub --no-fatal-infos --no-fatal-warnings
           flutter test --no-pub
@@ -93,11 +94,29 @@ jobs:
             echo "::error::GOOGLE_SERVER_CLIENT_ID repository secret is required for native Android Google Sign-In."
             exit 1
           fi
-          flutter build apk --release \
-            --dart-define=SUPABASE_URL=https://ewdkhekztkzugrmsknay.supabase.co \
-            --dart-define=SUPABASE_PUBLISHABLE_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV3ZGtoZWt6dGt6dWdybXNrbmF5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM2ODAxMjAsImV4cCI6MjEwOTI1NjEyMH0.prRX3qxBbXlnamKOCCdqA8tBPoKcMKfz6AaU0Cbr0Lg \
-            --dart-define=TOMTOM_API_KEY="$TOMTOM_API_KEY" \
-            --dart-define=GOOGLE_SERVER_CLIENT_ID="$GOOGLE_SERVER_CLIENT_ID"
+
+          # Retry transient Maven/Gradle HTTP 429 and network failures without
+          # changing application code or hiding a persistent build failure.
+          built=0
+          for attempt in 1 2 3; do
+            echo "Android release build attempt ${attempt}/3"
+            if flutter build apk --release \
+              --dart-define=SUPABASE_URL=https://ewdkhekztkzugrmsknay.supabase.co \
+              --dart-define=SUPABASE_PUBLISHABLE_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV3ZGtoZWt6dGt6dWdybXNrbmF5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM2ODAxMjAsImV4cCI6MjEwOTI1NjEyMH0.prRX3qxBbXlnamKOCCdqA8tBPoKcMKfz6AaU0Cbr0Lg \
+              --dart-define=TOMTOM_API_KEY="$TOMTOM_API_KEY" \
+              --dart-define=GOOGLE_SERVER_CLIENT_ID="$GOOGLE_SERVER_CLIENT_ID"; then
+              built=1
+              break
+            fi
+            if [ "$attempt" -lt 3 ]; then
+              sleep $((attempt * 20))
+            fi
+          done
+          if [ "$built" -ne 1 ]; then
+            echo "::error::Android release build failed after 3 attempts."
+            exit 1
+          fi
+          test -s build/app/outputs/flutter-apk/app-release.apk
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
