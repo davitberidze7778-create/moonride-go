@@ -118,7 +118,7 @@ jobs:
           fi
           APK_PATH="build/app/outputs/flutter-apk/app-release.apk"
           test -s "$APK_PATH"
-          sha256sum "$APK_PATH" > "$APK_PATH.sha256"
+          (cd "$(dirname "$APK_PATH")" && sha256sum "$(basename "$APK_PATH")" > "$(basename "$APK_PATH").sha256")
           test -s "$APK_PATH.sha256"
 
       - name: Upload APK and SHA-256 checksum
