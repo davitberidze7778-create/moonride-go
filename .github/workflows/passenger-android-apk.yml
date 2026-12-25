@@ -116,12 +116,17 @@ jobs:
             echo "::error::Android release build failed after 3 attempts."
             exit 1
           fi
-          test -s build/app/outputs/flutter-apk/app-release.apk
+          APK_PATH="build/app/outputs/flutter-apk/app-release.apk"
+          test -s "$APK_PATH"
+          sha256sum "$APK_PATH" > "$APK_PATH.sha256"
+          test -s "$APK_PATH.sha256"
 
-      - name: Upload APK
+      - name: Upload APK and SHA-256 checksum
         uses: actions/upload-artifact@v4
         with:
           name: moonride-passenger-apk
-          path: apps/passenger/build/app/outputs/flutter-apk/app-release.apk
+          path: |
+            apps/passenger/build/app/outputs/flutter-apk/app-release.apk
+            apps/passenger/build/app/outputs/flutter-apk/app-release.apk.sha256
           if-no-files-found: error
           retention-days: 14
